@@ -247,6 +247,62 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 .legal{padding-top:20px;padding-bottom:40px;border-top:1px solid #1B1726;font-size:13px;line-height:1.6;color:#8F89A3}
 .updated{font-family:var(--mono);font-size:12px;color:var(--dim)}
 
+
+/* ---------- my points / accounts ---------- */
+.acct{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px;padding:22px 24px;border:1px solid var(--line3);border-radius:16px;background:var(--s2)}
+.acct-who{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 320px}
+.acct-who h3{margin:0;font-family:var(--disp);font-size:20px}
+.acct-who p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.acct-user{display:flex;align-items:center;gap:14px;min-width:0}
+.acct-user img,.acct-user .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--s3);border:1px solid var(--line3);flex:none}
+.acct-user .nm{font-family:var(--disp);font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.5px;border:1px solid var(--line3);color:var(--muted)}
+.chip.kick{color:#7CFF57;border-color:rgba(83,252,24,.35)}.chip.twitch{color:#C9A7FF;border-color:rgba(145,70,255,.45)}
+.acct-mid{flex:0 0 auto;text-align:center;padding:0 8px}
+.acct-pts{margin-top:4px;font-family:var(--disp);font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.acct-rank{margin-top:6px;color:var(--muted);font-size:13px}
+.acct-btns{display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto}
+.btn-kick,.btn-twitch,.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer}
+.btn-kick{background:#53FC18;color:#0B0A10}.btn-kick:hover{background:#6CFF3A;color:#0B0A10}
+.btn-twitch{background:#9146FF;color:#fff}.btn-twitch:hover{background:#A365FF;color:#fff}
+.btn-line{background:transparent;border:1px solid var(--line3);color:var(--text);font-weight:700;font-size:14px}.btn-line:hover{color:var(--text);border-color:var(--lav)}
+.acct-msg{margin:-4px 0 16px;padding:12px 16px;border-radius:12px;font-size:14px;background:rgba(83,252,24,.08);border:1px solid rgba(83,252,24,.3);color:#B9F5A4}
+.acct-msg.err{background:rgba(255,90,120,.08);border-color:rgba(255,90,120,.35);color:#FFB3C2}
+.earn h3{margin:0}
+.earn-group{margin-top:20px}
+.earn-group .label{margin-bottom:8px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.trow .tl{font-size:14px;line-height:1.4;color:var(--text)}
+.trow .tp{font-family:var(--mono);font-weight:700;color:var(--lav);white-space:nowrap}
+.trow.task{flex-wrap:wrap;row-gap:8px}
+.trow.task .tl{flex:1 1 100%}
+.trow .go{flex:none;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line3);background:var(--s3);color:var(--text);font-weight:700;font-size:13px}
+.trow .go:hover{border-color:var(--purple)}
+.earn-note{margin-top:6px;font-size:13px;color:var(--dim)}
+.cl{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.cl:first-child{border-top:0}
+.cl .ct{color:var(--muted);line-height:1.4}
+.st{flex:none;align-self:flex-start;padding:3px 8px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px}
+.st.pending{background:rgba(255,201,60,.14);color:var(--gold)}.st.approved{background:rgba(83,252,24,.12);color:#7CFF57}.st.rejected{background:rgba(255,90,120,.14);color:#FF9DB0}
+/* claim form */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,5,10,.86);backdrop-filter:blur(6px)}
+.mcard{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px;border:1px solid var(--line3);border-radius:20px;background:var(--s1)}
+.mcard h3{margin:6px 0 4px;font-family:var(--disp);font-size:20px}
+.mcard .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.mcard label{display:block;margin-top:14px;font-size:13px;font-weight:600;color:var(--muted)}
+.mcard input[type=text],.mcard input[type=url]{width:100%;margin-top:6px;min-height:46px;padding:0 12px;border:1px solid var(--line3);border-radius:10px;background:var(--s2);color:var(--text);font:inherit;font-size:15px}
+.drop{margin-top:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:120px;padding:14px;border:1px dashed var(--line3);border-radius:12px;background:var(--s2);color:var(--dim);font-size:14px;text-align:center;cursor:pointer}
+.drop img{max-width:100%;max-height:220px;border-radius:8px}
+.mactions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.mactions .btn-purple{min-height:48px;padding:0 22px;font-size:15px}
+.merr{margin-top:12px;color:#FF9DB0;font-size:14px}
+@media (max-width:820px){
+  .acct{padding:18px 16px;gap:16px}
+  .acct-mid{text-align:left;padding:0}
+  .acct-btns{width:100%}.acct-btns>*{flex:1 1 0}
+}
 /* ---------- phone ---------- */
 @media (max-width:820px){
   .lastwin{flex-direction:column;align-items:stretch;padding:18px 20px}.btn-draw{width:100%}
@@ -425,20 +481,34 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     </div>
 
     <div class="panel" id="p-sup" role="tabpanel" aria-labelledby="tab-sup" hidden>
+      <div class="acct" id="acct">
+        <div class="acct-who" id="acctWho">
+          <div class="label">My points</div>
+          <h3 id="acctTitle">Log in to earn TZBETZ points</h3>
+          <p id="acctSub">Use the Kick or Twitch account you watch on. Log in with both to combine your points.</p>
+        </div>
+        <div class="acct-mid" id="acctMid" hidden>
+          <div class="label">This month</div>
+          <div class="acct-pts" id="acctPts">0</div>
+          <div class="acct-rank" id="acctRank"></div>
+        </div>
+        <div class="acct-btns" id="acctBtns">
+          <a class="btn-kick" id="loginKick" href="/api/auth/kick/start">Log in with Kick</a>
+          <a class="btn-twitch" id="loginTwitch" href="/api/auth/twitch/start">Log in with Twitch</a>
+        </div>
+      </div>
+      <div class="acct-msg" id="acctMsg" hidden></div>
       <div class="split">
         <div class="main table pts" style="margin-top:0">
           <div class="tablehead"><strong>CA$500 TZBETZ points board</strong><span>Top 10 · resets monthly</span></div>
           <div id="supRows"></div>
         </div>
-        <div class="side card-hi">
-          <h3>How to earn points</h3>
-          <p>Watch time tracks itself through Botrix in chat. Social points get added every week.</p>
-          <div class="kv">
-            <div><span>Watch Kick or Twitch 30 min</span><strong>75</strong></div>
-            <div><span>Watch Kick or Twitch 90 min</span><strong>150</strong></div>
-            <div><span>Like + comment latest post</span><strong>150</strong></div>
-            <div><span>Like + comment latest X post</span><strong>100</strong></div>
-          </div>
+        <div class="side card-hi earn">
+          <h3>Earn points</h3>
+          <p>Do a task, send a screenshot, and get the points once it's approved.</p>
+          <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note">Counts by itself while you watch. Coming soon.</div></div>
+          <div id="taskGroups"></div>
+          <div class="earn-group" id="myClaimsBox" hidden><div class="label">Your screenshots</div><div id="myClaims"></div></div>
         </div>
       </div>
     </div>
@@ -524,6 +594,30 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   </section>
 
 </main>
+
+<div class="modal" id="claimModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <form class="mcard" id="claimForm">
+    <div class="label" id="cmPlatform">Send a screenshot</div>
+    <h3 id="cmTitle">Task</h3>
+    <p class="sub" id="cmPts"></p>
+    <input type="hidden" id="cmTask" name="task">
+    <label for="cmUrl">Link to the TZBETZ post</label>
+    <input type="url" id="cmUrl" name="post_url" placeholder="https://" required>
+    <label for="cmHandle" id="cmHandleLabel">Your username</label>
+    <input type="text" id="cmHandle" name="handle" placeholder="@yourname" maxlength="60" required>
+    <label>Screenshot</label>
+    <div class="drop" id="cmDrop" tabindex="0" role="button" aria-label="Choose a screenshot">
+      <span id="cmDropText">Tap to add a screenshot that shows your like, comment or share</span>
+      <img id="cmPreview" alt="" hidden>
+    </div>
+    <input type="file" id="cmFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="merr" id="cmErr" hidden></div>
+    <div class="mactions">
+      <button type="button" class="btn-line" id="cmCancel">Cancel</button>
+      <button type="submit" class="btn-purple" id="cmSend">Send for review</button>
+    </div>
+  </form>
+</div>
 
 <div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
   <div class="rv-card">
@@ -817,6 +911,115 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     } catch (e) { console.warn('TZBETZ data failed', e); }
     render();
   }
+  // ---- my points: logins, tasks and screenshot claims ----
+  let me = null;
+  const PLAT = { X: { handle: 'Your X username', url: 'https://x.com/tzbetz/status/…' }, Instagram: { handle: 'Your Instagram username', url: 'https://www.instagram.com/p/…' }, YouTube: { handle: 'Your YouTube channel name', url: 'https://www.youtube.com/watch?v=…' } };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 60) return m <= 1 ? 'just now' : m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + 'h ago'; return Math.round(h / 24) + 'd ago'; };
+  function acctMsg(text, err) { const m = $('acctMsg'); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('err', Boolean(err)); }
+  function renderAcct() {
+    const m = me || {};
+    const who = $('acctWho'), btns = $('acctBtns');
+    if (m.loggedIn) {
+      const u = m.user;
+      const has = (p) => u.identities.some((i) => i.provider === p);
+      who.innerHTML = '<div class="label">My points</div><div class="acct-user"></div>';
+      const box = who.querySelector('.acct-user');
+      if (u.avatar) { const im = document.createElement('img'); im.src = u.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; box.appendChild(im); } else { const ph = document.createElement('div'); ph.className = 'ph'; box.appendChild(ph); }
+      const txt = document.createElement('div'); const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.display; txt.appendChild(nm);
+      const chips = document.createElement('div'); chips.className = 'chips';
+      u.identities.forEach((i) => { const c = document.createElement('span'); c.className = 'chip ' + i.provider; c.textContent = (i.provider === 'kick' ? 'KICK · ' : 'TWITCH · ') + i.username; chips.appendChild(c); });
+      txt.appendChild(chips); box.appendChild(txt);
+      $('acctMid').hidden = false;
+      $('acctPts').textContent = Number(m.month.points || 0).toLocaleString('en-US');
+      $('acctRank').textContent = m.month.rank ? 'Rank #' + m.month.rank + ' this month' : 'No points yet this month';
+      btns.innerHTML = '';
+      if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
+      if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
+      const lo = document.createElement('button'); lo.type = 'button'; lo.className = 'btn-line'; lo.textContent = 'Log out';
+      lo.addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); acctMsg('You\'re logged out.'); loadMe(); });
+      btns.appendChild(lo);
+    } else {
+      who.innerHTML = '<div class="label">My points</div><h3>Log in to earn TZBETZ points</h3><p>Use the Kick or Twitch account you watch on. Log in with both to combine your points.</p>';
+      $('acctMid').hidden = true;
+      btns.innerHTML = '<a class="btn-kick" href="/api/auth/kick/start">Log in with Kick</a><a class="btn-twitch" href="/api/auth/twitch/start">Log in with Twitch</a>';
+      if (me && me.ready === false) btns.innerHTML = '<span class="earn-note">Logins open soon.</span>';
+    }
+    // tasks
+    const tasks = m.tasks || [];
+    $('watchRows').innerHTML = (m.watch || [{ minutes: 30, points: 75 }, { minutes: 90, points: 150 }]).map((w) => `<div class="trow"><span class="tl">Watch Kick or Twitch for ${w.minutes} min (per stream)</span><span class="tp">${w.points}</span></div>`).join('');
+    const groups = {};
+    tasks.forEach((t) => { (groups[t.platform] = groups[t.platform] || []).push(t); });
+    $('taskGroups').innerHTML = Object.keys(groups).map((pl) => `<div class="earn-group"><div class="label">${esc(pl)}</div>` + groups[pl].map((t) => `<div class="trow task"><span class="tl">${esc(t.label)}</span><span class="tp">${t.points} pts</span><button type="button" class="go" data-task="${esc(t.id)}">Send proof</button></div>`).join('') + '</div>').join('');
+    $('taskGroups').querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => openClaim(b.dataset.task)));
+    // my claims
+    const cl = (m.loggedIn && m.claims) || [];
+    $('myClaimsBox').hidden = !cl.length;
+    $('myClaims').innerHTML = cl.map((c) => `<div class="cl"><span class="ct">${esc(c.label)} · ${c.points} pts · ${ago(c.created_at)}${c.note ? '<br>' + esc(c.note) : ''}</span><span class="st ${esc(c.status)}">${esc(c.status.toUpperCase())}</span></div>`).join('');
+  }
+  async function loadMe() {
+    try { const r = await fetch('/api/me', { cache: 'no-store' }); me = await r.json(); } catch (e) { me = me || null; }
+    renderAcct();
+  }
+  // claim form
+  let claimBlob = null;
+  function openClaim(taskId) {
+    if (!me || !me.loggedIn) { acctMsg('Log in with Kick or Twitch first, then send your screenshot.', true); $('acct').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const t = (me.tasks || []).find((x) => x.id === taskId); if (!t) return;
+    const pl = PLAT[t.platform] || { handle: 'Your username', url: 'https://' };
+    $('cmTask').value = t.id; $('cmPlatform').textContent = t.platform + ' · send a screenshot'; $('cmTitle').textContent = t.label;
+    $('cmPts').textContent = t.points + ' points once it\'s approved.';
+    $('cmUrl').value = ''; $('cmUrl').placeholder = pl.url; $('cmHandleLabel').textContent = pl.handle; $('cmHandle').value = '';
+    claimBlob = null; $('cmFile').value = ''; $('cmPreview').hidden = true; $('cmDropText').hidden = false; $('cmErr').hidden = true; $('cmSend').disabled = false; $('cmSend').textContent = 'Send for review';
+    $('claimModal').hidden = false; $('cmUrl').focus();
+  }
+  function closeClaim() { $('claimModal').hidden = true; }
+  async function shrink(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      let q = 0.82, b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      while (b && b.size > 1500000 && q > 0.4) { q -= 0.12; b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q)); }
+      return b || file;
+    } catch (e) { return file; }
+  }
+  $('cmDrop').addEventListener('click', () => $('cmFile').click());
+  $('cmDrop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('cmFile').click(); } });
+  $('cmFile').addEventListener('change', async () => {
+    const f = $('cmFile').files[0]; if (!f) return;
+    claimBlob = await shrink(f);
+    const url = URL.createObjectURL(claimBlob); $('cmPreview').src = url; $('cmPreview').hidden = false; $('cmDropText').hidden = true;
+  });
+  $('cmCancel').addEventListener('click', closeClaim);
+  $('claimModal').addEventListener('click', (e) => { if (e.target === $('claimModal')) closeClaim(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('claimModal').hidden) closeClaim(); });
+  $('claimForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = (t) => { $('cmErr').hidden = false; $('cmErr').textContent = t; };
+    if (!claimBlob) return err('Add your screenshot first.');
+    const fd = new FormData();
+    fd.append('task', $('cmTask').value); fd.append('post_url', $('cmUrl').value.trim()); fd.append('handle', $('cmHandle').value.trim());
+    fd.append('image', claimBlob, 'screenshot.' + (claimBlob.type === 'image/png' ? 'png' : claimBlob.type === 'image/webp' ? 'webp' : 'jpg'));
+    $('cmSend').disabled = true; $('cmSend').textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/claims', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { $('cmSend').disabled = false; $('cmSend').textContent = 'Send for review'; return err(j.error || 'Could not send it, try again.'); }
+      closeClaim(); acctMsg('Sent! We\'ll check it soon and add your points once it\'s approved.'); loadMe();
+    } catch (e2) { $('cmSend').disabled = false; $('cmSend').textContent = 'Send for review'; err('Could not send it, check your connection and try again.'); }
+  });
+  // coming back from a login
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (q.get('tab') === 'sup') showTab('sup');
+    const lg = q.get('login');
+    const msgs = { ok: ['You\'re logged in. Start earning below!'], linked: ['Account linked. Your points now add up across both.'], cancelled: ['Login cancelled.', true], expired: ['That login took too long, try again.', true], error: ['Login didn\'t work, try again in a minute.', true] };
+    if (lg && msgs[lg]) acctMsg(msgs[lg][0], msgs[lg][1]);
+    if (q.has('tab') || q.has('login')) history.replaceState(null, '', location.pathname + '#boards');
+  })();
+  loadMe();
+
   render(); load(); setInterval(load, 120000);
 
   // ---- phone podium deck: 1st in front, 2nd left, 3rd right; swipe or tap to rotate ----

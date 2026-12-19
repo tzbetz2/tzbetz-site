@@ -1,0 +1,22 @@
+// GET /api/me -> who is logged in, their points this month, their screenshot claims, and the tasks they can do.
+import { POINTS, json, currentUser, monthPoints, monthBoard, myClaims } from '../../lib/accounts.js';
+
+export async function onRequestGet({ request, env }) {
+  const tasks = POINTS.tasks.map(({ id, platform, label, points }) => ({ id, platform, label, points }));
+  const base = { tasks, watch: POINTS.watch, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID) } };
+  if (!env.DB) return json({ ...base, loggedIn: false, ready: false });
+  try {
+    const me = await currentUser(request, env);
+    if (!me) return json({ ...base, loggedIn: false, ready: true });
+    const [points, board, claims] = await Promise.all([monthPoints(env, me.id), monthBoard(env, 1000), myClaims(env, me.id)]);
+    const i = board.findIndex((r) => r.id === me.id);
+    return json({
+      ...base, loggedIn: true, ready: true,
+      user: { display: me.display, avatar: me.avatar, admin: me.admin, identities: me.identities.map((x) => ({ provider: x.provider, username: x.username })) },
+      month: { points, rank: i === -1 ? null : i + 1 },
+      claims,
+    });
+  } catch (e) {
+    return json({ ...base, loggedIn: false, ready: false, error: 'Accounts are updating, try again in a minute' }, 503);
+  }
+}
