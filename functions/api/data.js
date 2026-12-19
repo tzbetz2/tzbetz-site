@@ -1,5 +1,5 @@
 // GET /api/data  -> everything the page needs, with player names partly hidden. (Cloudflare Pages Function)
-import { CONFIG, monthWindow, weekWindow, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive } from '../../lib/core.js';
+import { CONFIG, monthWindow, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive } from '../../lib/core.js';
 
 export async function onRequestGet({ env }) {
   const now = new Date();
@@ -46,6 +46,23 @@ export async function onRequestGet({ env }) {
   } else if (sup.status === 'fulfilled') out.problems.push(clips.reason.message);
 
   if (wins.status === 'fulfilled') out.winners = latestWinners(wins.value);
+
+  // Raffle draw: the week that just ended is either waiting for its DRAW WINNER press, or already drawn.
+  try {
+    const last = weekInfo(lastEndedWeek(now));
+    if (last.id >= (env.FIRST_DRAW_WEEK || CONFIG.firstDrawWeek)) {
+      const rec = env.RAFFLE ? JSON.parse((await env.RAFFLE.get('raffle:' + last.id)) || 'null') : null;
+      const d = rec && rec.draws && rec.draws[rec.draws.length - 1];
+      if (d) out.lastRaffle = { label: rec.label, prize: rec.prize, winner: d.winner, ticket: d.ticket, total: d.total, at: d.at };
+      else out.pendingDraw = { label: last.label, prize: CONFIG.rafflePrize, ready: Boolean(env.RAFFLE) };
+    }
+    if (!out.lastRaffle && env.RAFFLE) {
+      const id = await env.RAFFLE.get('raffle:latest');
+      const rec = id && id !== last.id ? JSON.parse((await env.RAFFLE.get('raffle:' + id)) || 'null') : null;
+      const d = rec && rec.draws && rec.draws[rec.draws.length - 1];
+      if (d) out.lastRaffle = { label: rec.label, prize: rec.prize, winner: d.winner, ticket: d.ticket, total: d.total, at: d.at };
+    }
+  } catch (e) {}
   if (live.status === 'fulfilled') out.live = live.value;
 
   out.problems = [...new Set(out.problems)];
