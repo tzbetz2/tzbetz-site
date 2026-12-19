@@ -33,8 +33,11 @@ export async function onRequestGet({ env }) {
 
   if (week.paused) out.raffle = { paused: true, totalTickets: 0, players: 0 };
   else if (weekly.status === 'fulfilled') {
-    const tickets = weekly.value.map((p) => Math.floor(p.weighted / CONFIG.ticketEvery)).filter((t) => t > 0);
-    out.raffle = { totalTickets: tickets.reduce((s, t) => s + t, 0), players: tickets.length };
+    const holders = weekly.value
+      .map((p) => ({ name: mask(p.username), tickets: Math.floor(p.weighted / CONFIG.ticketEvery) }))
+      .filter((p) => p.tickets > 0)
+      .sort((a, b) => b.tickets - a.tickets);
+    out.raffle = { totalTickets: holders.reduce((s, p) => s + p.tickets, 0), players: holders.length, list: holders.slice(0, 50) };
   } else if (monthly.status === 'fulfilled') out.problems.push(weekly.reason.message);
 
   if (sup.status === 'fulfilled') {

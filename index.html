@@ -20,6 +20,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;border-top:3px solid var(--purple);-webkit-font-smoothing:antialiased}
 a{color:var(--gold);text-decoration:none}a:hover{color:#FFE08A}
 button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .mono{font-family:var(--mono)}
 .label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
@@ -452,7 +453,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <div><div class="label" id="dbLabel">Raffle draw</div><div class="lw-name" id="dbName"></div><div class="lw-meta" id="dbMeta"></div></div>
         <button class="btn-draw" id="drawBtn" type="button">Draw winner</button>
       </div>
-      <p class="note">Search your username on the Roobet tab to see how many tickets you have this week.</p>
+      <div class="table pts" id="tixTable">
+        <div class="tablehead"><strong>Tickets this week</strong><span id="tixHead">1 ticket per $100 weighted · more tickets, better odds</span></div>
+        <div class="thead"><span>RANK</span><span>PLAYER</span><span class="r">TICKETS</span><span class="r">CHANCE</span></div>
+        <div id="tixRows"></div>
+      </div>
     </div>
 
     <div class="panel" id="p-clip" role="tabpanel" aria-labelledby="tab-clip" hidden>
@@ -685,6 +690,28 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
     $(el).innerHTML = rows;
   }
+  function renderTickets() {
+    const r = data && data.raffle;
+    if (r && r.paused) { $('tixTable').hidden = true; return; }
+    $('tixTable').hidden = false;
+    const list = (r && r.list) || [];
+    const total = (r && r.totalTickets) || 0;
+    if (!list.length) {
+      $('tixRows').innerHTML = `<div class="row"><span class="rk">—</span><div class="pl"><span class="nm open">${r ? 'No tickets yet this week. Wager $100 weighted under TZBETZ for your first one.' : 'Loading tickets…'}</span></div><span></span><span></span></div>`;
+      return;
+    }
+    let rows = '';
+    list.forEach((p, i) => {
+      const pct = total ? (p.tickets / total * 100) : 0;
+      const chance = pct >= 10 ? pct.toFixed(0) + '%' : pct.toFixed(1) + '%';
+      const t = Number(p.tickets).toLocaleString('en-US');
+      rows += `<div class="row"><span class="rk">#${p2(i + 1)}</span>
+        <div class="pl"><span class="nm">${esc(p.name)}</span><span class="sub">${t} ticket${p.tickets === 1 ? '' : 's'} · ${chance}</span></div>
+        <span class="r num">${t}</span><span class="r pz">${chance}</span></div>`;
+    });
+    if (r.players > list.length) rows += `<div class="row"><span class="rk"></span><div class="pl"><span class="nm open">+ ${r.players - list.length} more players with tickets</span></div><span></span><span></span></div>`;
+    $('tixRows').innerHTML = rows;
+  }
   function render() {
     renderRoobet();
     renderPoints('supRows', (data && data.supporters) || [], SUP_PRIZES, 'CA$', 'pts');
@@ -697,6 +724,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('ticketTotal').textContent = data.raffle.totalTickets.toLocaleString('en-US');
       $('ticketPlayers').textContent = data.raffle.players + ' players in · $100 weighted = 1 ticket';
     }
+    renderTickets();
     if (data && data.clipFormUrl) $('clipFormBtn').href = data.clipFormUrl;
     const w = data && data.winners;
     if (w && w.rows && w.rows.length) {
