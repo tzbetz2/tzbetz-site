@@ -417,7 +417,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     <div class="panel" id="p-raf" role="tabpanel" aria-labelledby="tab-raf" hidden>
       <div class="cards3">
         <div class="card-hi"><div class="label">This week's prize</div><div class="big">$100</div><div class="s">One winner, drawn live on stream</div></div>
-        <div class="card"><div class="label">Draw in</div><div class="mid" id="weekLeft">--</div><div class="s">Tickets lock Monday 00:00 UTC</div></div>
+        <div class="card"><div class="label">Draw in</div><div class="mid" id="weekLeft">--</div><div class="s" id="weekNote">Tickets lock at the end of the week</div></div>
         <div class="card"><div class="label">Tickets this week</div><div class="mid" id="ticketTotal">--</div><div class="s" id="ticketPlayers">Every $100 weighted wager under TZBETZ = 1 ticket</div></div>
       </div>
       <p class="note">Search your username on the Roobet tab to see how many tickets you have this week.</p>
@@ -557,7 +557,20 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   function monthStart(now) { const sm = serverMonth(now); if (sm) return new Date(sm.start); const [y, m] = raceYM(now); return zonedMidnight(y, m, 1); }
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function periodText(now) { const [y, m] = raceYM(new Date(monthStart(now).getTime() + 86400000)); return MONTHS[m] + ' 1 – ' + MONTHS[(m + 1) % 12] + ' 1'; }
-  function weekEnd(now) { const since = (now.getUTCDay() + 6) % 7; return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - since + 7)); }
+  // Raffle weeks: 1st-7th, 8th-14th, 15th-21st, 22nd-28th of the month (Vancouver time). 29th to month end: no raffle.
+  function raceYMD(now) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const get = (type) => Number(parts.find((x) => x.type === type).value);
+    return [get('year'), get('month') - 1, get('day')];
+  }
+  function raffleWeek(now) {
+    if (data && data.week && now < new Date(data.week.end) && now >= new Date(data.week.start)) return { start: new Date(data.week.start), end: new Date(data.week.end), number: data.week.number, paused: data.week.paused };
+    const [y, m, d] = raceYMD(now);
+    if (d > 28) return { start: zonedMidnight(y, m, 29), end: zonedMidnight(y, m + 1, 1), number: 0, paused: true };
+    const k = Math.floor((d - 1) / 7);
+    return { start: zonedMidnight(y, m, 1 + 7 * k), end: zonedMidnight(y, m, 8 + 7 * k), number: k + 1, paused: false };
+  }
+  function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (d + 6) + ' · ends 11:59 PM Vancouver time'; }
   function tick() {
     const now = new Date();
     const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
@@ -565,8 +578,15 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('tM').textContent = p2(Math.floor(t / 60) % 60); $('tS').textContent = p2(t % 60);
     $('periodLabel').textContent = periodText(now) + ' · Vancouver time';
     $('periodChip').textContent = periodText(now);
-    const w = Math.max(0, Math.floor((weekEnd(now) - now) / 1000));
-    $('weekLeft').textContent = Math.floor(w / 86400) + 'd ' + p2(Math.floor(w / 3600) % 24) + ':' + p2(Math.floor(w / 60) % 60) + ':' + p2(w % 60);
+    const wk = raffleWeek(now);
+    if (wk.paused) {
+      $('weekLeft').textContent = 'Back soon';
+      $('weekNote').textContent = 'No raffle running right now. The next one gets announced on stream.';
+    } else {
+      const w = Math.max(0, Math.floor((wk.end - now) / 1000));
+      $('weekLeft').textContent = Math.floor(w / 86400) + 'd ' + p2(Math.floor(w / 3600) % 24) + ':' + p2(Math.floor(w / 60) % 60) + ':' + p2(w % 60);
+      $('weekNote').textContent = weekText(wk);
+    }
   }
   tick(); setInterval(tick, 1000);
 
@@ -627,7 +647,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     renderRoobet();
     renderPoints('supRows', (data && data.supporters) || [], SUP_PRIZES, 'CA$', 'pts');
     renderPoints('clipRows', (data && data.clippers) || [], CLIP_PRIZES, '$', 'pts');
-    if (data && data.raffle) {
+    if (data && data.raffle && data.raffle.paused) {
+      $('ticketTotal').textContent = '--';
+      $('ticketPlayers').textContent = 'No raffle running right now';
+    } else if (data && data.raffle) {
       $('ticketTotal').textContent = data.raffle.totalTickets.toLocaleString('en-US');
       $('ticketPlayers').textContent = data.raffle.players + ' players in · $100 weighted = 1 ticket';
     }

@@ -8,7 +8,7 @@ export async function onRequestGet({ env }) {
   const out = {
     updatedAt: now.toISOString(),
     month: { start: month.start.toISOString(), end: month.end.toISOString() },
-    week: { start: week.start.toISOString(), end: week.end.toISOString() },
+    week: { start: week.start.toISOString(), end: week.end.toISOString(), number: week.number, paused: week.paused },
     prizes: { roobet: CONFIG.roobetPrizes, supporters: CONFIG.supporterPrizes, clippers: CONFIG.clipperPrizes, raffle: CONFIG.rafflePrize },
     clipFormUrl: env.CLIP_FORM_URL || '',
     roobet: null, raffle: null, supporters: null, clippers: null, winners: null, live: { kick: false, twitch: false },
@@ -17,7 +17,7 @@ export async function onRequestGet({ env }) {
 
   const [monthly, weekly, sup, clips, wins, live] = await Promise.allSettled([
     getRoobetPlayers(env, month.start, month.end),
-    getRoobetPlayers(env, week.start, week.end),
+    week.paused ? Promise.resolve(null) : getRoobetPlayers(env, week.start, week.end),
     getSheetTab(env, 'Supporters'),
     getSheetTab(env, 'Clips'),
     getSheetTab(env, 'Winners'),
@@ -31,7 +31,8 @@ export async function onRequestGet({ env }) {
     };
   } else out.problems.push(monthly.reason.message);
 
-  if (weekly.status === 'fulfilled') {
+  if (week.paused) out.raffle = { paused: true, totalTickets: 0, players: 0 };
+  else if (weekly.status === 'fulfilled') {
     const tickets = weekly.value.map((p) => Math.floor(p.weighted / CONFIG.ticketEvery)).filter((t) => t > 0);
     out.raffle = { totalTickets: tickets.reduce((s, t) => s + t, 0), players: tickets.length };
   } else if (monthly.status === 'fulfilled') out.problems.push(weekly.reason.message);

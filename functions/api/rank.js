@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const now = new Date();
     const m = monthWindow(now), w = weekWindow(now);
-    const [monthly, weekly] = await Promise.all([getRoobetPlayers(env, m.start, m.end), getRoobetPlayers(env, w.start, w.end)]);
+    const [monthly, weekly] = await Promise.all([getRoobetPlayers(env, m.start, m.end), w.paused ? Promise.resolve([]) : getRoobetPlayers(env, w.start, w.end)]);
     const prizes = CONFIG.roobetPrizes;
     const i = monthly.findIndex((p) => p.username.toLowerCase() === q);
     const wk = weekly.find((p) => p.username.toLowerCase() === q);
