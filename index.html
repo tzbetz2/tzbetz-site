@@ -534,18 +534,37 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('burgerIcon').setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
   });
 
-  // ---- countdowns (UTC month / Monday week) ----
-  function monthEnd(now) { return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)); }
-  function monthStart(now) { return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)); }
+  // ---- countdowns (monthly race on Vancouver time / Monday week) ----
+  const RACE_TZ = 'America/Vancouver';
+  function tzOffsetMinutes(ts) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ts));
+    const get = (type) => Number(parts.find((x) => x.type === type).value);
+    return (Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second')) - Math.floor(ts / 1000) * 1000) / 60000;
+  }
+  function zonedMidnight(y, m, d) {
+    const guess = Date.UTC(y, m, d);
+    let t = guess - tzOffsetMinutes(guess) * 60000;
+    t = guess - tzOffsetMinutes(t) * 60000;
+    return new Date(t);
+  }
+  function raceYM(now) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, year: 'numeric', month: 'numeric' }).formatToParts(now);
+    return [Number(parts.find((x) => x.type === 'year').value), Number(parts.find((x) => x.type === 'month').value) - 1];
+  }
+  // The server's race window is the official one (its time zone data is always current); this is the fallback until it loads.
+  const serverMonth = (now) => (data && data.month && now < new Date(data.month.end) && now >= new Date(data.month.start)) ? data.month : null;
+  function monthEnd(now) { const sm = serverMonth(now); if (sm) return new Date(sm.end); const [y, m] = raceYM(now); return zonedMidnight(y, m + 1, 1); }
+  function monthStart(now) { const sm = serverMonth(now); if (sm) return new Date(sm.start); const [y, m] = raceYM(now); return zonedMidnight(y, m, 1); }
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function periodText(now) { const [y, m] = raceYM(new Date(monthStart(now).getTime() + 86400000)); return MONTHS[m] + ' 1 – ' + MONTHS[(m + 1) % 12] + ' 1'; }
   function weekEnd(now) { const since = (now.getUTCDay() + 6) % 7; return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - since + 7)); }
-  const fmtDay = (d) => d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) + ' ' + d.getUTCDate();
   function tick() {
     const now = new Date();
     const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
     $('tD').textContent = p2(Math.floor(t / 86400)); $('tH').textContent = p2(Math.floor(t / 3600) % 24);
     $('tM').textContent = p2(Math.floor(t / 60) % 60); $('tS').textContent = p2(t % 60);
-    $('periodLabel').textContent = fmtDay(monthStart(now)) + ' – ' + fmtDay(monthEnd(now)) + ' · UTC';
-    $('periodChip').textContent = fmtDay(monthStart(now)) + ' – ' + fmtDay(monthEnd(now));
+    $('periodLabel').textContent = periodText(now) + ' · Vancouver time';
+    $('periodChip').textContent = periodText(now);
     const w = Math.max(0, Math.floor((weekEnd(now) - now) / 1000));
     $('weekLeft').textContent = Math.floor(w / 86400) + 'd ' + p2(Math.floor(w / 3600) % 24) + ':' + p2(Math.floor(w / 60) % 60) + ':' + p2(w % 60);
   }
