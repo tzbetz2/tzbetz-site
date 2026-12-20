@@ -105,7 +105,7 @@ header{flex-wrap:wrap}
       <button type="button" class="on" id="tabManual" role="tab" aria-selected="true">Manual</button>
       <button type="button" id="tabAuto" role="tab" aria-selected="false">Auto</button>
     </div>
-    <div class="field">
+    <div class="field" id="betField">
       <label for="bet">Bet amount <span id="betMax"></span></label>
       <div class="betrow">
         <input class="inp" id="bet" type="number" inputmode="numeric" min="1" step="1" value="100">
@@ -152,6 +152,7 @@ header{flex-wrap:wrap}
       <div>Bets<b id="sBets">0</b></div>
     </div>
     <div class="keys">Keys: Space bets, A auto picks, C clears.</div>
+    <div class="fair fm">10 of the 40 numbers get drawn each round. Risk changes how payouts are spread, not your odds of hitting. Same payouts as Roobet Keno, about 99% back over time.</div>
   </section>
 
   <style>
@@ -186,7 +187,8 @@ header{flex-wrap:wrap}
   .res b{display:block;font-family:var(--disp);font-weight:800;font-size:40px;color:var(--gold);line-height:1.1}
   .res span{display:block;margin-top:6px;font-family:var(--mono);font-size:16px;color:var(--ink)}
   .fair{font-size:12px;color:var(--dim)}
-  @media (max-width:860px){.game{grid-template-columns:1fr}.boardwrap{order:-1}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}}
+  .fm{display:none}
+  @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-2}#betField{order:-1}}
   @media (max-width:560px){.payrow{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}.tile.hit::after{display:none}.balbox span{display:none}.logo small{display:none}}
   @media (max-width:420px){.board{gap:5px}.payrow{gap:4px}.pc{padding:8px 2px 6px}}
   </style>
