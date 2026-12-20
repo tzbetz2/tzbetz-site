@@ -565,6 +565,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
           <h3>Earn points</h3>
           <p id="earnIntro">Do a task, send a screenshot, and get the points once it's approved.</p>
           <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note" id="watchNote">Counts by itself while you watch. Coming soon.</div></div>
+          <div class="earn-group"><div class="label">Discord · weekly top 10</div><div id="discordRows"></div><div class="earn-note">Be in the top 10 of Arcane's Weekly XP Highlights in our Discord. Points get added after Arcane posts each week, so log in with Discord (or link it) so we can find you. Spam or XP farming = no points.</div></div>
           <div id="taskGroups"></div>
           <div class="earn-group" id="myClaimsBox" hidden><div class="label">Your screenshots</div><div id="myClaims"></div></div>
         </div>
@@ -1134,6 +1135,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
     // tasks
     const tasks = m.tasks || [];
+    $('discordRows').innerHTML = (m.discordWeekly || [{ place: '#1', points: 250 }, { place: '#2', points: 200 }, { place: '#3', points: 150 }, { place: '#4–#5', points: 100 }, { place: '#6–#10', points: 50 }]).map((r) => `<div class="trow"><span class="tl">Weekly XP ${esc(r.place)}</span><span class="tp">${r.points}</span></div>`).join('');
     $('watchRows').innerHTML = (m.watch || [{ minutes: 30, points: 75 }, { minutes: 90, points: 150 }]).map((w) => `<div class="trow"><span class="tl">Watch Kick or Twitch for ${w.minutes} min (per stream)</span><span class="tp">${w.points}</span></div>`).join('');
     const w = m.watching || {};
     const on = w.on || {};
