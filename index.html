@@ -153,6 +153,15 @@ input::placeholder{color:#7D7791}
 .pod .pz{margin-top:16px;font-family:var(--disp);font-weight:800;font-size:34px;color:var(--gold)}
 .medal{display:block;width:52px;height:62px;margin:0 auto 12px}
 
+/* games tab */
+.gamesbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.gpick{display:inline-flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.gpick button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:#C9C4D8;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.gpick button.on{background:var(--s3);color:var(--text)}
+.gpick button:disabled{cursor:default;opacity:.6}
+.gpick em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,201,60,.14);color:var(--gold)}
+.gnote{font-size:14px;color:var(--dim)}
+.gframe{display:block;width:100%;height:880px;border:0;background:transparent}
 /* tables */
 .table{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .thead,.row{display:grid;align-items:center;padding:14px 24px}
@@ -390,6 +399,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0;border:0;background:none;gap:8px}
   .tabs button{border:1px solid var(--line2);border-radius:999px;background:var(--s1);padding:0 10px;min-height:46px}
   .tabs button[aria-selected=true]{border-color:var(--purple)}
+  #tab-games{grid-column:1/-1}
+  .gframe{height:1400px}
   .panel{margin-top:18px}
   .searchrow{margin-bottom:14px}
   .search{flex:1 1 100%}
@@ -458,6 +469,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <a href="#boards" data-tab="sup">Points</a>
       <a href="#boards" data-tab="raf">Raffle</a>
       <a href="#boards" data-tab="clip">Clipping</a>
+      <a href="#boards" data-tab="games">Games</a>
     </div>
     <div class="navright">
       <a class="pill watch" id="watchLive" href="https://kick.com/tzbetz"><span class="dot" style="background:#53FC18"></span><span id="watchLabel">Watch live</span></a>
@@ -477,6 +489,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     <a class="m" href="#boards" data-tab="sup">TZBETZ points</a>
     <a class="m" href="#boards" data-tab="raf">Raffle</a>
     <a class="m" href="#boards" data-tab="clip">Clipping</a>
+    <a class="m" href="#boards" data-tab="games">TZBETZ games</a>
     <div class="row2"><a href="https://kick.com/tzbetz">Watch on Kick</a><a href="https://www.twitch.tv/tzbetz">Watch on Twitch</a></div>
     <div class="macct" id="mAcct"></div>
   </div>
@@ -518,6 +531,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <button role="tab" id="tab-sup" aria-controls="p-sup" aria-selected="false">TZBETZ POINTS</button>
       <button role="tab" id="tab-raf" aria-controls="p-raf" aria-selected="false">RAFFLE</button>
       <button role="tab" id="tab-clip" aria-controls="p-clip" aria-selected="false">CLIPPING</button>
+      <button role="tab" id="tab-games" aria-controls="p-games" aria-selected="false">TZBETZ GAMES</button>
     </div>
 
     <div class="panel" id="p-lb" role="tabpanel" aria-labelledby="tab-lb">
@@ -649,6 +663,17 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         </div>
       </div>
     </div>
+
+    <div class="panel" id="p-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+      <div class="gamesbar">
+        <div class="gpick" role="group" aria-label="Pick a game">
+          <button type="button" class="on" data-game="keno" aria-pressed="true">Keno</button>
+          <button type="button" data-game="poker" disabled>Poker <em>Soon</em></button>
+        </div>
+        <span class="gnote">Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).</span>
+      </div>
+      <iframe id="gameFrame" class="gframe" title="TZBETZ Keno" data-src="/games/keno.html"></iframe>
+    </div>
   </section>
 
   <section class="wrap sec" id="bonus">
@@ -748,14 +773,23 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   let podIdx = 0;
 
   // ---- tabs ----
-  const ids = ['lb', 'sup', 'raf', 'clip'];
+  const ids = ['lb', 'sup', 'raf', 'clip', 'games'];
   function showTab(id) {
     ids.forEach((t) => {
       const on = t === id;
       $('tab-' + t).setAttribute('aria-selected', on);
       $('p-' + t).hidden = !on;
     });
+    if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); }
+    try { renderHeaderAcct(); } catch (e) {}
   }
+  // the game in the Games tab tells us its height, and when TZBETZ points change after a bet
+  let ptsTimer;
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'tz-games-h' && e.data.h > 200) $('gameFrame').style.height = Math.min(e.data.h, 4000) + 'px';
+    if (e.data.type === 'tz-points') { clearTimeout(ptsTimer); ptsTimer = setTimeout(() => loadMe(), 1500); }
+  });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
   document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', () => { showTab(a.dataset.tab); closeMenu(); }));
 
@@ -1067,7 +1101,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   async function doLogout() { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); closeHMenu(); closeMenu(); loadMe(); }
   function renderHeaderAcct() {
     const m = me || {};
-    const tab = (document.querySelector('[role="tab"][aria-selected="true"]') || {}).id === 'tab-clip' ? 'clip' : 'sup';
+    const selTab = (document.querySelector('[role="tab"][aria-selected="true"]') || {}).id;
+    const tab = selTab === 'tab-clip' ? 'clip' : selTab === 'tab-games' ? 'games' : 'sup';
     const loginBtns = loginButtons(tab);
     if (m.ready === false || (!m.loggedIn && m.logins && !m.logins.kick && !m.logins.twitch && !m.logins.discord)) { $('hacct').hidden = true; $('mAcct').innerHTML = ''; $('mAvatar').hidden = true; return; }
     $('hacct').hidden = false;
@@ -1264,10 +1299,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   // coming back from a login
   (function () {
     const q = new URLSearchParams(location.search);
-    if (q.get('tab') === 'sup' || q.get('tab') === 'clip') showTab(q.get('tab'));
+    if (['sup', 'clip', 'games'].includes(q.get('tab'))) showTab(q.get('tab'));
     const lg = q.get('login');
     const msgs = { ok: ['You\'re logged in. Start earning below!'], linked: ['Account linked. Your points now add up across both.'], cancelled: ['Login cancelled.', true], expired: ['That login took too long, try again.', true], error: ['Login didn\'t work, try again in a minute.', true] };
-    if (lg && msgs[lg]) (q.get('tab') === 'clip' ? clipMsg : acctMsg)(lg === 'ok' && q.get('tab') === 'clip' ? 'You\'re logged in. Paste your clip link below.' : msgs[lg][0], msgs[lg][1]);
+    if (lg && msgs[lg] && q.get('tab') !== 'games') (q.get('tab') === 'clip' ? clipMsg : acctMsg)(lg === 'ok' && q.get('tab') === 'clip' ? 'You\'re logged in. Paste your clip link below.' : msgs[lg][0], msgs[lg][1]);
     if (q.has('tab') || q.has('login')) history.replaceState(null, '', location.pathname + '#boards');
   })();
   loadMe();
