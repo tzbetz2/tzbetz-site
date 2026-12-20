@@ -162,6 +162,11 @@ input::placeholder{color:#7D7791}
 .gpick em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,201,60,.14);color:var(--gold)}
 .gnote{font-size:14px;color:var(--dim)}
 .gframe{display:block;width:100%;height:880px;border:0;background:transparent}
+/* game rules */
+.grules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.gr{padding:20px;font-size:14px;color:var(--muted)}
+.gr .rules b{color:var(--gold);font-weight:700}
+@media (max-width:900px){.grules{grid-template-columns:1fr}}
 /* fair board */
 .acct-break{margin-top:6px;font-size:13px;color:var(--dim)}
 .acct-break b{color:var(--text);font-weight:700}
@@ -685,6 +690,36 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <span class="gnote">Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).</span>
       </div>
       <iframe id="gameFrame" class="gframe" title="TZBETZ Keno" data-src="/games/keno.html"></iframe>
+      <div class="grules" id="gameRules">
+        <div class="gr card">
+          <strong class="rules-h">How Keno works</strong>
+          <ul class="rules">
+            <li>Pick 1 to 10 numbers out of 40. Then 10 numbers get drawn.</li>
+            <li>The more of your numbers get drawn, the bigger the payout. The payout bar shows what each hit count pays.</li>
+            <li>Risk (Classic, Low, Medium, High) changes how payouts are spread, not your odds. Low pays small wins more often, High pays big but rarely.</li>
+            <li>Same payouts as Roobet Keno, about 99% back over time.</li>
+          </ul>
+        </div>
+        <div class="gr card-hi">
+          <strong class="rules-h">Fair play</strong>
+          <ul class="rules" id="grFair">
+            <li>Keno wins count on the points board up to <b>50%</b> of the points you <b>earned</b> this month (watching, tasks, Discord, giveaways).</li>
+            <li>Keno losses always count.</li>
+            <li>To win a board prize you need at least <b>1,500</b> earned points this month.</li>
+            <li>Example: earn 2,000 and win 5,000 on Keno, and your board points are 3,000. You can still bet the full balance.</li>
+          </ul>
+        </div>
+        <div class="gr card">
+          <strong class="rules-h">Good to know</strong>
+          <ul class="rules" id="grKnow">
+            <li><b>Demo</b> is free for everyone. It never touches real TZBETZ points.</li>
+            <li><b>TZBETZ points</b> mode opens Jan 1. Log in, then switch with the toggle above the game.</li>
+            <li>You bet with this month's balance. It resets with the board on the 1st.</li>
+            <li>Max win is <b>10,000</b> points per round. Numbers are drawn on our server.</li>
+            <li>Points have no cash value. Multiple accounts, bots or scripts = disqualified.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1191,6 +1226,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (m.board) {
       const cp = m.board.gamesCapPct, mn = Number(m.board.prizeMinEarned).toLocaleString('en-US');
       $('fairRules').innerHTML = `<li>Keno wins count on the board up to <b>${cp}%</b> of the points you earned this month (watching, tasks, Discord). Keno losses always count.</li><li>To win a board prize you need at least <b>${mn}</b> earned points this month.</li>`;
+      const fmtN = (n) => Number(n).toLocaleString('en-US'), ex = 2000, exWin = 5000, exScore = ex + Math.min(exWin, Math.floor(ex * cp / 100));
+      $('grFair').innerHTML = `<li>Keno wins count on the points board up to <b>${cp}%</b> of the points you <b>earned</b> this month (watching, tasks, Discord, giveaways).</li><li>Keno losses always count.</li><li>To win a board prize you need at least <b>${mn}</b> earned points this month.</li><li>Example: earn ${fmtN(ex)} and win ${fmtN(exWin)} on Keno, and your board points are ${fmtN(exScore)}. You can still bet the full balance.</li>`;
+      if (m.games && m.games.maxWin) { const mw = document.querySelector('#grKnow li:nth-child(4) b'); if (mw) mw.textContent = fmtN(m.games.maxWin); }
+      if (m.open) { const li = document.querySelector('#grKnow li:nth-child(2)'); if (li) li.innerHTML = '<b>TZBETZ points</b> mode is open. Log in, then switch with the toggle above the game.'; }
       $('supNote').textContent = `Prizes need ${mn} earned points this month. Keno wins count up to ${cp === 50 ? 'half' : cp + '%'} of what you earned.`;
     }
     $('discordRows').innerHTML = (m.discordWeekly || [{ place: '#1', points: 250 }, { place: '#2', points: 200 }, { place: '#3', points: 150 }, { place: '#4–#5', points: 100 }, { place: '#6–#10', points: 50 }]).map((r) => `<div class="trow"><span class="tl">Weekly XP ${esc(r.place)}</span><span class="tp">${r.points}</span></div>`).join('');
