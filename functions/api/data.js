@@ -1,10 +1,12 @@
 // GET /api/data  -> everything the page needs, with player names partly hidden. (Cloudflare Pages Function)
-import { CONFIG, monthWindow, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive } from '../../lib/core.js';
+import { CONFIG, monthWindow, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive, pointsOpen } from '../../lib/core.js';
+import { monthBoard } from '../../lib/accounts.js';
 
 export async function onRequestGet({ env }) {
   const now = new Date();
   const month = monthWindow(now);
   const week = weekWindow(now);
+  const siteBoard = pointsOpen(now) && Boolean(env.DB); // from Jan 1 the points board reads approved points from the site's own database
   const out = {
     updatedAt: now.toISOString(),
     month: { start: month.start.toISOString(), end: month.end.toISOString() },
@@ -18,7 +20,7 @@ export async function onRequestGet({ env }) {
   const [monthly, weekly, sup, clips, wins, live] = await Promise.allSettled([
     getRoobetPlayers(env, month.start, month.end),
     week.paused ? Promise.resolve(null) : getRoobetPlayers(env, week.start, week.end),
-    getSheetTab(env, 'Supporters'),
+    siteBoard ? monthBoard(env, CONFIG.supporterPrizes.length, now) : getSheetTab(env, 'Supporters'),
     getSheetTab(env, 'Clips'),
     getSheetTab(env, 'Winners'),
     getLive(env),
@@ -41,12 +43,14 @@ export async function onRequestGet({ env }) {
   } else if (monthly.status === 'fulfilled') out.problems.push(weekly.reason.message);
 
   if (sup.status === 'fulfilled') {
-    out.supporters = rankSupporters(sup.value).slice(0, CONFIG.supporterPrizes.length).map((r) => ({ name: mask(r.name), points: r.points }));
+    out.supporters = siteBoard
+      ? sup.value.map((r) => ({ name: r.name, points: r.points }))
+      : rankSupporters(sup.value).slice(0, CONFIG.supporterPrizes.length).map((r) => ({ name: mask(r.name), points: r.points }));
   } else out.problems.push(sup.reason.message);
 
   if (clips.status === 'fulfilled') {
     out.clippers = rankClippers(clips.value).slice(0, CONFIG.clipperPrizes.length);
-  } else if (sup.status === 'fulfilled') out.problems.push(clips.reason.message);
+  } else out.problems.push(clips.reason.message);
 
   if (wins.status === 'fulfilled') out.winners = latestWinners(wins.value);
 

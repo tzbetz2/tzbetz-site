@@ -280,6 +280,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 .trow.task .tl{flex:1 1 100%}
 .trow .go{flex:none;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line3);background:var(--s3);color:var(--text);font-weight:700;font-size:13px}
 .trow .go:hover{border-color:var(--purple)}
+.trow .go:disabled{opacity:.55;cursor:default;border-color:var(--line3)}
 .earn-note{margin-top:6px;font-size:13px;color:var(--dim)}
 .cl{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
 .cl:first-child{border-top:0}
@@ -505,7 +506,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         </div>
         <div class="side card-hi earn">
           <h3>Earn points</h3>
-          <p>Do a task, send a screenshot, and get the points once it's approved.</p>
+          <p id="earnIntro">Do a task, send a screenshot, and get the points once it's approved.</p>
           <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note">Counts by itself while you watch. Coming soon.</div></div>
           <div id="taskGroups"></div>
           <div class="earn-group" id="myClaimsBox" hidden><div class="label">Your screenshots</div><div id="myClaims"></div></div>
@@ -931,7 +932,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       txt.appendChild(chips); box.appendChild(txt);
       $('acctMid').hidden = false;
       $('acctPts').textContent = Number(m.month.points || 0).toLocaleString('en-US');
-      $('acctRank').textContent = m.month.rank ? 'Rank #' + m.month.rank + ' this month' : 'No points yet this month';
+      $('acctRank').textContent = m.month.hidden ? 'Host account · not on the board' : m.month.rank ? 'Rank #' + m.month.rank + ' this month' : 'No points yet this month';
       btns.innerHTML = '';
       if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
       if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
@@ -948,9 +949,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     // tasks
     const tasks = m.tasks || [];
     $('watchRows').innerHTML = (m.watch || [{ minutes: 30, points: 75 }, { minutes: 90, points: 150 }]).map((w) => `<div class="trow"><span class="tl">Watch Kick or Twitch for ${w.minutes} min (per stream)</span><span class="tp">${w.points}</span></div>`).join('');
+    const locked = m.open === false && !(m.loggedIn && m.user && m.user.admin);
+    $('earnIntro').textContent = locked ? `Opens ${m.opensLabel || 'Jan 1'} at 12:00 AM Vancouver time. Do a task, send a screenshot, and get the points once it's approved.` : 'Do a task, send a screenshot, and get the points once it\'s approved.';
     const groups = {};
     tasks.forEach((t) => { (groups[t.platform] = groups[t.platform] || []).push(t); });
-    $('taskGroups').innerHTML = Object.keys(groups).map((pl) => `<div class="earn-group"><div class="label">${esc(pl)}</div>` + groups[pl].map((t) => `<div class="trow task"><span class="tl">${esc(t.label)}</span><span class="tp">${t.points} pts</span><button type="button" class="go" data-task="${esc(t.id)}">Send proof</button></div>`).join('') + '</div>').join('');
+    $('taskGroups').innerHTML = Object.keys(groups).map((pl) => `<div class="earn-group"><div class="label">${esc(pl)}</div>` + groups[pl].map((t) => `<div class="trow task"><span class="tl">${esc(t.label)}</span><span class="tp">${t.points} pts</span>${locked ? `<button type="button" class="go" disabled>Opens ${esc(m.opensLabel || 'Jan 1')}</button>` : `<button type="button" class="go" data-task="${esc(t.id)}">Send proof</button>`}</div>`).join('') + '</div>').join('');
     $('taskGroups').querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => openClaim(b.dataset.task)));
     // my claims
     const cl = (m.loggedIn && m.claims) || [];
