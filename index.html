@@ -507,7 +507,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <div class="side card-hi earn">
           <h3>Earn points</h3>
           <p id="earnIntro">Do a task, send a screenshot, and get the points once it's approved.</p>
-          <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note">Counts by itself while you watch. Coming soon.</div></div>
+          <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note" id="watchNote">Counts by itself while you watch. Coming soon.</div></div>
           <div id="taskGroups"></div>
           <div class="earn-group" id="myClaimsBox" hidden><div class="label">Your screenshots</div><div id="myClaims"></div></div>
         </div>
@@ -949,6 +949,16 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     // tasks
     const tasks = m.tasks || [];
     $('watchRows').innerHTML = (m.watch || [{ minutes: 30, points: 75 }, { minutes: 90, points: 150 }]).map((w) => `<div class="trow"><span class="tl">Watch Kick or Twitch for ${w.minutes} min (per stream)</span><span class="tp">${w.points}</span></div>`).join('');
+    const w = m.watching || {};
+    const hasTw = m.loggedIn && m.user && m.user.identities.some((i) => i.provider === 'twitch');
+    let wn = 'Counts by itself while you watch. Coming soon.';
+    if (w.tracker) {
+      wn = 'Counts by itself on Twitch while you\'re in chat (lurking counts, keep chat open). Kick coming soon.';
+      if (m.loggedIn && !hasTw) wn += ' Link your Twitch above so it knows it\'s you.';
+      else if (!m.loggedIn) wn += ' Log in with Twitch so it knows it\'s you.';
+      if (w.live && hasTw) wn = `Live now: ${w.minutes || 0} min counted for you this stream. ` + wn;
+    }
+    $('watchNote').textContent = wn;
     const locked = m.open === false && !(m.loggedIn && m.user && m.user.admin);
     $('earnIntro').textContent = locked ? `Opens ${m.opensLabel || 'Jan 1'} at 12:00 AM Vancouver time. Do a task, send a screenshot, and get the points once it's approved.` : 'Do a task, send a screenshot, and get the points once it\'s approved.';
     const groups = {};

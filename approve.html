@@ -59,6 +59,10 @@ h1 span{color:var(--gold)}
 .sugg li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px}
 .sugg li:hover,.sugg li.sel{background:var(--s3)}
 .sugg li small{color:var(--dim)}
+.trow2{display:flex;gap:10px;flex-wrap:wrap}
+.tbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#9146FF;color:#fff;font-weight:800;text-decoration:none;font-size:15px}
+.tbtn.line{background:transparent;border:1px solid var(--line3);color:var(--text)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#6b6580;vertical-align:1px}.dot.on{background:#53FC18}.dot.bad{background:#FF5A78}
 .gate{max-width:460px;margin:12vh auto 0;padding:28px;border:1px solid var(--line2);border-radius:20px;background:var(--s1);text-align:center}
 .gate h2{margin:8px 0;font-family:var(--disp)}
 .gate p{color:var(--muted)}
@@ -101,6 +105,13 @@ h1 span{color:var(--gold)}
     </div>
     <div class="msg" id="msg" hidden></div>
     <div class="list" id="list"></div>
+
+    <div class="give" id="trk">
+      <h2>Watch tracker</h2>
+      <p id="tText">Loading…</p>
+      <div class="trow2"><a class="tbtn" id="tConnect" href="/api/auth/twitch/bot">Connect Twitch</a><button type="button" class="tbtn line" id="tCheck">Check now</button></div>
+      <div class="msg" id="tMsg" hidden></div>
+    </div>
 
     <div class="give">
       <h2>Give or take points</h2>
@@ -202,7 +213,44 @@ h1 span{color:var(--gold)}
     $('gAmt').value = ''; $('gWhy').value = '';
   });
 
+  // watch tracker
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m <= 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + 'h ago'; };
+  function tmsg(s, err) { $('tMsg').hidden = !s; $('tMsg').textContent = s || ''; $('tMsg').classList.toggle('err', Boolean(err)); }
+  function showTracker(j) {
+    const st = (j.status && j.status.twitch) || {};
+    let html;
+    if (!j.connected) html = '<span class="dot"></span>Not connected. Click <b>Connect Twitch</b> and log in with the <b>tzbetz</b> Twitch account. It lets the site see who is in your chat while you\'re live, so viewers get watch points automatically.';
+    else if (st.error) html = `<span class="dot bad"></span>${esc(st.error)}`;
+    else if (!j.status) html = `<span class="dot on"></span>Connected as <b>${esc(j.login)}</b>. Waiting for the first check (the timer runs every 5 minutes).`;
+    else if (st.live) html = `<span class="dot on"></span>Connected as <b>${esc(j.login)}</b> · <b>LIVE</b> · ${st.chatters} in chat, ${st.linked} with a tzbetz.net account · last check ${ago(j.status.at)}`;
+    else html = `<span class="dot on"></span>Connected as <b>${esc(j.login)}</b> · offline · last check ${ago(j.status.at)}`;
+    if (j.connected && j.status && Date.now() - j.status.at > 15 * 60000) html += '<br><span class="dot bad"></span>No check in the last 15 minutes. The timer may not be set up yet.';
+    $('tText').innerHTML = html;
+    $('tConnect').textContent = j.connected ? 'Reconnect Twitch' : 'Connect Twitch';
+    $('tCheck').hidden = !j.connected;
+  }
+  async function loadTracker() {
+    const r = await fetch('/api/admin/tracker', { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) showTracker(j); else $('tText').textContent = j.error || 'Could not load the tracker.';
+  }
+  $('tCheck').addEventListener('click', async () => {
+    $('tCheck').disabled = true;
+    const r = await fetch('/api/admin/tracker', { method: 'POST' });
+    const j = await r.json().catch(() => ({}));
+    $('tCheck').disabled = false;
+    if (!r.ok) return tmsg(j.error || 'Could not run a check.', true);
+    showTracker(j);
+    tmsg(j.skipped ? 'Already checked in the last 5 minutes, showing that result.' : 'Checked just now.');
+  });
+  const tq = new URLSearchParams(location.search).get('tracker');
+  if (tq) {
+    tmsg({ ok: 'Twitch connected. The tracker can now see your chat.', wrong: 'That was not the tzbetz Twitch account. Log out of Twitch and try again with tzbetz.', admin: 'Log in here as tzbetz first, then click Connect Twitch.', error: 'Twitch did not finish connecting. Try again.' }[tq] || '', tq !== 'ok');
+    history.replaceState(null, '', '/approve');
+  }
+
   load();
+  loadTracker();
 })();
 </script>
 </body>
