@@ -607,7 +607,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
               <li>Your best 3 clips each week count.</li>
               <li>Clips must come from a tzbetz stream, tag @tzbetz and mention code TZBETZ.</li>
               <li>The clip must be posted on X during that week (Monday to Sunday).</li>
-              <li>Numbers count when the weekly timer above hits zero.</li>
+              <li>Clip numbers get updated on the board Wednesday and Sunday night.</li>
+              <li>Final numbers are checked when the weekly timer hits zero on Monday, then the top 6 get paid.</li>
               <li>Botted or bought views mean disqualification. Huge views with almost no likes or replies get checked.</li>
             </ul>
           </div>
@@ -1108,7 +1109,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       const r = await fetch('/api/clips', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) clipMsg(j.error || 'Could not send it, try again.', true);
-      else { clipMsg('Sent! It counts once tzbetz approves it. Numbers get updated through the week.'); $('clipUrl').value = ''; }
+      else { clipMsg('Sent! It counts once tzbetz approves it. Numbers get updated Wednesday and Sunday night.'); $('clipUrl').value = ''; }
     } catch (e) { clipMsg('Could not send it, check your connection and try again.', true); }
     loadMe();
   });
