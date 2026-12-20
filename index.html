@@ -204,6 +204,8 @@ input::placeholder{color:#7D7791}
 .clipform input:disabled,.clipform button:disabled{opacity:.55;cursor:default}
 .cliplogin{display:flex;gap:10px;flex-wrap:wrap}
 .myclips{flex:1 1 100%}
+.clipadmin{flex:0 0 auto}
+.btn-line.hot{border-color:var(--gold);color:var(--gold)}
 .myclips .label{margin-bottom:8px}
 .cwk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 24px;border-bottom:1px solid var(--line)}
 .cwk button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line3);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
@@ -562,6 +564,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
             </div>
             <div class="cliplogin" id="clipLogin" hidden><a class="btn-kick" href="/api/auth/kick/start?tab=clip">Log in with Kick</a><a class="btn-twitch" href="/api/auth/twitch/start?tab=clip">Log in with Twitch</a></div>
             <div class="acct-msg" id="clipMsg" hidden></div>
+            <a class="btn-line clipadmin" id="clipAdminBtn" href="/approve#clips" hidden>Approve clips</a>
             <div class="myclips" id="myClipsWrap" hidden><div class="label" id="myClipsTitle">Your clips this week</div><div id="myClipList"></div></div>
           </div>
         </div>
@@ -966,7 +969,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       btns.innerHTML = '';
       if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
       if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
-      if (u.admin) { const a = document.createElement('a'); a.className = 'btn-line'; a.href = '/approve'; a.textContent = 'Approve' + (u.pending ? ' (' + u.pending + ')' : ''); btns.appendChild(a); }
+      if (u.admin) { const n = (u.pending && u.pending.shots) || 0; const a = document.createElement('a'); a.className = 'btn-line'; a.href = '/approve#shots'; a.textContent = 'Approve screenshots' + (n ? ' (' + n + ')' : ''); btns.appendChild(a); }
       const lo = document.createElement('button'); lo.type = 'button'; lo.className = 'btn-line'; lo.textContent = 'Log out';
       lo.addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); acctMsg('You\'re logged out.'); loadMe(); });
       btns.appendChild(lo);
@@ -1025,6 +1028,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     else intro += ' Your first clip links your X account.';
     if (locked) intro = `Clip submissions open ${m.opensLabel || 'Jan 1'} at 12:00 AM Vancouver time. ` + intro;
     $('clipIntro').textContent = intro;
+    const pc = admin && m.user.pending ? m.user.pending.clips || 0 : 0;
+    $('clipAdminBtn').hidden = !admin;
+    $('clipAdminBtn').textContent = 'Approve clips' + (pc ? ` (${pc})` : '');
+    $('clipAdminBtn').classList.toggle('hot', pc > 0);
     const list = (c && c.clips) || [];
     $('myClipsWrap').hidden = !list.length;
     $('myClipsTitle').textContent = `Your clips this week (${c ? c.week : ''})`;

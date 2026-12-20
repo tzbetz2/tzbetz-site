@@ -16,8 +16,8 @@ export async function onRequestGet({ request, env }) {
     let pending = null;
     if (me.admin) {
       const d = await db(env);
-      const r = await d.prepare("SELECT (SELECT COUNT(*) FROM claims WHERE status = 'pending') + (SELECT COUNT(*) FROM clips WHERE status = 'pending') AS n").first();
-      pending = r ? Number(r.n) : 0;
+      const r = await d.prepare("SELECT (SELECT COUNT(*) FROM claims WHERE status = 'pending') AS a, (SELECT COUNT(*) FROM clips WHERE status = 'pending') AS b").first();
+      pending = { shots: r ? Number(r.a) : 0, clips: r ? Number(r.b) : 0 };
     }
     return json({
       ...base, loggedIn: true, ready: true,
