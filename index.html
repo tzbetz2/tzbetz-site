@@ -314,6 +314,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 .btn-kick,.btn-twitch,.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer}
 .btn-kick{background:#53FC18;color:#0B0A10}.btn-kick:hover{background:#6CFF3A;color:#0B0A10}
 .btn-twitch{background:#9146FF;color:#fff}.btn-twitch:hover{background:#A365FF;color:#fff}
+.linkhint{margin-top:6px;color:var(--dim);font-size:13px}
 .btn-discord{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer;background:#5865F2;color:#fff}.btn-discord:hover{background:#6C77F5;color:#fff}
 .chip.discord{border-color:rgba(88,101,242,.55);color:#A5ADFF}
 .btn-line{background:transparent;border:1px solid var(--line3);color:var(--text);font-weight:700;font-size:14px}.btn-line:hover{color:var(--text);border-color:var(--lav)}
@@ -1053,7 +1054,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       + (lg.twitch !== false ? `<a class="btn-twitch" href="/api/auth/twitch/start${q}">Log in with Twitch</a>` : '')
       + (lg.discord ? `<a class="btn-discord" href="/api/auth/discord/start${q}">Log in with Discord</a>` : '');
   }
-  const LOGIN_TIP = 'Use the Kick or Twitch account you watch on so watch time counts. No Kick or Twitch? Log in with Discord for screenshots and clips. Log in with more than one to combine your points.';
+  const LOGIN_TIP = 'Log in with Kick or Twitch to earn TZBETZ points. Just clipping? Log in with Discord.';
   const PNAME = { kick: 'KICK', twitch: 'TWITCH', discord: 'DISCORD' };
   // ---- header login (desktop menu + phone menu) ----
   const goTab = (t) => { closeMenu(); closeHMenu(); showTab(t); document.getElementById('boards').scrollIntoView({ behavior: 'smooth' }); };
@@ -1072,7 +1073,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (!m.loggedIn) {
       $('hBtn').classList.remove('in'); $('hBtnInner').textContent = 'Log in';
       $('hMenu').innerHTML = `<div class="hm-t">Log in to earn TZBETZ points</div><div class="hm-s">${LOGIN_TIP}</div>${loginBtns}`;
-      $('mAcct').innerHTML = `<div class="hm-s" style="color:var(--muted);font-size:14px">Log in to earn points and send clips</div>${loginBtns}`;
+      $('mAcct').innerHTML = `<div class="hm-s" style="color:var(--muted);font-size:14px">${LOGIN_TIP}</div>${loginBtns}`;
       $('mAvatar').hidden = true;
       return;
     }
@@ -1110,7 +1111,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       const txt = document.createElement('div'); const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.display; txt.appendChild(nm);
       const chips = document.createElement('div'); chips.className = 'chips';
       u.identities.forEach((i) => { const c = document.createElement('span'); c.className = 'chip ' + i.provider; c.textContent = (PNAME[i.provider] || i.provider.toUpperCase()) + ' · ' + i.username; chips.appendChild(c); });
-      txt.appendChild(chips); box.appendChild(txt);
+      txt.appendChild(chips);
+      const canLink = ['kick', 'twitch', 'discord'].some((p) => !has(p) && m.logins && m.logins[p]);
+      if (canLink) { const h = document.createElement('div'); h.className = 'linkhint'; h.textContent = 'Use another account too? Link it so your points stay together.'; txt.appendChild(h); }
+      box.appendChild(txt);
       $('acctMid').hidden = false;
       $('acctPts').textContent = Number(m.month.points || 0).toLocaleString('en-US');
       $('acctRank').textContent = m.month.hidden ? 'Host account · not on the board' : m.month.rank ? 'Rank #' + m.month.rank + ' this month' : 'No points yet this month';
