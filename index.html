@@ -57,7 +57,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,10,16,.92);backdrop-f
 .hmenu[hidden]{display:none}
 .hmenu .hm-t{font-weight:800;font-size:15px}
 .hmenu .hm-s{color:var(--muted);font-size:13px;line-height:1.45;margin-bottom:4px}
-.hmenu .btn-kick,.hmenu .btn-twitch{width:100%;min-height:46px}
+.hmenu .btn-kick,.hmenu .btn-twitch,.hmenu .btn-discord{width:100%;min-height:46px}
 .hmenu .hm-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--s2)}
 .hmenu .hm-row b{font-family:var(--mono);color:var(--gold)}
 .hmenu a.hm-l,.hmenu button.hm-l{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:10px;color:var(--text);font:inherit;font-weight:600;font-size:14px;background:transparent;border:0;text-align:left;cursor:pointer}
@@ -66,7 +66,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,10,16,.92);backdrop-f
 .hmenu .hm-l.out{color:var(--muted)}
 .mavatar{display:none;width:44px;height:44px;padding:0;border:1px solid var(--line2);border-radius:10px;background:var(--s2) center/cover no-repeat;color:var(--text);font-weight:800}
 .macct{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
-.macct .btn-kick,.macct .btn-twitch{min-height:50px}
+.macct .btn-kick,.macct .btn-twitch,.macct .btn-discord{min-height:50px}
 .macct .m-who{display:flex;align-items:center;gap:10px;font-weight:700}
 .macct .m-who img{width:36px;height:36px;border-radius:9px;object-fit:cover}
 .macct .m-who span{margin-left:auto;font-family:var(--mono);color:var(--gold);font-size:13px}
@@ -314,6 +314,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 .btn-kick,.btn-twitch,.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer}
 .btn-kick{background:#53FC18;color:#0B0A10}.btn-kick:hover{background:#6CFF3A;color:#0B0A10}
 .btn-twitch{background:#9146FF;color:#fff}.btn-twitch:hover{background:#A365FF;color:#fff}
+.btn-discord{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer;background:#5865F2;color:#fff}.btn-discord:hover{background:#6C77F5;color:#fff}
+.chip.discord{border-color:rgba(88,101,242,.55);color:#A5ADFF}
 .btn-line{background:transparent;border:1px solid var(--line3);color:var(--text);font-weight:700;font-size:14px}.btn-line:hover{color:var(--text);border-color:var(--lav)}
 .acct-msg{margin:-4px 0 16px;padding:12px 16px;border-radius:12px;font-size:14px;background:rgba(83,252,24,.08);border:1px solid rgba(83,252,24,.3);color:#B9F5A4}
 .acct-msg.err{background:rgba(255,90,120,.08);border-color:rgba(255,90,120,.35);color:#FFB3C2}
@@ -617,7 +619,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
               <input id="clipUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/yourname/status/…" maxlength="300">
               <button type="button" class="btn-gold" id="clipSend">Send clip</button>
             </div>
-            <div class="cliplogin" id="clipLogin" hidden><a class="btn-kick" href="/api/auth/kick/start?tab=clip">Log in with Kick</a><a class="btn-twitch" href="/api/auth/twitch/start?tab=clip">Log in with Twitch</a></div>
+            <div class="cliplogin" id="clipLogin" hidden></div>
             <div class="acct-msg" id="clipMsg" hidden></div>
             <a class="btn-line clipadmin" id="clipAdminBtn" href="/approve#clips" hidden>Approve clips</a>
             <div class="myclips" id="myClipsWrap" hidden><div class="label" id="myClipsTitle">Your clips this week</div><div id="myClipList"></div></div>
@@ -1043,6 +1045,16 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   const PLAT = { X: { handle: 'Your X username', url: 'https://x.com/tzbetz/status/…' }, Instagram: { handle: 'Your Instagram username', url: 'https://www.instagram.com/p/…' }, YouTube: { handle: 'Your YouTube channel name', url: 'https://www.youtube.com/watch?v=…' } };
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 60) return m <= 1 ? 'just now' : m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + 'h ago'; return Math.round(h / 24) + 'd ago'; };
   function acctMsg(text, err) { const m = $('acctMsg'); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('err', Boolean(err)); }
+  // Login buttons. Discord only shows once its keys are in Cloudflare.
+  function loginButtons(tab) {
+    const m = me || {}, q = tab ? `?tab=${tab}` : '';
+    const lg = m.logins || { kick: true, twitch: true };
+    return (lg.kick !== false ? `<a class="btn-kick" href="/api/auth/kick/start${q}">Log in with Kick</a>` : '')
+      + (lg.twitch !== false ? `<a class="btn-twitch" href="/api/auth/twitch/start${q}">Log in with Twitch</a>` : '')
+      + (lg.discord ? `<a class="btn-discord" href="/api/auth/discord/start${q}">Log in with Discord</a>` : '');
+  }
+  const LOGIN_TIP = 'Use the Kick or Twitch account you watch on so watch time counts. No Kick or Twitch? Log in with Discord for screenshots and clips. Log in with more than one to combine your points.';
+  const PNAME = { kick: 'KICK', twitch: 'TWITCH', discord: 'DISCORD' };
   // ---- header login (desktop menu + phone menu) ----
   const goTab = (t) => { closeMenu(); closeHMenu(); showTab(t); document.getElementById('boards').scrollIntoView({ behavior: 'smooth' }); };
   function closeHMenu() { $('hMenu').hidden = true; $('hBtn').setAttribute('aria-expanded', 'false'); }
@@ -1054,12 +1066,12 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   function renderHeaderAcct() {
     const m = me || {};
     const tab = (document.querySelector('[role="tab"][aria-selected="true"]') || {}).id === 'tab-clip' ? 'clip' : 'sup';
-    const loginBtns = `<a class="btn-kick" href="/api/auth/kick/start?tab=${tab}">Log in with Kick</a><a class="btn-twitch" href="/api/auth/twitch/start?tab=${tab}">Log in with Twitch</a>`;
-    if (m.ready === false || (!m.loggedIn && m.logins && !m.logins.kick && !m.logins.twitch)) { $('hacct').hidden = true; $('mAcct').innerHTML = ''; $('mAvatar').hidden = true; return; }
+    const loginBtns = loginButtons(tab);
+    if (m.ready === false || (!m.loggedIn && m.logins && !m.logins.kick && !m.logins.twitch && !m.logins.discord)) { $('hacct').hidden = true; $('mAcct').innerHTML = ''; $('mAvatar').hidden = true; return; }
     $('hacct').hidden = false;
     if (!m.loggedIn) {
       $('hBtn').classList.remove('in'); $('hBtnInner').textContent = 'Log in';
-      $('hMenu').innerHTML = `<div class="hm-t">Log in to earn TZBETZ points</div><div class="hm-s">Use the Kick or Twitch account you watch on. Log in with both to combine your points.</div>${loginBtns}`;
+      $('hMenu').innerHTML = `<div class="hm-t">Log in to earn TZBETZ points</div><div class="hm-s">${LOGIN_TIP}</div>${loginBtns}`;
       $('mAcct').innerHTML = `<div class="hm-s" style="color:var(--muted);font-size:14px">Log in to earn points and send clips</div>${loginBtns}`;
       $('mAvatar').hidden = true;
       return;
@@ -1097,7 +1109,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       if (u.avatar) { const im = document.createElement('img'); im.src = u.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; box.appendChild(im); } else { const ph = document.createElement('div'); ph.className = 'ph'; box.appendChild(ph); }
       const txt = document.createElement('div'); const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.display; txt.appendChild(nm);
       const chips = document.createElement('div'); chips.className = 'chips';
-      u.identities.forEach((i) => { const c = document.createElement('span'); c.className = 'chip ' + i.provider; c.textContent = (i.provider === 'kick' ? 'KICK · ' : 'TWITCH · ') + i.username; chips.appendChild(c); });
+      u.identities.forEach((i) => { const c = document.createElement('span'); c.className = 'chip ' + i.provider; c.textContent = (PNAME[i.provider] || i.provider.toUpperCase()) + ' · ' + i.username; chips.appendChild(c); });
       txt.appendChild(chips); box.appendChild(txt);
       $('acctMid').hidden = false;
       $('acctPts').textContent = Number(m.month.points || 0).toLocaleString('en-US');
@@ -1105,14 +1117,15 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       btns.innerHTML = '';
       if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
       if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
+      if (!has('discord') && m.logins.discord) { const a = document.createElement('a'); a.className = 'btn-discord'; a.href = '/api/auth/discord/start'; a.textContent = 'Link Discord'; btns.appendChild(a); }
       if (u.admin) { const n = (u.pending && u.pending.shots) || 0; const a = document.createElement('a'); a.className = 'btn-line'; a.href = '/approve#shots'; a.textContent = 'Approve screenshots' + (n ? ' (' + n + ')' : ''); btns.appendChild(a); }
       const lo = document.createElement('button'); lo.type = 'button'; lo.className = 'btn-line'; lo.textContent = 'Log out';
       lo.addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); acctMsg('You\'re logged out.'); loadMe(); });
       btns.appendChild(lo);
     } else {
-      who.innerHTML = '<div class="label">My points</div><h3>Log in to earn TZBETZ points</h3><p>Use the Kick or Twitch account you watch on. Log in with both to combine your points.</p>';
+      who.innerHTML = '<div class="label">My points</div><h3>Log in to earn TZBETZ points</h3><p>' + LOGIN_TIP + '</p>';
       $('acctMid').hidden = true;
-      btns.innerHTML = '<a class="btn-kick" href="/api/auth/kick/start">Log in with Kick</a><a class="btn-twitch" href="/api/auth/twitch/start">Log in with Twitch</a>';
+      btns.innerHTML = loginButtons();
       if (me && me.ready === false) btns.innerHTML = '<span class="earn-note">Logins open soon.</span>';
     }
     // tasks
@@ -1131,6 +1144,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       if (!on.kick) wn += ' Kick coming soon.';
       if (!m.loggedIn) wn += ' Log in so it knows it\'s you.';
       else if ((on.twitch && !hasTw) || (on.kick && !hasKick)) wn += ` Link your ${on.twitch && !hasTw ? 'Twitch' : 'Kick'} above so it counts there too.`;
+      if (m.loggedIn && !hasTw && !hasKick) wn += ' Watch time only counts on a linked Kick or Twitch account.';
       if (w.live && m.loggedIn) wn = `Live now: ${w.minutes || 0} min counted for you this stream. ` + wn;
     }
     $('watchNote').textContent = wn;
@@ -1154,6 +1168,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('clipFormBtn').hidden = true;
     const locked = m.open === false && !admin;
     $('clipLogin').hidden = Boolean(m.loggedIn);
+    if (!m.loggedIn) $('clipLogin').innerHTML = loginButtons('clip');
     $('clipForm').hidden = !m.loggedIn;
     $('clipUrl').disabled = locked; $('clipSend').disabled = locked;
     $('clipSend').textContent = locked ? `Opens ${m.opensLabel || 'Jan 1'}` : 'Send clip';
@@ -1194,7 +1209,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   // claim form
   let claimBlob = null;
   function openClaim(taskId) {
-    if (!me || !me.loggedIn) { acctMsg('Log in with Kick or Twitch first, then send your screenshot.', true); $('acct').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!me || !me.loggedIn) { acctMsg('Log in first (Kick, Twitch or Discord), then send your screenshot.', true); $('acct').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const t = (me.tasks || []).find((x) => x.id === taskId); if (!t) return;
     const pl = PLAT[t.platform] || { handle: 'Your username', url: 'https://' };
     $('cmTask').value = t.id; $('cmPlatform').textContent = t.platform + ' · send a screenshot'; $('cmTitle').textContent = t.label;

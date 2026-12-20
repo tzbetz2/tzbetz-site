@@ -5,7 +5,7 @@ import { submitClip } from '../../lib/clips.js';
 export async function onRequestPost({ request, env }) {
   try {
     const me = await currentUser(request, env);
-    if (!me) return json({ error: 'Log in with Kick or Twitch first' }, 401);
+    if (!me) return json({ error: 'Log in first (Kick, Twitch or Discord)' }, 401);
     return await submitClip(request, env, me);
   } catch (e) {
     return json({ error: 'Could not send that right now, try again in a minute' }, 503);

@@ -6,7 +6,7 @@ import { myClips } from '../../lib/clips.js';
 
 export async function onRequestGet({ request, env }) {
   const tasks = POINTS.tasks.map(({ id, platform, label, points }) => ({ id, platform, label, points }));
-  const base = { tasks, watch: POINTS.watch, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID) }, open: pointsOpen(), opensAt: pointsStartAt().toISOString(), opensLabel: opensLabel() };
+  const base = { tasks, watch: POINTS.watch, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID), discord: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) }, open: pointsOpen(), opensAt: pointsStartAt().toISOString(), opensLabel: opensLabel() };
   if (!env.DB) return json({ ...base, loggedIn: false, ready: false });
   try {
     const me = await currentUser(request, env);

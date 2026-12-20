@@ -93,6 +93,7 @@ h1 span{color:var(--gold)}
 .jump a.hot{border-color:var(--gold);color:var(--gold)}
 .anchor{position:relative;top:-70px}
 html{scroll-behavior:smooth}
+.chip.discord{border-color:rgba(88,101,242,.55);color:#A5ADFF}
 .gate{max-width:460px;margin:12vh auto 0;padding:28px;border:1px solid var(--line2);border-radius:20px;background:var(--s1);text-align:center}
 .gate h2{margin:8px 0;font-family:var(--disp)}
 .gate p{color:var(--muted)}
@@ -204,7 +205,7 @@ html{scroll-behavior:smooth}
     if (!list.length) { $('list').innerHTML = `<div class="empty">${status === 'pending' ? 'Nothing waiting. You\'re all caught up.' : 'Nothing here yet.'}</div>`; return; }
     $('list').innerHTML = list.map((x) => {
       const link = safeUrl(x.post_url);
-      const chips = x.identities.map((i) => `<span class="chip ${esc(i.provider)}">${i.provider === 'kick' ? 'KICK' : 'TWITCH'} · ${esc(i.username)}</span>`).join('');
+      const chips = x.identities.map((i) => `<span class="chip ${esc(i.provider)}">${({ kick: 'KICK', twitch: 'TWITCH', discord: 'DISCORD' })[i.provider] || esc(i.provider)} · ${esc(i.username)}</span>`).join('');
       const acts = x.status === 'pending'
         ? `<div class="acts"><button class="ok" data-act="approve" data-id="${x.id}">Approve · +${x.points}</button><input placeholder="Reason if rejecting (optional)" maxlength="140" data-note="${x.id}"><button class="no" data-act="reject" data-id="${x.id}">Reject</button></div>`
         : `<div class="acts"><span class="done ${esc(x.status)}">${esc(x.status.toUpperCase())}</span><span class="meta">${x.reviewed_at ? when(x.reviewed_at) : ''}${x.note ? '<br>' + esc(x.note) : ''}</span></div>`;
@@ -279,7 +280,7 @@ html{scroll-behavior:smooth}
     if (!list.length) $('cList').innerHTML = `<div class="empty">${cStatus === 'pending' ? 'No clips waiting.' : 'No clips here for this week.'}</div>`;
     else $('cList').innerHTML = list.map((x) => {
       const link = safeUrl(x.url);
-      const chips = x.identities.map((i) => `<span class="chip ${esc(i.provider)}">${i.provider === 'kick' ? 'KICK' : 'TWITCH'} · ${esc(i.username)}</span>`).join('');
+      const chips = x.identities.map((i) => `<span class="chip ${esc(i.provider)}">${({ kick: 'KICK', twitch: 'TWITCH', discord: 'DISCORD' })[i.provider] || esc(i.provider)} · ${esc(i.username)}</span>`).join('');
       let acts;
       if (x.status === 'pending') acts = `<div class="cacts"><button class="ok" data-ca="approve" data-id="${x.id}">Approve</button><input placeholder="Reason if rejecting" maxlength="140" data-cnote="${x.id}"><button class="no" data-ca="reject" data-id="${x.id}">Reject</button></div>`;
       else if (x.status === 'approved') acts = `<div class="stats" data-row="${x.id}">
