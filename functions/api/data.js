@@ -1,5 +1,6 @@
 // GET /api/data  -> everything the page needs, with player names partly hidden. (Cloudflare Pages Function)
-import { CONFIG, monthWindow, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive, pointsOpen } from '../../lib/core.js';
+import { CONFIG, monthWindow, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive, pointsOpen, clipWeek } from '../../lib/core.js';
+import { clipBoard } from '../../lib/clips.js';
 import { monthBoard } from '../../lib/accounts.js';
 
 export async function onRequestGet({ env }) {
@@ -21,7 +22,7 @@ export async function onRequestGet({ env }) {
     getRoobetPlayers(env, month.start, month.end),
     week.paused ? Promise.resolve(null) : getRoobetPlayers(env, week.start, week.end),
     siteBoard ? monthBoard(env, CONFIG.supporterPrizes.length, now) : getSheetTab(env, 'Supporters'),
-    getSheetTab(env, 'Clips'),
+    siteBoard ? Promise.all([clipBoard(env, clipWeek(now).id), clipBoard(env, clipWeek(new Date(clipWeek(now).start.getTime() - 3600000)).id)]) : getSheetTab(env, 'Clips'),
     getSheetTab(env, 'Winners'),
     getLive(env),
   ]);
@@ -49,7 +50,12 @@ export async function onRequestGet({ env }) {
   } else out.problems.push(sup.reason.message);
 
   if (clips.status === 'fulfilled') {
-    out.clippers = rankClippers(clips.value).slice(0, CONFIG.clipperPrizes.length);
+    if (siteBoard) {
+      const cw = clipWeek(now), lw = clipWeek(new Date(cw.start.getTime() - 3600000));
+      const strip = (l) => l.map((r) => ({ name: r.name, points: r.points, clips: r.clips }));
+      out.clippers = strip(clips.value[0]);
+      out.clipWeeks = { now: { label: cw.label, list: out.clippers }, last: { label: lw.label, list: strip(clips.value[1]) } };
+    } else out.clippers = rankClippers(clips.value).slice(0, CONFIG.clipperPrizes.length);
   } else out.problems.push(clips.reason.message);
 
   if (wins.status === 'fulfilled') out.winners = latestWinners(wins.value);

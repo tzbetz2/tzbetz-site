@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>TZBETZ · Approve screenshots</title>
+<title>TZBETZ · Approve</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
@@ -65,6 +65,28 @@ h1 span{color:var(--gold)}
 .give #kText{margin-top:-6px}
 .tbtn.line{background:transparent;border:1px solid var(--line3);color:var(--text)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#6b6580;vertical-align:1px}.dot.on{background:#53FC18}.dot.bad{background:#FF5A78}
+.ctabs{margin-top:0}
+.cweek{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.cweek button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line3);background:transparent;color:var(--muted);font-weight:700;font-size:13px}
+.cweek button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.cweek span{margin-left:6px;color:var(--dim);font-size:13px}
+.citem{padding:14px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.citem .who{font-size:15px}
+.citem .meta{margin-top:4px}
+.cacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cacts input{min-height:40px;padding:0 10px;border:1px solid var(--line3);border-radius:10px;background:var(--s1);color:var(--text);font-size:14px}
+.cacts .ok,.cacts .no,.cacts .sv{min-height:40px;padding:0 14px;font-size:14px;border-radius:10px;font-weight:800}
+.cacts .sv{border:0;background:var(--purple);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(70px,96px)) auto;gap:8px;align-items:end}
+.stats label{font-size:11px;color:var(--dim);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;display:flex;flex-direction:column;gap:4px}
+.stats input{width:100%;min-height:40px;padding:0 10px;border:1px solid var(--line3);border-radius:10px;background:var(--s1);color:var(--text);font-size:14px;font-family:var(--mono)}
+.stats .sv{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--purple);color:#fff;font-weight:800;font-size:14px;white-space:nowrap}
+.pts{font-family:var(--mono);font-weight:700;color:var(--lav);white-space:nowrap}
+.cboard{margin-top:16px;padding:14px 16px;border:1px solid var(--line3);border-radius:14px;background:var(--s3)}
+.cboard h3{margin:0 0 8px;font-size:15px}
+.cboard .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.cboard .r b{color:var(--gold);font-family:var(--mono)}
+@media (max-width:820px){.citem{grid-template-columns:1fr}.cacts{justify-content:flex-start}.stats{grid-template-columns:repeat(2,1fr)}.stats .sv{grid-column:1/-1}}
 .gate{max-width:460px;margin:12vh auto 0;padding:28px;border:1px solid var(--line2);border-radius:20px;background:var(--s1);text-align:center}
 .gate h2{margin:8px 0;font-family:var(--disp)}
 .gate p{color:var(--muted)}
@@ -107,6 +129,20 @@ h1 span{color:var(--gold)}
     </div>
     <div class="msg" id="msg" hidden></div>
     <div class="list" id="list"></div>
+
+    <div class="give" id="clipAdmin">
+      <h2>Clips</h2>
+      <p>Approve clips first. Then type in each clip's numbers from X (views, likes, replies, reposts) and click Save. Update the numbers before paying on Monday: the board only uses what you type.</p>
+      <div class="tabs ctabs" role="tablist">
+        <button class="on" data-cs="pending">Waiting<span class="n" id="cnPending">0</span></button>
+        <button data-cs="approved">Approved</button>
+        <button data-cs="rejected">Rejected</button>
+      </div>
+      <div class="cweek" id="cWeek" hidden><button class="on" data-w="this">This week</button><button data-w="last">Last week</button><span id="cWeekLabel"></span></div>
+      <div class="msg" id="cMsg" hidden></div>
+      <div class="list" id="cList"></div>
+      <div class="cboard" id="cBoard" hidden></div>
+    </div>
 
     <div class="give" id="trk">
       <h2>Watch tracker</h2>
@@ -216,6 +252,58 @@ h1 span{color:var(--gold)}
     $('gAmt').value = ''; $('gWhy').value = '';
   });
 
+  // clips
+  let cStatus = 'pending', cWeekSel = 'this';
+  function cmsg(t, err) { $('cMsg').hidden = !t; $('cMsg').textContent = t || ''; $('cMsg').classList.toggle('err', Boolean(err)); }
+  async function loadClips() {
+    const r = await fetch(`/api/admin/clips?status=${cStatus}&week=${cWeekSel}`, { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { if (r.status !== 401 && r.status !== 403) cmsg(j.error || 'Could not load clips.', true); return; }
+    $('cnPending').textContent = (j.counts && j.counts.pending) || 0;
+    $('cWeek').hidden = cStatus === 'pending';
+    $('cWeekLabel').textContent = j.week ? j.week.label : '';
+    const list = j.clips || [];
+    if (!list.length) $('cList').innerHTML = `<div class="empty">${cStatus === 'pending' ? 'No clips waiting.' : 'No clips here for this week.'}</div>`;
+    else $('cList').innerHTML = list.map((x) => {
+      const link = safeUrl(x.url);
+      const chips = x.identities.map((i) => `<span class="chip ${esc(i.provider)}">${i.provider === 'kick' ? 'KICK' : 'TWITCH'} · ${esc(i.username)}</span>`).join('');
+      let acts;
+      if (x.status === 'pending') acts = `<div class="cacts"><button class="ok" data-ca="approve" data-id="${x.id}">Approve</button><input placeholder="Reason if rejecting" maxlength="140" data-cnote="${x.id}"><button class="no" data-ca="reject" data-id="${x.id}">Reject</button></div>`;
+      else if (x.status === 'approved') acts = `<div class="stats" data-row="${x.id}">
+          <label>Views<input inputmode="numeric" data-f="views" value="${x.views || ''}" placeholder="0"></label>
+          <label>Likes<input inputmode="numeric" data-f="likes" value="${x.likes || ''}" placeholder="0"></label>
+          <label>Replies<input inputmode="numeric" data-f="replies" value="${x.replies || ''}" placeholder="0"></label>
+          <label>Reposts<input inputmode="numeric" data-f="reposts" value="${x.reposts || ''}" placeholder="0"></label>
+          <button class="sv" data-ca="stats" data-id="${x.id}">Save · <span class="pts" style="color:#fff">${x.points} pts</span></button></div>`;
+      else acts = `<div class="cacts"><span class="done rejected">REJECTED</span>${x.note ? `<span class="meta">${esc(x.note)}</span>` : ''}</div>`;
+      return `<div class="citem" id="cl${x.id}"><div><div class="who">${esc(x.display)} · <strong>@${esc(x.handle)}</strong></div><div class="chips">${chips}</div>
+        <div class="meta">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(x.url.replace('https://', ''))}</a>` : esc(x.url)}<br>Sent ${when(x.created_at)} · week of ${esc(x.week)}${x.stats_at ? ' · numbers updated ' + when(x.stats_at) : ''}</div></div>${acts}</div>`;
+    }).join('');
+    const b = j.board;
+    $('cBoard').hidden = !b;
+    if (b) $('cBoard').innerHTML = `<h3>${cWeekSel === 'last' ? 'Last week' : 'This week'}'s top 6 (${esc(j.week.label)})</h3>` + (b.length ? b.map((p, i) => `<div class="r"><span>#${i + 1} ${esc(p.name)} · ${p.points} pts · ${p.clips} clip${p.clips === 1 ? '' : 's'}</span><b>$${p.prize}</b></div>`).join('') : '<div class="r"><span>No approved clips with points yet.</span></div>');
+  }
+  $('cList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ca]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.ca;
+    const body = { action: act };
+    if (act === 'reject') body.note = (document.querySelector(`[data-cnote="${id}"]`) || {}).value || '';
+    if (act === 'stats') document.querySelectorAll(`[data-row="${id}"] [data-f]`).forEach((i) => { body[i.dataset.f] = i.value; });
+    b.disabled = true;
+    const r = await fetch('/api/admin/clips/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    b.disabled = false;
+    if (!r.ok) return cmsg(j.error || 'Could not save that.', true);
+    cmsg(act === 'approve' ? 'Approved. Type in its numbers under the Approved tab.' : act === 'reject' ? 'Rejected.' : `Saved: ${j.points} points.`);
+    loadClips();
+  });
+  document.querySelectorAll('.ctabs [data-cs]').forEach((b) => b.addEventListener('click', () => {
+    cStatus = b.dataset.cs; document.querySelectorAll('.ctabs [data-cs]').forEach((x) => x.classList.toggle('on', x === b)); cmsg(''); loadClips();
+  }));
+  document.querySelectorAll('#cWeek [data-w]').forEach((b) => b.addEventListener('click', () => {
+    cWeekSel = b.dataset.w; document.querySelectorAll('#cWeek [data-w]').forEach((x) => x.classList.toggle('on', x === b)); loadClips();
+  }));
+
   // watch tracker
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m <= 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + 'h ago'; };
   function tmsg(s, err) { $('tMsg').hidden = !s; $('tMsg').textContent = s || ''; $('tMsg').classList.toggle('err', Boolean(err)); }
@@ -271,6 +359,7 @@ h1 span{color:var(--gold)}
   }
 
   load();
+  loadClips();
   loadTracker();
 })();
 </script>

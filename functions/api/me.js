@@ -2,6 +2,7 @@
 import { POINTS, json, db, currentUser, monthPoints, monthBoard, myClaims, opensLabel } from '../../lib/accounts.js';
 import { pointsOpen, pointsStartAt } from '../../lib/core.js';
 import { watchingNow, trackerOn } from '../../lib/tracker.js';
+import { myClips } from '../../lib/clips.js';
 
 export async function onRequestGet({ request, env }) {
   const tasks = POINTS.tasks.map(({ id, platform, label, points }) => ({ id, platform, label, points }));
@@ -10,15 +11,19 @@ export async function onRequestGet({ request, env }) {
   try {
     const me = await currentUser(request, env);
     if (!me) return json({ ...base, loggedIn: false, ready: true, watching: await trackerOn(env) });
-    const [points, board, claims, watching] = await Promise.all([monthPoints(env, me.id), monthBoard(env, 1000), myClaims(env, me.id), watchingNow(env, me.id).catch(() => ({ tracker: false, on: {}, live: false }))]);
+    const [points, board, claims, watching, clips] = await Promise.all([monthPoints(env, me.id), monthBoard(env, 1000), myClaims(env, me.id), watchingNow(env, me.id).catch(() => ({ tracker: false, on: {}, live: false })), myClips(env, me.id).catch(() => null)]);
     const i = board.findIndex((r) => r.id === me.id);
     let pending = null;
-    if (me.admin) { const d = await db(env); const r = await d.prepare("SELECT COUNT(*) AS n FROM claims WHERE status = 'pending'").first(); pending = r ? Number(r.n) : 0; }
+    if (me.admin) {
+      const d = await db(env);
+      const r = await d.prepare("SELECT (SELECT COUNT(*) FROM claims WHERE status = 'pending') + (SELECT COUNT(*) FROM clips WHERE status = 'pending') AS n").first();
+      pending = r ? Number(r.n) : 0;
+    }
     return json({
       ...base, loggedIn: true, ready: true,
       user: { display: me.display, avatar: me.avatar, admin: me.admin, pending, identities: me.identities.map((x) => ({ provider: x.provider, username: x.username })) },
       month: { points, rank: i === -1 ? null : i + 1, hidden: me.admin },
-      claims, watching,
+      claims, watching, clips,
     });
   } catch (e) {
     return json({ ...base, loggedIn: false, ready: false, error: 'Accounts are updating, try again in a minute' }, 503);
