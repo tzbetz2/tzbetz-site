@@ -22,7 +22,7 @@ export async function onRequestGet({ env }) {
   const [monthly, weekly, sup, clips, wins, live] = await Promise.allSettled([
     getRoobetPlayers(env, month.start, month.end),
     week.paused ? Promise.resolve(null) : getRoobetPlayers(env, week.start, week.end),
-    siteBoard ? monthBoard(env, CONFIG.supporterPrizes.length, now) : getSheetTab(env, 'Supporters'),
+    siteBoard ? monthBoard(env, CONFIG.supporterPrizes.length + 5, now) : getSheetTab(env, 'Supporters'),
     siteClips ? Promise.all([clipBoard(env, clipWeek(now).id), clipBoard(env, clipWeek(new Date(clipWeek(now).start.getTime() - 3600000)).id)]) : getSheetTab(env, 'Clips'),
     getSheetTab(env, 'Winners'),
     getLive(env),
@@ -45,8 +45,9 @@ export async function onRequestGet({ env }) {
   } else if (monthly.status === 'fulfilled') out.problems.push(weekly.reason.message);
 
   if (sup.status === 'fulfilled') {
+    if (siteBoard) out.supportersWaiting = sup.value.filter((r) => !r.eligible).slice(0, 5).map((r) => ({ name: r.name, points: r.points, need: r.need }));
     out.supporters = siteBoard
-      ? sup.value.map((r) => ({ name: r.name, points: r.points }))
+      ? sup.value.filter((r) => r.eligible).slice(0, CONFIG.supporterPrizes.length).map((r) => ({ name: r.name, points: r.points }))
       : rankSupporters(sup.value).slice(0, CONFIG.supporterPrizes.length).map((r) => ({ name: mask(r.name), points: r.points }));
   } else out.problems.push(sup.reason.message);
 

@@ -347,7 +347,7 @@ $('tabAuto').addEventListener('click', () => { if (!autoOn) setMode('auto'); });
 
 // Play mode: Demo is always free. TZBETZ points mode needs a login on tzbetz.net and opens Jan 1 (the host can test early).
 const DEMO_NOTE = 'Playing with demo points. Nothing here touches real TZBETZ points.';
-const realNote = () => `Playing with your TZBETZ points (this month's balance). Max win ${fmt(maxWin)} points per round.`;
+const realNote = () => `Playing with your TZBETZ points. Wins count on the board up to ${ME && ME.board ? ME.board.gamesCapPct : 50}% of what you earned this month. Max win ${fmt(maxWin)} per round.`;
 const baseNote = () => (real ? realNote() : DEMO_NOTE);
 let noteTimer;
 function setNote() { const n = $('modeNote'); n.classList.remove('flash'); n.textContent = baseNote(); }
@@ -381,7 +381,7 @@ function tellParent(msg) { try { if (window.parent !== window) window.parent.pos
 async function loadMe() {
   try { const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' }); const j = await r.json(); ME = j && typeof j === 'object' && 'loggedIn' in j ? j : null; } catch (e) { ME = null; }
   if (ME && ME.games && ME.games.maxWin) maxWin = ME.games.maxWin;
-  if (ME && ME.loggedIn && ME.month) realBal = Number(ME.month.points) || 0;
+  if (ME && ME.loggedIn && ME.month) realBal = Number(ME.month.balance ?? ME.month.points) || 0;
   let want = false; try { want = localStorage.getItem('tzbetz-keno-mode') === 'real'; } catch (e) {}
   if (real && !canReal()) real = false;
   if (!real && want && canReal()) real = true;

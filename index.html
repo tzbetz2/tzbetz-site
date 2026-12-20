@@ -162,6 +162,14 @@ input::placeholder{color:#7D7791}
 .gpick em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,201,60,.14);color:var(--gold)}
 .gnote{font-size:14px;color:var(--dim)}
 .gframe{display:block;width:100%;height:880px;border:0;background:transparent}
+/* fair board */
+.acct-break{margin-top:6px;font-size:13px;color:var(--dim)}
+.acct-break b{color:var(--text);font-weight:700}
+.supnote{padding:12px 24px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);background:var(--s1)}
+.waithead{padding:10px 24px;border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--dim);background:var(--s1)}
+#supWait .row{opacity:.6}#supWait .pz{color:var(--dim);font-weight:600}
+ul.fair{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted);line-height:1.5}
+ul.fair li{margin:4px 0}ul.fair b{color:var(--gold)}
 /* tables */
 .table{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .thead,.row{display:grid;align-items:center;padding:14px 24px}
@@ -563,6 +571,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
           <div class="label">This month</div>
           <div class="acct-pts" id="acctPts">0</div>
           <div class="acct-rank" id="acctRank"></div>
+          <div class="acct-break" id="acctBreak" hidden></div>
         </div>
         <div class="acct-btns" id="acctBtns">
           <a class="btn-kick" id="loginKick" href="/api/auth/kick/start">Log in with Kick</a>
@@ -574,12 +583,15 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <div class="main table pts" style="margin-top:0">
           <div class="tablehead"><strong>CA$500 TZBETZ points board</strong><span>Top 10 · resets monthly</span></div>
           <div id="supRows"></div>
+          <div id="supWait"></div>
+          <div class="supnote" id="supNote">Prizes need 1,500 earned points this month. Keno wins count up to half of what you earned.</div>
         </div>
         <div class="side card-hi earn">
           <h3>Earn points</h3>
           <p id="earnIntro">Do a task, send a screenshot, and get the points once it's approved.</p>
           <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note" id="watchNote">Counts by itself while you watch. Coming soon.</div></div>
           <div class="earn-group"><div class="label">Discord · weekly top 10</div><div id="discordRows"></div><div class="earn-note">Be in the top 10 of Arcane's Weekly XP Highlights in our Discord. Points get added after Arcane posts each week, so log in with Discord (or link it) so we can find you. Spam or XP farming = no points.</div></div>
+          <div class="earn-group"><div class="label">Fair play</div><ul class="fair" id="fairRules"><li>Keno wins count on the board up to <b>50%</b> of the points you earned this month (watching, tasks, Discord). Keno losses always count.</li><li>To win a board prize you need at least <b>1,500</b> earned points this month.</li></ul></div>
           <div id="taskGroups"></div>
           <div class="earn-group" id="myClaimsBox" hidden><div class="label">Your screenshots</div><div id="myClaims"></div></div>
         </div>
@@ -967,6 +979,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   function render() {
     renderRoobet();
     renderPoints('supRows', (data && data.supporters) || [], SUP_PRIZES, 'CA$', 'pts');
+    const wait = (data && data.supportersWaiting) || [];
+    $('supWait').innerHTML = wait.length ? '<div class="waithead">Not prize-eligible yet</div>' + wait.map((p) => `<div class="row"><span class="rk">—</span><div class="pl"><span class="nm">${esc(p.name)}</span><span class="sub">${Number(p.points).toLocaleString('en-US')} pts · needs ${Number(p.need).toLocaleString('en-US')} more earned</span></div><span class="r num">${Number(p.points).toLocaleString('en-US')} pts</span><span class="r pz">${Number(p.need).toLocaleString('en-US')} to go</span></div>`).join('') : '';
     const cws = data && data.clipWeeks;
     $('clipWeekTabs').hidden = !cws;
     if (cws) {
@@ -1153,7 +1167,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       box.appendChild(txt);
       $('acctMid').hidden = false;
       $('acctPts').textContent = Number(m.month.points || 0).toLocaleString('en-US');
-      $('acctRank').textContent = m.month.hidden ? 'Host account · not on the board' : m.month.rank ? 'Rank #' + m.month.rank + ' this month' : 'No points yet this month';
+      const mo = m.month, fmtN = (n) => Number(n || 0).toLocaleString('en-US');
+      $('acctRank').textContent = mo.hidden ? 'Host account · not on the board' : !mo.points ? 'No points yet this month' : mo.eligible === false ? `Earn ${fmtN(mo.need)} more points to qualify for prizes` : mo.rank ? 'Rank #' + mo.rank + ' this month' : 'No points yet this month';
+      const g = Number(mo.games || 0);
+      $('acctBreak').hidden = !g;
+      if (g) $('acctBreak').innerHTML = `Earned <b>${fmtN(mo.earned)}</b> · Keno <b>${g > 0 ? '+' : '−'}${fmtN(Math.abs(g))}</b>` + (g > mo.counted ? ` (only +${fmtN(mo.counted)} counts on the board)` : '');
       btns.innerHTML = '';
       if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
       if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
@@ -1170,6 +1188,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
     // tasks
     const tasks = m.tasks || [];
+    if (m.board) {
+      const cp = m.board.gamesCapPct, mn = Number(m.board.prizeMinEarned).toLocaleString('en-US');
+      $('fairRules').innerHTML = `<li>Keno wins count on the board up to <b>${cp}%</b> of the points you earned this month (watching, tasks, Discord). Keno losses always count.</li><li>To win a board prize you need at least <b>${mn}</b> earned points this month.</li>`;
+      $('supNote').textContent = `Prizes need ${mn} earned points this month. Keno wins count up to ${cp === 50 ? 'half' : cp + '%'} of what you earned.`;
+    }
     $('discordRows').innerHTML = (m.discordWeekly || [{ place: '#1', points: 250 }, { place: '#2', points: 200 }, { place: '#3', points: 150 }, { place: '#4–#5', points: 100 }, { place: '#6–#10', points: 50 }]).map((r) => `<div class="trow"><span class="tl">Weekly XP ${esc(r.place)}</span><span class="tp">${r.points}</span></div>`).join('');
     $('watchRows').innerHTML = (m.watch || [{ minutes: 30, points: 75 }, { minutes: 90, points: 150 }]).map((w) => `<div class="trow"><span class="tl">Watch Kick or Twitch for ${w.minutes} min (per stream)</span><span class="tp">${w.points}</span></div>`).join('');
     const w = m.watching || {};
