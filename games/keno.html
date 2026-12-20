@@ -177,9 +177,9 @@ header{flex-wrap:wrap}
   .tile:disabled{cursor:default}
   .pay{display:grid;gap:6px}
   .payrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-  .pc{padding:10px 4px 8px;border-radius:10px;background:var(--s2);text-align:center;border:1px solid transparent}
-  .pc b{display:block;font-family:var(--mono);font-size:clamp(11px,1.4vw,14px);color:var(--ink);white-space:nowrap}
-  .pc span{display:block;margin-top:2px;font-size:11px;color:var(--dim);white-space:nowrap}
+  .pc{padding:10px 2px 8px;border-radius:10px;background:var(--s2);text-align:center;border:1px solid transparent}
+  .pc b{display:block;font-family:var(--mono);font-size:clamp(11px,1.2vw,13px);letter-spacing:-.3px;color:var(--ink);white-space:nowrap}
+  .pc .hl{display:block;margin-top:2px;font-size:11px;color:var(--dim);white-space:nowrap}.pc .hl em{font-style:normal}.pc .xs{display:none}.pc .xs i{font-style:normal}
   .pc.zero b{color:var(--dim)}
   .pc.on{border-color:var(--gold);background:rgba(255,200,61,.12)}
   .pc.on b{color:var(--gold)}
@@ -191,8 +191,9 @@ header{flex-wrap:wrap}
   .fair{font-size:12px;color:var(--dim)}
   .fm{display:none}
   @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-3}#betField{order:-2}#rp{order:-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);align-items:end}#riskField{grid-column:auto;margin:0}#riskField label{display:none}.rp .sm{font-size:13px;padding:0 4px}.rsel{font-size:14px;padding-left:10px;padding-right:28px;background-position:right 8px center}#betField label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#betField .inp{padding-left:12px}.game{gap:8px}.panel{padding:12px;gap:8px}.big{min-height:50px}.boardwrap{gap:10px}.pay{gap:4px}.pc{padding:7px 2px 5px}}
-  @media (max-width:560px){.payrow{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}.tile.hit::after{display:none}.balbox span{display:none}.logo small{display:none}}
-  @media (max-width:420px){.board{gap:5px}.payrow{gap:4px}.pc{padding:8px 2px 6px}}
+  @media (max-width:560px){.payrow{gap:3px}.pc{padding:7px 0 5px;border-radius:7px}.pc b{font-size:10px;letter-spacing:-.6px}.pc .xl{display:none}.pc .xs{display:inline}.pc .hl{font-size:10px}.pc .hl em{display:none}.tile.hit::after{display:none}.balbox span{display:none}.logo small{display:none}}
+  @media (max-width:420px){.board{gap:5px}.payrow{gap:2px}}
+  @media (max-width:385px){.pc .xs i{display:none}}
   </style>
   <section class="boardwrap" aria-label="Keno board">
     <div class="top">
@@ -213,6 +214,7 @@ const START = 10000, SIZE = 40, DRAW = 10, MAXPICK = 10;
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 const fmtX = (m) => (m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 2).replace(/\.(\d*?)0+$/, '.$1').replace(/\.$/, '') + 'k' : m >= 100 ? Math.round(m) : m.toFixed(2).replace(/\.00$/, '')) + '×';
+const fmtS = (m) => (m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : m >= 100 ? String(Math.round(m)) : m >= 10 ? String(+m.toFixed(1)) : String(+m.toFixed(2)));
 const comb = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
 const chance = (n, k) => comb(DRAW, k) * comb(SIZE - DRAW, n - k) / comb(SIZE, n);
 
@@ -306,7 +308,7 @@ function paintPay(hits) {
   const n = S.picks.length;
   if (!n) { $('pay').innerHTML = '<div class="empty">Pick 1 to 10 numbers to see the payouts.</div>'; return; }
   const row = TABLES[S.risk][n - 1];
-  $('pay').innerHTML = `<div class="payrow">${row.map((m, k) => `<div class="pc${m ? '' : ' zero'}${hits === k ? ' on' : ''}" title="${(chance(n, k) * 100).toFixed(k === n && n > 6 ? 6 : 2)}% chance"><b>${fmtX(m)}</b><span>${k} hit${k === 1 ? '' : 's'}</span></div>`).join('')}</div>`;
+  $('pay').innerHTML = `<div class="payrow">${row.map((m, k) => `<div class="pc${m ? '' : ' zero'}${hits === k ? ' on' : ''}" title="${(chance(n, k) * 100).toFixed(k === n && n > 6 ? 6 : 2)}% chance"><b><span class="xl">${fmtX(m)}</span><span class="xs">${fmtS(m)}<i>×</i></span></b><span class="hl">${k}<em> hit${k === 1 ? '' : 's'}</em></span></div>`).join('')}</div>`;
 }
 function betValue() { return Math.floor(Number($('bet').value) || 0); }
 function setBet(v) { $('bet').value = Math.max(1, Math.floor(v)); paint(); }
