@@ -45,6 +45,31 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,10,16,.92);backdrop-f
 .navlinks a{color:#C9C4D8;font-size:14px;font-weight:600;padding:12px 14px;border-radius:10px}
 .navlinks a:hover{color:var(--text);background:var(--s1)}
 .navright{display:flex;gap:10px;align-items:center}
+.hacct{position:relative}
+.hbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--gold);color:#16120A;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.hbtn:hover{filter:brightness(1.06)}
+.hbtn.in{background:var(--s2);color:var(--text);border:1px solid var(--line2);padding:0 12px 0 6px}
+.hbtn #hBtnInner{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.hbtn .hav{flex:0 0 auto;width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--s3)}
+.hbtn .hname{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn .hpts{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.hmenu{position:absolute;right:0;top:calc(100% + 8px);width:290px;padding:14px;border:1px solid var(--line3);border-radius:14px;background:var(--s1);box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;z-index:60}
+.hmenu[hidden]{display:none}
+.hmenu .hm-t{font-weight:800;font-size:15px}
+.hmenu .hm-s{color:var(--muted);font-size:13px;line-height:1.45;margin-bottom:4px}
+.hmenu .btn-kick,.hmenu .btn-twitch{width:100%;min-height:46px}
+.hmenu .hm-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--s2)}
+.hmenu .hm-row b{font-family:var(--mono);color:var(--gold)}
+.hmenu a.hm-l,.hmenu button.hm-l{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:10px;color:var(--text);font:inherit;font-weight:600;font-size:14px;background:transparent;border:0;text-align:left;cursor:pointer}
+.hmenu a.hm-l:hover,.hmenu button.hm-l:hover{background:var(--s2);color:var(--text)}
+.hmenu .hm-l.gold{color:var(--gold)}
+.hmenu .hm-l.out{color:var(--muted)}
+.mavatar{display:none;width:44px;height:44px;padding:0;border:1px solid var(--line2);border-radius:10px;background:var(--s2) center/cover no-repeat;color:var(--text);font-weight:800}
+.macct{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.macct .btn-kick,.macct .btn-twitch{min-height:50px}
+.macct .m-who{display:flex;align-items:center;gap:10px;font-weight:700}
+.macct .m-who img{width:36px;height:36px;border-radius:9px;object-fit:cover}
+.macct .m-who span{margin-left:auto;font-family:var(--mono);color:var(--gold);font-size:13px}
 .burger{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--text)}
 .mmenu{display:none;position:absolute;left:0;right:0;top:100%;padding:12px 16px 20px;background:var(--s1);border-bottom:1px solid var(--line)}
 .mmenu.open{display:flex;flex-direction:column;gap:4px}
@@ -332,7 +357,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 @media (max-width:820px){
   .lastwin{flex-direction:column;align-items:stretch;padding:18px 20px}.btn-draw{width:100%}
   .wrap{padding:0 16px}
-  .navlinks,.navright .pill,.navright .btn-gold{display:none}
+  .navlinks,.navright .pill,.navright .btn-gold,.hacct{display:none}
+  .mavatar:not([hidden]){display:flex;align-items:center;justify-content:center}
   .navright .pill.live-m{display:inline-flex}
   .burger{display:flex}
   .herologo{top:-60px;right:-110px;width:300px;height:300px}
@@ -432,8 +458,12 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     </div>
     <div class="navright">
       <a class="pill watch" id="watchLive" href="https://kick.com/tzbetz"><span class="dot" style="background:#53FC18"></span><span id="watchLabel">Watch live</span></a>
+      <button type="button" class="mavatar" id="mAvatar" aria-label="My account" hidden></button>
       <a class="pill live-m" id="liveMobile" href="https://kick.com/tzbetz"><span class="dot" style="background:#53FC18"></span><span>WATCH</span></a>
-      <a class="btn-gold" href="https://roobet.com/?ref=tzbetz" style="padding:12px 18px;font-size:14px;border-radius:10px">Play on Roobet</a>
+      <div class="hacct" id="hacct">
+        <button type="button" class="hbtn" id="hBtn" aria-haspopup="true" aria-expanded="false" aria-controls="hMenu"><span id="hBtnInner">Log in</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="hmenu" id="hMenu" hidden></div>
+      </div>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="burgerIcon" d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -444,8 +474,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     <a class="m" href="#boards" data-tab="sup">TZBETZ points</a>
     <a class="m" href="#boards" data-tab="raf">Raffle</a>
     <a class="m" href="#boards" data-tab="clip">Clipping</a>
-    <div class="row2"><a href="https://kick.com/tzbetz">Kick</a><a href="https://www.twitch.tv/tzbetz">Twitch</a></div>
-    <a class="btn-gold" href="https://roobet.com/?ref=tzbetz" style="margin-top:8px;min-height:50px">Play on Roobet</a>
+    <div class="row2"><a href="https://kick.com/tzbetz">Watch on Kick</a><a href="https://www.twitch.tv/tzbetz">Watch on Twitch</a></div>
+    <div class="macct" id="mAcct"></div>
   </div>
 </header>
 
@@ -1013,7 +1043,50 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   const PLAT = { X: { handle: 'Your X username', url: 'https://x.com/tzbetz/status/…' }, Instagram: { handle: 'Your Instagram username', url: 'https://www.instagram.com/p/…' }, YouTube: { handle: 'Your YouTube channel name', url: 'https://www.youtube.com/watch?v=…' } };
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 60) return m <= 1 ? 'just now' : m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + 'h ago'; return Math.round(h / 24) + 'd ago'; };
   function acctMsg(text, err) { const m = $('acctMsg'); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('err', Boolean(err)); }
+  // ---- header login (desktop menu + phone menu) ----
+  const goTab = (t) => { closeMenu(); closeHMenu(); showTab(t); document.getElementById('boards').scrollIntoView({ behavior: 'smooth' }); };
+  function closeHMenu() { $('hMenu').hidden = true; $('hBtn').setAttribute('aria-expanded', 'false'); }
+  $('hBtn').addEventListener('click', (e) => { e.stopPropagation(); const open = $('hMenu').hidden; $('hMenu').hidden = !open; $('hBtn').setAttribute('aria-expanded', String(open)); });
+  document.addEventListener('click', (e) => { if (!$('hacct').contains(e.target)) closeHMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHMenu(); });
+  $('mAvatar').addEventListener('click', () => { if (!menu.classList.contains('open')) burger.click(); });
+  async function doLogout() { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); closeHMenu(); closeMenu(); loadMe(); }
+  function renderHeaderAcct() {
+    const m = me || {};
+    const tab = (document.querySelector('[role="tab"][aria-selected="true"]') || {}).id === 'tab-clip' ? 'clip' : 'sup';
+    const loginBtns = `<a class="btn-kick" href="/api/auth/kick/start?tab=${tab}">Log in with Kick</a><a class="btn-twitch" href="/api/auth/twitch/start?tab=${tab}">Log in with Twitch</a>`;
+    if (m.ready === false || (!m.loggedIn && m.logins && !m.logins.kick && !m.logins.twitch)) { $('hacct').hidden = true; $('mAcct').innerHTML = ''; $('mAvatar').hidden = true; return; }
+    $('hacct').hidden = false;
+    if (!m.loggedIn) {
+      $('hBtn').classList.remove('in'); $('hBtnInner').textContent = 'Log in';
+      $('hMenu').innerHTML = `<div class="hm-t">Log in to earn TZBETZ points</div><div class="hm-s">Use the Kick or Twitch account you watch on. Log in with both to combine your points.</div>${loginBtns}`;
+      $('mAcct').innerHTML = `<div class="hm-s" style="color:var(--muted);font-size:14px">Log in to earn points and send clips</div>${loginBtns}`;
+      $('mAvatar').hidden = true;
+      return;
+    }
+    const u = m.user, pts = (m.month && m.month.points) || 0;
+    const pend = u.pending || {};
+    const av = u.avatar ? `<img class="hav" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="hav" style="display:grid;place-items:center;font-weight:800">${esc((u.display || '?').slice(0, 1).toUpperCase())}</span>`;
+    $('hBtn').classList.add('in');
+    $('hBtnInner').innerHTML = `${av}<span class="hname">${esc(u.display)}</span><span class="hpts">${pts.toLocaleString()} pts</span>`;
+    const admin = u.admin ? `<a class="hm-l gold" href="/approve#shots">Approve screenshots${pend.shots ? ' (' + pend.shots + ')' : ''}</a><a class="hm-l gold" href="/approve#clips">Approve clips${pend.clips ? ' (' + pend.clips + ')' : ''}</a>` : '';
+    $('hMenu').innerHTML = `<div class="hm-row"><span>This month</span><b>${pts.toLocaleString()} pts</b></div>
+      <button type="button" class="hm-l" data-go="sup">My points</button>
+      <button type="button" class="hm-l" data-go="clip">My clips</button>
+      ${admin}
+      <button type="button" class="hm-l out" data-out="1">Log out</button>`;
+    $('mAcct').innerHTML = `<div class="m-who">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}${esc(u.display)}<span>${pts.toLocaleString()} pts</span></div>
+      ${u.admin ? `<a class="m" href="/approve" style="color:var(--gold)">Approve${(pend.shots || 0) + (pend.clips || 0) ? ' (' + ((pend.shots || 0) + (pend.clips || 0)) + ')' : ''}</a>` : ''}
+      <a class="m" href="#" data-out="1" style="color:var(--muted)">Log out</a>`;
+    $('mAvatar').hidden = false;
+    if (u.avatar) { $('mAvatar').style.backgroundImage = `url("${u.avatar.replace(/"/g, '')}")`; $('mAvatar').textContent = ''; } else { $('mAvatar').style.backgroundImage = ''; $('mAvatar').textContent = (u.display || '?').slice(0, 1).toUpperCase(); }
+  }
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); goTab(g.dataset.go); return; }
+    const o = e.target.closest('[data-out]'); if (o) { e.preventDefault(); doLogout(); }
+  });
   function renderAcct() {
+    renderHeaderAcct();
     const m = me || {};
     const who = $('acctWho'), btns = $('acctBtns');
     if (m.loggedIn) {
