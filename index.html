@@ -204,6 +204,9 @@ input::placeholder{color:#7D7791}
 .clipform input:disabled,.clipform button:disabled{opacity:.55;cursor:default}
 .cliplogin{display:flex;gap:10px;flex-wrap:wrap}
 .myclips{flex:1 1 100%}
+.rules-h{display:block;color:var(--text);font-size:14px;margin-bottom:6px}
+.rules{margin:0;padding-left:18px;display:grid;gap:6px}
+.rules li{line-height:1.45}
 .clipadmin{flex:0 0 auto}
 .btn-line.hot{border-color:var(--gold);color:var(--gold)}
 .myclips .label{margin-bottom:8px}
@@ -576,7 +579,16 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
             <div><span>Each reply</span><strong>3 pts</strong></div>
             <div><span>Each repost or quote</span><strong>5 pts</strong></div>
           </div>
-          <p class="foot">Your best 3 clips each week count. Clips must come from a tzbetz stream, tag @tzbetz and mention code TZBETZ. Botted numbers get you disqualified.</p>
+          <div class="foot">
+            <strong class="rules-h">Clip rules</strong>
+            <ul class="rules">
+              <li>Your best 3 clips each week count.</li>
+              <li>Clips must come from a tzbetz stream, tag @tzbetz and mention code TZBETZ.</li>
+              <li>The clip must be posted on X during that week (Monday to Sunday).</li>
+              <li>Numbers count at the Monday 12:00 AM Vancouver time cutoff.</li>
+              <li>Botted or bought views mean disqualification. Huge views with almost no likes or replies get checked.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
