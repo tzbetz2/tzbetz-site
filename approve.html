@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TZBETZ · Approve screenshots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0A10;--s1:#100D17;--s2:#14111E;--s3:#17122A;--line:#221D30;--line2:#2E2740;--line3:#3A2F66;--purple:#7C5CFF;--lav:#B9A8FF;--gold:#FFC93C;--text:#F2F0F7;--muted:#B5B0C4;--dim:#9A94AE;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:Unbounded,Inter,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;border-top:3px solid var(--purple);-webkit-font-smoothing:antialiased}
+a{color:var(--lav)}
+button,input{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--disp);font-weight:800;font-size:22px;color:var(--text);text-decoration:none}.logo span{color:var(--gold)}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+h1{margin:22px 0 4px;font-weight:900;font-size:clamp(30px,5vw,48px);letter-spacing:-.03em;text-transform:uppercase}
+h1 span{color:var(--gold)}
+.sub{margin:0;color:var(--muted)}
+.tabs{margin-top:22px;display:flex;gap:6px;padding:5px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);width:max-content;max-width:100%;overflow:auto}
+.tabs button{border:0;border-radius:8px;padding:10px 14px;background:transparent;color:var(--muted);font-weight:700;font-size:14px;white-space:nowrap}
+.tabs button.on{background:var(--purple);color:#fff}
+.tabs .n{margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);font-family:var(--mono);font-size:12px}
+.msg{margin-top:16px;padding:12px 16px;border-radius:12px;font-size:14px;background:var(--s2);border:1px solid var(--line2);color:var(--muted)}
+.msg.err{border-color:rgba(255,90,120,.4);color:#FFB3C2}
+.list{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.item{display:grid;grid-template-columns:150px minmax(0,1fr) 230px;gap:18px;padding:16px;border:1px solid var(--line2);border-radius:16px;background:var(--s1);align-items:start}
+.thumb{width:150px;height:150px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);object-fit:cover;cursor:zoom-in;display:block}
+.who{font-family:var(--disp);font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:3px 9px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;border:1px solid var(--line3);color:var(--muted)}
+.chip.kick{color:#7CFF57;border-color:rgba(83,252,24,.35)}.chip.twitch{color:#C9A7FF;border-color:rgba(145,70,255,.45)}
+.task{margin-top:10px;font-weight:600}
+.task b{color:var(--lav);font-family:var(--mono)}
+.meta{margin-top:6px;color:var(--muted);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.meta a{color:var(--lav)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.acts input{min-height:40px;padding:0 10px;border:1px solid var(--line3);border-radius:10px;background:var(--s2);color:var(--text);font-size:14px}
+.ok,.no{min-height:44px;border-radius:10px;font-weight:800;font-size:15px}
+.ok{border:0;background:#53FC18;color:#0B0A10}.ok:hover{background:#6CFF3A}
+.no{border:1px solid rgba(255,90,120,.55);background:transparent;color:#FF9DB0}.no:hover{background:rgba(255,90,120,.08)}
+.done{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1px;padding:6px 10px;border-radius:999px;align-self:flex-start}
+.done.approved{background:rgba(83,252,24,.12);color:#7CFF57}.done.rejected{background:rgba(255,90,120,.14);color:#FF9DB0}
+.empty{padding:40px 20px;text-align:center;color:var(--dim);border:1px dashed var(--line2);border-radius:16px}
+.give{margin-top:36px;padding:20px;border:1px solid var(--line2);border-radius:16px;background:var(--s1)}
+.give h2{margin:0 0 4px;font-family:var(--disp);font-size:18px}
+.give p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.grow{display:grid;grid-template-columns:minmax(0,2fr) 120px minmax(0,2fr) auto;gap:10px;align-items:start}
+.grow input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line3);border-radius:10px;background:var(--s2);color:var(--text);font-size:15px}
+.grow button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--purple);color:#fff;font-weight:800}
+.sugg{position:relative}
+.sugg ul{position:absolute;z-index:5;left:0;right:0;top:48px;margin:0;padding:6px;list-style:none;border:1px solid var(--line3);border-radius:10px;background:var(--s2)}
+.sugg li{padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.sugg li:hover,.sugg li.sel{background:var(--s3)}
+.sugg li small{color:var(--dim)}
+.gate{max-width:460px;margin:12vh auto 0;padding:28px;border:1px solid var(--line2);border-radius:20px;background:var(--s1);text-align:center}
+.gate h2{margin:8px 0;font-family:var(--disp)}
+.gate p{color:var(--muted)}
+.gbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.gbtn a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;font-weight:800;text-decoration:none}
+.k{background:#53FC18;color:#0B0A10}.t{background:#9146FF;color:#fff}
+.zoom{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,5,10,.92);cursor:zoom-out}
+.zoom img{max-width:100%;max-height:100%;border-radius:10px}
+@media (max-width:820px){
+  .item{grid-template-columns:96px minmax(0,1fr);gap:12px}
+  .thumb{width:96px;height:96px}
+  .acts{grid-column:1/-1}
+  .grow{grid-template-columns:1fr 1fr}
+  .grow .sugg,.grow .why{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/">TZ<span>BETZ</span></a>
+    <a href="/?tab=sup#boards">← Back to the site</a>
+  </div>
+
+  <div class="gate" id="gate" hidden>
+    <div class="label">Private</div>
+    <h2 id="gateTitle">Log in as tzbetz</h2>
+    <p id="gateText">This page is only for tzbetz. Log in with your Kick or Twitch account.</p>
+    <div class="gbtn" id="gateBtns"><a class="k" href="/api/auth/kick/start">Log in with Kick</a><a class="t" href="/api/auth/twitch/start">Log in with Twitch</a></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="label" style="margin-top:22px">TZBETZ points</div>
+    <h1>Approve <span>screenshots</span></h1>
+    <p class="sub">Check the post link and the screenshot, then approve or reject. Approved points count in the month the screenshot was sent.</p>
+    <div class="tabs" role="tablist">
+      <button class="on" data-st="pending">Waiting<span class="n" id="nPending">0</span></button>
+      <button data-st="approved">Approved<span class="n" id="nApproved">0</span></button>
+      <button data-st="rejected">Rejected<span class="n" id="nRejected">0</span></button>
+    </div>
+    <div class="msg" id="msg" hidden></div>
+    <div class="list" id="list"></div>
+
+    <div class="give">
+      <h2>Give or take points</h2>
+      <p>For giveaways or fixing a mistake. Use a minus number to take points away. It counts this month.</p>
+      <div class="grow">
+        <div class="sugg"><input id="gUser" placeholder="Search a viewer's name" autocomplete="off"><ul id="gList" hidden></ul></div>
+        <input id="gAmt" type="number" placeholder="Points" step="1">
+        <input id="gWhy" class="why" placeholder="Reason (optional)" maxlength="140">
+        <button id="gGo" type="button">Save</button>
+      </div>
+      <div class="msg" id="gMsg" hidden></div>
+    </div>
+  </div>
+</div>
+<div class="zoom" id="zoom" hidden><img id="zoomImg" alt="Screenshot"></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const when = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Vancouver' }) + ' PT';
+  let status = 'pending';
+  function msg(t, err) { $('msg').hidden = !t; $('msg').textContent = t || ''; $('msg').classList.toggle('err', Boolean(err)); }
+
+  function safeUrl(u) { try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : null; } catch (e) { return null; } }
+
+  async function load() {
+    const r = await fetch('/api/admin/claims?status=' + status, { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) {
+      $('app').hidden = true; $('gate').hidden = false;
+      if (r.status === 403) { $('gateTitle').textContent = 'Not your page'; $('gateText').textContent = 'This page is only for tzbetz. Log out and log in with the tzbetz account to use it.'; }
+      return;
+    }
+    if (!r.ok) { $('app').hidden = false; msg(j.error || 'Could not load screenshots.', true); return; }
+    $('gate').hidden = true; $('app').hidden = false;
+    const c = j.counts || {};
+    $('nPending').textContent = c.pending || 0; $('nApproved').textContent = c.approved || 0; $('nRejected').textContent = c.rejected || 0;
+    const list = j.claims || [];
+    if (!list.length) { $('list').innerHTML = `<div class="empty">${status === 'pending' ? 'Nothing waiting. You\'re all caught up.' : 'Nothing here yet.'}</div>`; return; }
+    $('list').innerHTML = list.map((x) => {
+      const link = safeUrl(x.post_url);
+      const chips = x.identities.map((i) => `<span class="chip ${esc(i.provider)}">${i.provider === 'kick' ? 'KICK' : 'TWITCH'} · ${esc(i.username)}</span>`).join('');
+      const acts = x.status === 'pending'
+        ? `<div class="acts"><button class="ok" data-act="approve" data-id="${x.id}">Approve · +${x.points}</button><input placeholder="Reason if rejecting (optional)" maxlength="140" data-note="${x.id}"><button class="no" data-act="reject" data-id="${x.id}">Reject</button></div>`
+        : `<div class="acts"><span class="done ${esc(x.status)}">${esc(x.status.toUpperCase())}</span><span class="meta">${x.reviewed_at ? when(x.reviewed_at) : ''}${x.note ? '<br>' + esc(x.note) : ''}</span></div>`;
+      return `<div class="item" id="c${x.id}">
+        <img class="thumb" loading="lazy" src="/api/admin/image/${x.id}" alt="Screenshot from ${esc(x.display)}" data-zoom="${x.id}">
+        <div><div class="who">${esc(x.display)}</div><div class="chips">${chips}</div>
+          <div class="task">${esc(x.label)} <b>+${x.points}</b></div>
+          <div class="meta">${esc(x.platform)} username: <strong>@${esc(x.handle)}</strong><br>Post: ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(x.post_url)}</a>` : esc(x.post_url)}<br>Sent ${when(x.created_at)}</div></div>
+        ${acts}</div>`;
+    }).join('');
+  }
+
+  $('list').addEventListener('click', async (e) => {
+    const z = e.target.closest('[data-zoom]');
+    if (z) { $('zoomImg').src = z.src; $('zoom').hidden = false; return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    const note = (document.querySelector(`[data-note="${id}"]`) || {}).value || '';
+    b.disabled = true;
+    const r = await fetch('/api/admin/claims/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: act, note }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { b.disabled = false; msg(j.error || 'Could not save that.', true); return; }
+    msg(act === 'approve' ? 'Approved. The points are on their account.' : 'Rejected.');
+    load();
+  });
+  $('zoom').addEventListener('click', () => { $('zoom').hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('zoom').hidden = true; });
+  document.querySelectorAll('.tabs [data-st]').forEach((b) => b.addEventListener('click', () => {
+    status = b.dataset.st;
+    document.querySelectorAll('.tabs [data-st]').forEach((x) => x.classList.toggle('on', x === b));
+    msg(''); load();
+  }));
+
+  // give or take points
+  let picked = null, t = null;
+  function gmsg(s, err) { $('gMsg').hidden = !s; $('gMsg').textContent = s || ''; $('gMsg').classList.toggle('err', Boolean(err)); }
+  $('gUser').addEventListener('input', () => {
+    picked = null; clearTimeout(t);
+    const q = $('gUser').value.trim();
+    if (q.length < 2) { $('gList').hidden = true; return; }
+    t = setTimeout(async () => {
+      const r = await fetch('/api/admin/points?q=' + encodeURIComponent(q), { cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      const users = j.users || [];
+      $('gList').hidden = !users.length;
+      $('gList').innerHTML = users.map((u, i) => `<li data-i="${i}">${esc(u.display)} <small>· ${u.points} pts this month · ${u.identities.map((x) => esc(x.provider)).join(' + ')}</small></li>`).join('');
+      $('gList').querySelectorAll('li').forEach((li) => li.addEventListener('click', () => { picked = users[li.dataset.i]; $('gUser').value = picked.display; $('gList').hidden = true; }));
+    }, 250);
+  });
+  $('gGo').addEventListener('click', async () => {
+    if (!picked) return gmsg('Pick a viewer from the list first.', true);
+    const r = await fetch('/api/admin/points', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: picked.id, amount: $('gAmt').value, note: $('gWhy').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return gmsg(j.error || 'Could not save that.', true);
+    gmsg(`Saved. ${j.display} now has ${j.points} points this month.`);
+    $('gAmt').value = ''; $('gWhy').value = '';
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

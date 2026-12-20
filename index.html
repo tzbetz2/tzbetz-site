@@ -935,6 +935,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       btns.innerHTML = '';
       if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
       if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
+      if (u.admin) { const a = document.createElement('a'); a.className = 'btn-line'; a.href = '/approve'; a.textContent = 'Approve screenshots' + (u.pending ? ' (' + u.pending + ')' : ''); btns.appendChild(a); }
       const lo = document.createElement('button'); lo.type = 'button'; lo.className = 'btn-line'; lo.textContent = 'Log out';
       lo.addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); acctMsg('You\'re logged out.'); loadMe(); });
       btns.appendChild(lo);
