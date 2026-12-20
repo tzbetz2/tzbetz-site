@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TZBETZ Keno</title>
+<meta name="claude:search" content="A Keno game in the TZBETZ style where you pick 1 to 10 numbers on a 40-number board and 10 numbers get drawn. Choose a risk level, set a bet, auto pick or pick by hand, and run auto bets with demo points. Dark board with purple picks and gold hits, like crypto casino Keno.">
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0A10;--s1:#14121C;--s2:#1B1826;--s3:#221E30;--line:#2A2638;--line2:#3A3550;--ink:#F2F0F7;--muted:#B6B0C8;--dim:#7E7896;--purple:#7C5CFF;--lav:#B9A8FF;--gold:#FFC83D;--red:#FF5A78;--green:#53FC18;--disp:Unbounded,sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.embed,html.embed body{background:#0B0A10}html.embed .bal{margin-left:auto}
+html.embed header{padding:0 0 12px}html.embed .logo{display:none}html.embed .demo{padding:0;margin:0}html.embed .game{padding:0;margin:12px 0 4px}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:18px 20px}
+.logo{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:.3px}.logo span{color:var(--gold)}
+.logo small{margin-left:10px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--muted)}
+.bal{display:flex;align-items:center;gap:10px}
+.balbox{display:flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
+.balbox b{font-family:var(--mono);font-size:17px;color:var(--gold)}
+.balbox span{font-size:13px;color:var(--dim)}
+.ghost{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.ghost:hover{color:var(--ink);border-color:var(--lav)}
+.snd{width:44px;padding:0;display:grid;place-items:center}.snd svg{width:20px;height:20px;fill:currentColor}.snd[aria-pressed=false]{color:var(--dim)}
+.demo{max-width:1240px;margin:-6px auto 0;padding:0 20px;font-size:13px;color:var(--dim);transition:color .2s}
+.demo.flash{color:var(--gold)}
+.loginrow{max-width:1240px;margin:10px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px}
+html.embed .loginrow{padding:0}
+.loginrow a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:700;color:#fff;text-decoration:none}
+.loginrow .kick{background:#53FC18;color:#0B0A10}.loginrow .twitch{background:#9146FF}.loginrow .discord{background:#5865F2}
+.balbox.real{border-color:var(--gold)}
+header{flex-wrap:wrap}
+.mtog{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
+.mtog button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.mtog button.on{background:var(--s3);color:var(--ink)}
+.mtog em{font-style:normal;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,200,61,.14);color:var(--gold)}
+.mtog svg{width:13px;height:13px;fill:currentColor;opacity:.8}
+@media (max-width:560px){.mtog{order:3;width:100%}.mtog button{flex:1;justify-content:center;white-space:nowrap;padding:0 8px}}
+.mtog button{white-space:nowrap}
+</style>
+<header>
+  <div class="logo">TZ<span>BETZ</span><small>Keno</small></div>
+  <div class="mtog" role="group" aria-label="Play mode">
+    <button type="button" id="mDemo" class="on" aria-pressed="true">Demo</button>
+    <button type="button" id="mReal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg>TZBETZ points <em>Jan 1</em></button>
+  </div>
+  <div class="bal">
+    <button class="ghost snd" id="snd" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndOff" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button>
+    <div class="balbox"><span id="balLabel">Demo points</span><b id="bal">10,000</b></div>
+    <button class="ghost" id="refill" type="button">Refill</button>
+  </div>
+</header>
+<p class="demo" id="modeNote">Playing with demo points. Nothing here touches real TZBETZ points.</p>
+<div class="loginrow" id="loginRow" hidden></div>
+
+<style>
+.game{max-width:1240px;margin:14px auto 40px;padding:0 20px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;align-self:start}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border-radius:12px}
+.tabs button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}
+.tabs button.on{background:var(--s3);color:var(--ink)}
+.field label,.flabel{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.flabel em{font-style:normal;color:var(--dim);font-family:var(--mono)}
+.betrow{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:6px}
+.inp{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font-family:var(--mono);font-size:16px}
+.inp:disabled{opacity:.6}
+.sm{min-height:46px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);font-weight:700;font-size:14px}
+.sm:hover{border-color:var(--lav)}
+.risk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.risk button{min-height:42px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--muted);font-size:13px;font-weight:700}
+.risk button.on{border-color:var(--purple);background:rgba(124,92,255,.18);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.big{min-height:56px;border:0;border-radius:12px;background:var(--gold);color:#16120A;font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:.5px}
+.big:hover{filter:brightness(1.06)}
+.big:disabled{opacity:.5;cursor:default}
+.big.stop{background:var(--red);color:#fff}
+.auto{display:none;flex-direction:column;gap:12px}
+.auto.on{display:flex}
+.mode{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;align-items:center}
+.mode button{min-height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--muted);font-size:13px;font-weight:700}
+.mode button.on{border-color:var(--purple);color:var(--ink);background:rgba(124,92,255,.18)}
+.mode .inp{min-height:42px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;color:var(--dim)}
+.stats div{padding:10px 12px;border-radius:10px;background:var(--bg)}
+.stats b{display:block;font-family:var(--mono);font-size:15px;color:var(--ink)}
+.stats b.up{color:var(--green)}.stats b.down{color:var(--red)}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.check input{width:20px;height:20px;accent-color:var(--purple)}
+.keys{font-size:12px;color:var(--dim)}@media (hover:none){.keys{display:none}}
+</style>
+<main class="game">
+  <section class="panel" aria-label="Bet controls">
+    <div class="tabs" role="tablist">
+      <button type="button" class="on" id="tabManual" role="tab" aria-selected="true">Manual</button>
+      <button type="button" id="tabAuto" role="tab" aria-selected="false">Auto</button>
+    </div>
+    <div class="field">
+      <label for="bet">Bet amount <span id="betMax"></span></label>
+      <div class="betrow">
+        <input class="inp" id="bet" type="number" inputmode="numeric" min="1" step="1" value="100">
+        <button class="sm" id="half" type="button" aria-label="Half bet">½</button>
+        <button class="sm" id="dbl" type="button" aria-label="Double bet">2×</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="flabel">Risk</div>
+      <div class="risk" id="risk">
+        <button type="button" data-r="classic" class="on">Classic</button>
+        <button type="button" data-r="low">Low</button>
+        <button type="button" data-r="medium">Medium</button>
+        <button type="button" data-r="high">High</button>
+      </div>
+    </div>
+    <div class="two">
+      <button class="sm" id="autoPick" type="button">Auto pick</button>
+      <button class="sm" id="clear" type="button">Clear table</button>
+    </div>
+    <div class="auto" id="autoBox">
+      <div class="field">
+        <label for="nBets">Number of bets <span>0 = until you stop</span></label>
+        <input class="inp" id="nBets" type="number" inputmode="numeric" min="0" step="1" value="10">
+      </div>
+      <div class="field">
+        <div class="flabel">On win</div>
+        <div class="mode" id="winMode"><button type="button" data-m="reset" class="on">Reset</button><button type="button" data-m="inc">Raise by</button><input class="inp" id="winPct" type="number" inputmode="decimal" min="0" step="1" value="0" aria-label="Raise bet on win, percent"></div>
+      </div>
+      <div class="field">
+        <div class="flabel">On loss</div>
+        <div class="mode" id="lossMode"><button type="button" data-m="reset" class="on">Reset</button><button type="button" data-m="inc">Raise by</button><input class="inp" id="lossPct" type="number" inputmode="decimal" min="0" step="1" value="0" aria-label="Raise bet on loss, percent"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="stopWin">Stop at profit</label><input class="inp" id="stopWin" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+        <div class="field"><label for="stopLoss">Stop at loss</label><input class="inp" id="stopLoss" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="newPicks"> New random picks every bet</label>
+    </div>
+    <button class="big" id="play" type="button">BET</button>
+    <label class="check"><input type="checkbox" id="instant"> Instant draws</label>
+    <div class="stats">
+      <div>Session profit<b id="sProfit">0</b></div>
+      <div>Bets<b id="sBets">0</b></div>
+    </div>
+    <div class="keys">Keys: Space bets, A auto picks, C clears.</div>
+  </section>
+
+  <style>
+  .boardwrap{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:16px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .picks{font-size:14px;color:var(--muted)}.picks b{color:var(--ink);font-family:var(--mono)}
+  .hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .hist span{padding:4px 8px;border-radius:8px;background:var(--s3);font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .hist span.w{background:rgba(255,200,61,.14);color:var(--gold)}
+  .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  .tile{position:relative;aspect-ratio:1/1;border:1px solid var(--line2);border-radius:12px;background:var(--s2);font-family:var(--disp);font-weight:800;font-size:clamp(14px,2.2vw,22px);color:var(--muted);display:grid;place-items:center;transition:transform .08s,background .15s,border-color .15s;user-select:none}
+  .tile:hover{border-color:var(--lav);color:var(--ink)}
+  .tile:active{transform:scale(.96)}
+  .tile.sel{background:var(--purple);border-color:#9B83FF;color:#fff;box-shadow:0 6px 18px rgba(124,92,255,.35)}
+  .tile.miss{background:var(--bg);border-color:var(--line);color:#4A4560}
+  .tile.miss.sel{background:#2B2342;border-color:var(--purple);color:var(--lav)}
+  .tile.hit{background:var(--gold);border-color:#FFE08A;color:#16120A;box-shadow:0 0 0 3px rgba(255,200,61,.25),0 8px 24px rgba(255,200,61,.35);animation:pop .3s}
+  .tile.hit::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#16120A;opacity:.55}
+  @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .tile:disabled{cursor:default}
+  .pay{display:grid;gap:6px}
+  .payrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .pc{padding:10px 4px 8px;border-radius:10px;background:var(--s2);text-align:center;border:1px solid transparent}
+  .pc b{display:block;font-family:var(--mono);font-size:clamp(11px,1.4vw,14px);color:var(--ink);white-space:nowrap}
+  .pc span{display:block;margin-top:2px;font-size:11px;color:var(--dim);white-space:nowrap}
+  .pc.zero b{color:var(--dim)}
+  .pc.on{border-color:var(--gold);background:rgba(255,200,61,.12)}
+  .pc.on b{color:var(--gold)}
+  .empty{padding:14px;border-radius:12px;background:var(--s2);text-align:center;font-size:14px;color:var(--dim)}
+  .res{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);min-width:220px;padding:22px 26px;border-radius:18px;background:rgba(11,10,16,.94);border:2px solid var(--gold);text-align:center;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .res.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .res b{display:block;font-family:var(--disp);font-weight:800;font-size:40px;color:var(--gold);line-height:1.1}
+  .res span{display:block;margin-top:6px;font-family:var(--mono);font-size:16px;color:var(--ink)}
+  .fair{font-size:12px;color:var(--dim)}
+  @media (max-width:860px){.game{grid-template-columns:1fr}.boardwrap{order:-1}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}}
+  @media (max-width:560px){.payrow{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}.tile.hit::after{display:none}.balbox span{display:none}.logo small{display:none}}
+  @media (max-width:420px){.board{gap:5px}.payrow{gap:4px}.pc{padding:8px 2px 6px}}
+  </style>
+  <section class="boardwrap" aria-label="Keno board">
+    <div class="top">
+      <div class="picks">Picked <b id="nPicked">0</b>/10 · <span id="riskName">Classic</span> risk</div>
+      <div class="hist" id="hist" aria-label="Recent results"></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="pay" id="pay"><div class="empty">Pick 1 to 10 numbers to see the payouts.</div></div>
+    <div class="fair">10 of the 40 numbers get drawn each round. Risk changes how payouts are spread, not your odds of hitting. Same payouts as Roobet Keno, about 99% back over time.</div>
+    <div class="res" id="res" aria-live="polite"><b id="resMult">0×</b><span id="resWin"></span></div>
+  </section>
+</main>
+
+<script>
+{
+const TABLES = {"classic":[[0,3.96],[0,1.9,4.5],[0,1,3.1,10.4],[0,0.8,1.8,5,22.5],[0,0.25,1.4,4.1,16.5,36],[0,0,1,3.68,7,16.5,40],[0,0,0.47,3,4.5,14,31,60],[0,0,0,2.2,4,13,22,55,70],[0,0,0,1.55,3,8,15,44,60,85],[0,0,0,1.4,2.25,4.5,8,17,50,80,100]],"low":[[0.7,1.85],[0,2,3.8],[0,1.1,1.38,26],[0,0,2.2,7.9,90],[0,0,1.5,4.2,13,300],[0,0,1.1,2,6.2,100,700],[0,0,1.1,1.6,3.5,15,225,700],[0,0,1.1,1.5,2,5.5,39,100,800],[0,0,1.1,1.3,1.7,2.5,7.5,50,250,1000],[0,0,1.1,1.2,1.3,1.8,3.5,13,50,250,1000]],"medium":[[0.4,2.75],[0,1.8,5.1],[0,0,2.8,50],[0,0,1.7,10,100],[0,0,1.4,4,14,390],[0,0,0,3,9,180,710],[0,0,0,2,7,30,400,800],[0,0,0,2,4,11,67,400,900],[0,0,0,2,2.5,5,15,100,500,1000],[0,0,0,1.6,2,4,7,26,100,500,1000]],"high":[[0,3.96],[0,0,17.1],[0,0,0,81.5],[0,0,0,10,259],[0,0,0,4.5,48,450],[0,0,0,0,11,350,710],[0,0,0,0,7,90,400,800],[0,0,0,0,5,20,270,600,900],[0,0,0,0,4,11,56,500,800,1000],[0,0,0,0,3.5,8,13,63,500,800,1000]]};
+const START = 10000, SIZE = 40, DRAW = 10, MAXPICK = 10;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+const fmtX = (m) => (m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 2).replace(/\.(\d*?)0+$/, '.$1').replace(/\.$/, '') + 'k' : m >= 100 ? Math.round(m) : m.toFixed(2).replace(/\.00$/, '')) + '×';
+const comb = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+const chance = (n, k) => comb(DRAW, k) * comb(SIZE - DRAW, n - k) / comb(SIZE, n);
+
+// Sounds: made in the browser (no files). Pick pop, a tick per drawn number, a rising ding per hit, a win jingle.
+const SND = (() => {
+  let ctx = null, out = null, on = true;
+  try { on = localStorage.getItem('tzbetz-keno-sound') !== 'off'; } catch (e) {}
+  function ac() {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); out = ctx.createGain(); out.gain.value = 0.55; out.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur, type, vol, when = 0, slide = 0) {
+    if (!on) return; const c = ac(); if (!c) return;
+    const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.03);
+  }
+  return {
+    get on() { return on; },
+    set(v) { on = v; try { localStorage.setItem('tzbetz-keno-sound', v ? 'on' : 'off'); } catch (e) {} if (v) { ac(); tone(880, 0.07, 'triangle', 0.18, 0, 1.3); } },
+    pick() { tone(900, 0.06, 'triangle', 0.2, 0, 1.35); },
+    unpick() { tone(620, 0.06, 'triangle', 0.15, 0, 0.7); },
+    bet() { tone(180, 0.09, 'square', 0.06, 0, 2.2); tone(1200, 0.03, 'triangle', 0.06, 0.01); },
+    miss() { tone(380, 0.045, 'triangle', 0.09); },
+    hit(k) { const f = 587.33 * Math.pow(2, (k - 1) * 2 / 12); tone(f, 0.26, 'sine', 0.3); tone(f * 2, 0.2, 'triangle', 0.08, 0.01); tone(f * 3, 0.12, 'sine', 0.03, 0.02); },
+    win(m) {
+      const n = m >= 50 ? [523, 659, 784, 1047, 1319, 1568, 2093] : m >= 5 ? [523, 659, 784, 1047, 1319] : m >= 1 ? [659, 784, 1047] : [523, 622];
+      const gap = m >= 50 ? 0.08 : 0.09;
+      n.forEach((f, i) => { tone(f, 0.28, 'triangle', 0.2, i * gap); tone(f * 2, 0.22, 'sine', 0.05, i * gap + 0.01); });
+      if (m >= 50) for (let i = 0; i < 10; i++) tone(1568 + (i % 3) * 523, 0.12, 'sine', 0.05, n.length * gap + i * 0.06);
+    },
+  };
+})();
+
+let S = { bal: START, risk: 'classic', picks: [], profit: 0, bets: 0, hist: [] };
+let drawn = [], busy = false, autoOn = false, baseBet = 100, mode = 'manual';
+let real = false, ME = null, realBal = 0, maxWin = 10000;
+const R = { profit: 0, bets: 0, hist: [] }; // this visit's stats with real TZBETZ points
+const st = () => (real ? R : S);
+const curBal = () => (real ? realBal : S.bal);
+
+// remember the demo balance in this browser (a convenience only)
+try { const saved = JSON.parse(localStorage.getItem('tzbetz-keno') || 'null'); if (saved && typeof saved.bal === 'number') S = { ...S, ...saved, picks: Array.isArray(saved.picks) ? saved.picks.filter((x) => x >= 1 && x <= SIZE).slice(0, MAXPICK) : [] }; } catch (e) {}
+function save() { try { localStorage.setItem('tzbetz-keno', JSON.stringify(S)); } catch (e) {} }
+window.claude?.hot?.snapshot?.(() => S);
+
+function rand(n) { const a = new Uint32Array(1); const lim = Math.floor(0x100000000 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; }
+function drawNumbers() { const pool = Array.from({ length: SIZE }, (_, i) => i + 1); for (let i = pool.length - 1; i > 0; i--) { const j = rand(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; } return pool.slice(0, DRAW); }
+
+// board
+$('board').innerHTML = Array.from({ length: SIZE }, (_, i) => `<button type="button" class="tile" data-n="${i + 1}" aria-pressed="false">${i + 1}</button>`).join('');
+const tiles = [...$('board').children];
+
+function paint() {
+  tiles.forEach((t) => {
+    const n = +t.dataset.n, sel = S.picks.includes(n), d = drawn.includes(n);
+    t.classList.toggle('sel', sel && !(d && sel));
+    t.classList.toggle('hit', d && sel);
+    t.classList.toggle('miss', d && !sel);
+    if (d && !sel) t.classList.remove('sel');
+    t.setAttribute('aria-pressed', String(sel));
+    t.disabled = busy;
+  });
+  $('nPicked').textContent = S.picks.length;
+  $('riskName').textContent = S.risk[0].toUpperCase() + S.risk.slice(1);
+  document.querySelectorAll('#risk button').forEach((b) => b.classList.toggle('on', b.dataset.r === S.risk));
+  const c = st();
+  $('bal').textContent = fmt(curBal());
+  $('balLabel').textContent = real ? 'TZBETZ points' : 'Demo points';
+  $('bal').parentElement.classList.toggle('real', real);
+  $('refill').hidden = real;
+  $('mDemo').classList.toggle('on', !real); $('mReal').classList.toggle('on', real);
+  $('mDemo').setAttribute('aria-pressed', String(!real)); $('mReal').setAttribute('aria-pressed', String(real));
+  $('sProfit').textContent = (c.profit > 0 ? '+' : '') + fmt(c.profit);
+  $('sProfit').className = c.profit > 0 ? 'up' : c.profit < 0 ? 'down' : '';
+  $('sBets').textContent = fmt(c.bets);
+  $('hist').innerHTML = c.hist.slice(0, 10).map((m) => `<span class="${m > 0 ? 'w' : ''}">${fmtX(m)}</span>`).join('');
+  paintPay();
+  const bet = betValue();
+  $('play').disabled = !autoOn && (busy || !S.picks.length || bet < 1 || bet > curBal());
+  $('play').textContent = autoOn ? 'STOP AUTOBET' : mode === 'auto' ? 'START AUTOBET' : 'BET';
+  $('play').classList.toggle('stop', autoOn);
+  ['bet', 'half', 'dbl', 'autoPick', 'clear', 'nBets', 'winPct', 'lossPct', 'stopWin', 'stopLoss'].forEach((id) => { $(id).disabled = autoOn || busy; });
+  document.querySelectorAll('#risk button,#winMode button,#lossMode button').forEach((b) => { b.disabled = autoOn || busy; });
+}
+function paintPay(hits) {
+  const n = S.picks.length;
+  if (!n) { $('pay').innerHTML = '<div class="empty">Pick 1 to 10 numbers to see the payouts.</div>'; return; }
+  const row = TABLES[S.risk][n - 1];
+  $('pay').innerHTML = `<div class="payrow">${row.map((m, k) => `<div class="pc${m ? '' : ' zero'}${hits === k ? ' on' : ''}" title="${(chance(n, k) * 100).toFixed(k === n && n > 6 ? 6 : 2)}% chance"><b>${fmtX(m)}</b><span>${k} hit${k === 1 ? '' : 's'}</span></div>`).join('')}</div>`;
+}
+function betValue() { return Math.floor(Number($('bet').value) || 0); }
+function setBet(v) { $('bet').value = Math.max(1, Math.floor(v)); paint(); }
+
+$('board').addEventListener('click', (e) => {
+  const t = e.target.closest('.tile'); if (!t || busy || autoOn) return;
+  const n = +t.dataset.n;
+  if (drawn.length) { drawn = []; hideRes(); }
+  if (S.picks.includes(n)) { S.picks = S.picks.filter((x) => x !== n); SND.unpick(); }
+  else if (S.picks.length < MAXPICK) { S.picks.push(n); SND.pick(); }
+  save(); paint();
+});
+function autoPick() { const want = S.picks.length || MAXPICK; const pool = Array.from({ length: SIZE }, (_, i) => i + 1); for (let i = pool.length - 1; i > 0; i--) { const j = rand(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; } S.picks = pool.slice(0, want); drawn = []; hideRes(); save(); paint(); SND.pick(); }
+function clearTable() { S.picks = []; drawn = []; hideRes(); save(); paint(); SND.unpick(); }
+function paintSnd() { $('snd').setAttribute('aria-pressed', String(SND.on)); $('snd').setAttribute('aria-label', SND.on ? 'Sound on' : 'Sound off'); $('sndWave').style.display = SND.on ? '' : 'none'; $('sndOff').style.display = SND.on ? 'none' : ''; }
+$('snd').addEventListener('click', () => { SND.set(!SND.on); paintSnd(); });
+paintSnd();
+$('autoPick').addEventListener('click', autoPick);
+$('clear').addEventListener('click', clearTable);
+$('half').addEventListener('click', () => setBet(betValue() / 2));
+$('dbl').addEventListener('click', () => setBet(Math.min(Math.max(1, curBal()), betValue() * 2)));
+$('bet').addEventListener('input', () => paint());
+$('risk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || busy || autoOn) return; S.risk = b.dataset.r; save(); paint(); });
+$('refill').addEventListener('click', () => { if (autoOn || real) return; S.bal = START; S.profit = 0; S.bets = 0; S.hist = []; save(); paint(); });
+['winMode', 'lossMode'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || autoOn) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
+function setMode(m) { mode = m; $('tabManual').classList.toggle('on', m === 'manual'); $('tabAuto').classList.toggle('on', m === 'auto'); $('tabManual').setAttribute('aria-selected', m === 'manual'); $('tabAuto').setAttribute('aria-selected', m === 'auto'); $('autoBox').classList.toggle('on', m === 'auto'); paint(); }
+$('tabManual').addEventListener('click', () => { if (!autoOn) setMode('manual'); });
+$('tabAuto').addEventListener('click', () => { if (!autoOn) setMode('auto'); });
+
+// Play mode: Demo is always free. TZBETZ points mode needs a login on tzbetz.net and opens Jan 1 (the host can test early).
+const DEMO_NOTE = 'Playing with demo points. Nothing here touches real TZBETZ points.';
+const realNote = () => `Playing with your TZBETZ points (this month's balance). Max win ${fmt(maxWin)} points per round.`;
+const baseNote = () => (real ? realNote() : DEMO_NOTE);
+let noteTimer;
+function setNote() { const n = $('modeNote'); n.classList.remove('flash'); n.textContent = baseNote(); }
+function note(text, stay) { const n = $('modeNote'); n.textContent = text; n.classList.add('flash'); clearTimeout(noteTimer); if (!stay) noteTimer = setTimeout(setNote, 5000); }
+const canReal = () => Boolean(ME && ME.loggedIn && (ME.open || (ME.user && ME.user.admin)));
+function tag() {
+  const em = $('mReal').querySelector('em'), lock = $('mReal').querySelector('svg');
+  const txt = canReal() ? '' : (ME && ME.ready !== false && !ME.loggedIn) ? 'Log in' : 'Jan 1';
+  if (em) { em.textContent = txt; em.hidden = !txt; }
+  if (lock) lock.style.display = canReal() ? 'none' : '';
+}
+function setReal(on) {
+  real = on; clearTimeout(noteTimer); $('loginRow').hidden = true;
+  try { localStorage.setItem('tzbetz-keno-mode', on ? 'real' : 'demo'); } catch (e) {}
+  setNote(); paint();
+}
+function showLogins() {
+  const lg = (ME && ME.logins) || {}, names = { kick: 'Log in with Kick', twitch: 'Log in with Twitch', discord: 'Log in with Discord' };
+  $('loginRow').innerHTML = Object.keys(names).filter((k) => lg[k]).map((k) => `<a class="${k}" target="_top" href="/api/auth/${k}/start?tab=games">${names[k]}</a>`).join('');
+  $('loginRow').hidden = !$('loginRow').innerHTML;
+}
+$('mDemo').addEventListener('click', () => { if (busy || autoOn) return; setReal(false); });
+$('mReal').addEventListener('click', () => {
+  if (busy || autoOn) return;
+  if (canReal()) { setReal(true); loadMe(); return; }
+  if (ME && ME.ready !== false && !ME.loggedIn) { note('Log in to play with your TZBETZ points.', true); showLogins(); return; }
+  if (ME && ME.loggedIn) note(`TZBETZ points games open ${ME.opensLabel || 'Jan 1'}. Until then, play free with demo points.`);
+  else note('TZBETZ points mode opens Jan 1. Until then, play free with demo points.');
+});
+function tellParent(msg) { try { if (window.parent !== window) window.parent.postMessage(msg, location.origin); } catch (e) {} }
+async function loadMe() {
+  try { const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' }); const j = await r.json(); ME = j && typeof j === 'object' && 'loggedIn' in j ? j : null; } catch (e) { ME = null; }
+  if (ME && ME.games && ME.games.maxWin) maxWin = ME.games.maxWin;
+  if (ME && ME.loggedIn && ME.month) realBal = Number(ME.month.points) || 0;
+  let want = false; try { want = localStorage.getItem('tzbetz-keno-mode') === 'real'; } catch (e) {}
+  if (real && !canReal()) real = false;
+  if (!real && want && canReal()) real = true;
+  tag(); setNote(); paint();
+}
+
+let resTimer;
+function showRes(mult, win) { $('resMult').textContent = fmtX(mult); $('resWin').textContent = '+' + fmt(win) + ' points'; $('res').classList.add('on'); clearTimeout(resTimer); resTimer = setTimeout(hideRes, autoOn ? 900 : 2600); }
+function hideRes() { $('res').classList.remove('on'); }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function round() {
+  const bet = betValue(), n = S.picks.length, isReal = real, c = st();
+  if (!n || bet < 1 || bet > curBal()) return null;
+  busy = true; drawn = []; hideRes();
+  if (isReal) realBal -= bet; else S.bal -= bet;
+  paint(); SND.bet();
+  let result, mult, win, newBal;
+  if (isReal) {
+    try {
+      const send = () => fetch('/api/games/keno', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bet, risk: S.risk, picks: S.picks }) });
+      let r = await send();
+      if (r.status === 429) { await wait(500); r = await send(); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { realBal = typeof j.balance === 'number' ? j.balance : realBal + bet; busy = false; note(j.error || 'That bet did not go through, try again.'); if (r.status === 401 || r.status === 403) loadMe(); paint(); return null; }
+      result = j.drawn; mult = j.mult; win = j.win; newBal = j.balance;
+    } catch (e) { realBal += bet; busy = false; note('Could not reach the site, check your connection.'); paint(); return null; }
+  } else {
+    result = drawNumbers();
+    mult = TABLES[S.risk][n - 1][S.picks.filter((x) => result.includes(x)).length];
+    win = Math.floor(bet * mult);
+  }
+  const fast = $('instant').checked;
+  let hc = 0;
+  for (const x of result) {
+    drawn.push(x); paint();
+    if (!fast) { if (S.picks.includes(x)) SND.hit(++hc); else SND.miss(); await wait(autoOn ? 45 : 85); }
+  }
+  const hits = S.picks.filter((x) => result.includes(x)).length;
+  if (isReal) { realBal = newBal; tellParent({ type: 'tz-points', points: newBal }); } else S.bal += win;
+  c.profit += win - bet; c.bets++; c.hist.unshift(mult); c.hist.splice(30);
+  busy = false; save(); paint(); paintPay(hits);
+  if (mult > 0) { showRes(mult, win); SND.win(mult); }
+  return { bet, win, mult };
+}
+
+async function startAuto() {
+  autoOn = true; baseBet = betValue(); paint();
+  const total = Math.max(0, Math.floor(Number($('nBets').value) || 0));
+  const startProfit = st().profit;
+  const stopWin = Math.max(0, Number($('stopWin').value) || 0), stopLoss = Math.max(0, Number($('stopLoss').value) || 0);
+  let done = 0;
+  while (autoOn) {
+    if ($('newPicks').checked) { const want = S.picks.length || MAXPICK; const pool = Array.from({ length: SIZE }, (_, i) => i + 1); for (let i = pool.length - 1; i > 0; i--) { const j = rand(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; } S.picks = pool.slice(0, want); }
+    if (betValue() > curBal()) break;
+    const r = await round(); if (!r) break;
+    done++;
+    const won = r.win > r.bet;
+    const m = (won ? $('winMode') : $('lossMode')).querySelector('.on').dataset.m;
+    const pct = Number((won ? $('winPct') : $('lossPct')).value) || 0;
+    $('bet').value = m === 'reset' ? baseBet : Math.max(1, Math.round(betValue() * (1 + pct / 100)));
+    const net = st().profit - startProfit;
+    if ((total && done >= total) || (stopWin && net >= stopWin) || (stopLoss && -net >= stopLoss)) break;
+    if ($('nBets').value !== '0' && total) $('nBets').value = String(total - done);
+    await wait($('instant').checked ? (real ? 450 : 120) : 420);
+  }
+  autoOn = false; $('nBets').value = String(total); paint();
+}
+
+$('play').addEventListener('click', () => { if (autoOn) { autoOn = false; paint(); return; } if (mode === 'auto') startAuto(); else round(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input,select,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!busy) $('play').click(); }
+  else if (e.key === 'a' || e.key === 'A') { if (!busy && !autoOn) autoPick(); }
+  else if (e.key === 'c' || e.key === 'C') { if (!busy && !autoOn) clearTable(); }
+});
+
+window.claude?.hot?.ready?.((d) => { if (d && typeof d.bal === 'number') { S = { ...S, ...d }; paint(); } });
+paint(); tag(); loadMe();
+// keep the TZBETZ points balance fresh (watch points, approvals, other tabs)
+setInterval(() => { if (real && !busy && !autoOn && !document.hidden) loadMe(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !autoOn) loadMe(); });
+// when this game sits inside the tzbetz.net Games tab, tell the page how tall it is
+if (window.parent !== window) { const sendH = () => tellParent({ type: 'tz-games-h', h: Math.ceil(document.body.getBoundingClientRect().height) }); const ro = new ResizeObserver(sendH); ro.observe(document.body); sendH(); }
+}
+</script>
+</body>
+</html>

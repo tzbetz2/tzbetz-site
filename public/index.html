@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TZBETZ · Roobet leaderboard, raffle and rewards</title>
+<meta name="description" content="Play on Roobet under code TZBETZ. $3,000 monthly leaderboard, CA$500 supporters board, $100 weekly raffle and $50 weekly clippers board.">
+<meta property="og:title" content="TZBETZ · Bet big. Get paid.">
+<meta property="og:description" content="$3,000 monthly Roobet leaderboard under code TZBETZ.">
+<meta name="theme-color" content="#0B0A10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0A10;--s1:#100D17;--s2:#14111E;--s3:#17122A;--line:#221D30;--line2:#2E2740;--line3:#3A2F66;--text:#F2F0F7;--muted:#B5B0C4;--dim:#9A94AE;--purple:#7C5CFF;--lav:#B9A8FF;--gold:#FFC93C;--ink:#16120A;
+--disp:Unbounded,sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;border-top:3px solid var(--purple);-webkit-font-smoothing:antialiased}
+a{color:var(--gold);text-decoration:none}a:hover{color:#FFE08A}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+.btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:700;border:0}
+.btn-gold:hover{color:var(--ink);background:#FFD566}
+.btn-purple{border:0;border-radius:10px;background:var(--purple);color:#fff;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;color:var(--text);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1px}
+.pill:hover{color:var(--text);border-color:var(--line3)}
+.pill.watch{font-family:Inter,sans-serif;font-size:14px;font-weight:600;letter-spacing:0;padding:0 16px}
+.dot{width:8px;height:8px;border-radius:50%}
+.h2{margin:0;font-family:var(--disp);font-weight:800;font-size:clamp(28px,4vw,44px);letter-spacing:-1px;text-transform:uppercase}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--s1)}
+.card-hi{border:1px solid var(--line3);border-radius:16px;background:var(--s2)}
+:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(11,10,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+.logo{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:-.5px;color:var(--text)}
+.logo span{color:var(--gold)}
+.navlinks{display:flex;gap:4px}
+.navlinks a{color:#C9C4D8;font-size:14px;font-weight:600;padding:12px 14px;border-radius:10px}
+.navlinks a:hover{color:var(--text);background:var(--s1)}
+.navright{display:flex;gap:10px;align-items:center}
+.hacct{position:relative}
+.hbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--gold);color:#16120A;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.hbtn:hover{filter:brightness(1.06)}
+.hbtn.in{background:var(--s2);color:var(--text);border:1px solid var(--line2);padding:0 12px 0 6px}
+.hbtn #hBtnInner{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.hbtn .hav{flex:0 0 auto;width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--s3)}
+.hbtn .hname{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn .hpts{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.hmenu{position:absolute;right:0;top:calc(100% + 8px);width:290px;padding:14px;border:1px solid var(--line3);border-radius:14px;background:var(--s1);box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;z-index:60}
+.hmenu[hidden]{display:none}
+.hmenu .hm-t{font-weight:800;font-size:15px}
+.hmenu .hm-s{color:var(--muted);font-size:13px;line-height:1.45;margin-bottom:4px}
+.hmenu .btn-kick,.hmenu .btn-twitch,.hmenu .btn-discord{width:100%;min-height:46px}
+.hmenu .hm-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:var(--s2)}
+.hmenu .hm-row b{font-family:var(--mono);color:var(--gold)}
+.hmenu a.hm-l,.hmenu button.hm-l{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:10px;color:var(--text);font:inherit;font-weight:600;font-size:14px;background:transparent;border:0;text-align:left;cursor:pointer}
+.hmenu a.hm-l:hover,.hmenu button.hm-l:hover{background:var(--s2);color:var(--text)}
+.hmenu .hm-l.gold{color:var(--gold)}
+.hmenu .hm-l.out{color:var(--muted)}
+.mavatar{display:none;width:44px;height:44px;padding:0;border:1px solid var(--line2);border-radius:10px;background:var(--s2) center/cover no-repeat;color:var(--text);font-weight:800}
+.macct{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.macct .btn-kick,.macct .btn-twitch,.macct .btn-discord{min-height:50px}
+.macct .m-who{display:flex;align-items:center;gap:10px;font-weight:700}
+.macct .m-who img{width:36px;height:36px;border-radius:9px;object-fit:cover}
+.macct .m-who span{margin-left:auto;font-family:var(--mono);color:var(--gold);font-size:13px}
+.burger{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--text)}
+.mmenu{display:none;position:absolute;left:0;right:0;top:100%;padding:12px 16px 20px;background:var(--s1);border-bottom:1px solid var(--line)}
+.mmenu.open{display:flex;flex-direction:column;gap:4px}
+.mmenu a.m{min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;color:var(--text);font-weight:600;font-size:16px}
+.mmenu .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mmenu .row2 a{min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:10px;color:var(--text);font-weight:600}
+
+/* hero */
+.herowrap{position:relative;overflow:hidden}
+.herologo{position:absolute;z-index:0;top:-140px;right:-160px;width:640px;height:640px;object-fit:contain;opacity:.12;pointer-events:none}
+.hero{position:relative;z-index:1;padding-top:72px;padding-bottom:40px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line3);border-radius:999px;background:var(--s3);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--lav)}
+.eyebrow .live{display:none;align-items:center;gap:6px;color:#53FC18}
+.eyebrow .live.on{display:inline-flex}
+h1{margin:0;font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:clamp(48px,7vw,100px);line-height:.95;letter-spacing:-.045em;text-transform:uppercase;max-width:980px}
+h1 span{color:var(--gold)}
+.lede{margin:24px 0 0;font-size:19px;line-height:1.55;color:var(--muted);max-width:620px}
+.cta{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 10px 10px 22px;border:1px solid var(--line3);border-radius:14px;background:var(--s2)}
+.codebox .code{font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:1px}
+.codebox button{min-height:48px;padding:0 20px;font-size:14px}
+.cta .btn-gold{padding:0 28px;min-height:68px;font-size:16px;border-radius:14px}
+.btn-signup{background:var(--purple);color:#fff}
+.btn-signup:hover{background:#8F74FF;color:#fff}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.stats{border-color:var(--line2);border-radius:20px}
+.stats>div{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
+.statstop .label{font-family:var(--disp);font-style:italic;font-weight:800;font-size:14px;letter-spacing:.3px;color:var(--text);white-space:nowrap}
+.stats>div:first-child{border-right:1px solid var(--line)}
+.statstop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.periodchip{display:none}
+.bigprize{margin-top:14px;font-family:var(--disp);font-weight:800;font-size:96px;line-height:1;letter-spacing:-3px;color:var(--gold);background:linear-gradient(180deg,#FFF1C2 0%,#FFC93C 48%,#E8961C 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(255,201,60,.35))}
+.bigprize .cur{font-size:.5em;vertical-align:.72em;margin-right:4px}
+.small{margin-top:4px;font-size:13px;color:var(--dim)}
+.timerhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.timer{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.timer div{padding:16px 0 12px;border:1px solid var(--line2);border-radius:12px;background:var(--s3);text-align:center}
+.timer b{display:block;font-family:var(--mono);font-weight:700;font-size:40px;line-height:1.1}
+.timer span{display:block;margin-top:4px;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--dim)}
+
+/* tabs */
+#boards{padding-top:72px;scroll-margin-top:70px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
+.tabs button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:#C9C4D8;font-weight:600;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--purple);color:#fff}
+.panel{margin-top:28px}
+.panel[hidden]{display:none}
+.note{margin-top:14px;padding:14px 18px;border:1px dashed var(--line3);border-radius:12px;color:var(--muted);font-size:14px}
+
+/* search */
+.searchrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.search{flex:0 1 440px;display:flex;gap:8px;align-items:center}
+.search label{flex:1;min-width:0;display:flex}
+.search input{width:100%;min-height:44px;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input{min-height:48px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--text);font:15px Inter,sans-serif}
+input::placeholder{color:#7D7791}
+.search button{min-height:44px;padding:0 18px;font-size:14px}
+.result[hidden]{display:none}
+.result{margin-bottom:20px;padding:16px 20px;display:flex;flex-direction:column;gap:4px}
+.result strong{font-size:16px}
+.result span{font-size:14px;line-height:1.5;color:var(--gold);font-weight:600}
+
+/* podium */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"second first third";gap:16px;align-items:end}
+.pod{padding:28px 20px;border:1px solid var(--line3);border-radius:18px;background:var(--s2);text-align:center;min-width:0}
+.pod.second{background:#17161D;border-color:#A9A6B8;box-shadow:0 12px 32px rgba(217,214,227,.08)}
+.pod.third{background:#1B1512;border-color:#C07F4E;box-shadow:0 12px 32px rgba(217,154,91,.12)}
+.pod.second .place{color:#D9D6E3}.pod.third .place{color:#E2A56B}
+.poddots,.podhint{display:none}
+.crown{display:block;width:40px;height:30px;margin:0 auto 6px}
+.behind{display:inline-block;margin-top:10px;padding:4px 10px;border:1px solid var(--line3);border-radius:999px;background:var(--s3);font-family:var(--mono);font-size:11px;color:var(--lav)}
+.pod.first{grid-area:first;padding:40px 20px 44px;border-color:var(--gold);background:#1D1810;box-shadow:0 0 0 1px rgba(255,201,60,.25),0 16px 48px rgba(255,201,60,.2)}
+.pod.second{grid-area:second}.pod.third{grid-area:third}
+.pod .place{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--lav)}
+.pod.first .place{color:var(--gold)}
+.pod .nm{margin-top:10px;font-family:var(--disp);font-weight:600;font-size:22px;overflow-wrap:anywhere}
+.pod .wg{margin-top:6px;font-size:13px;color:var(--dim)}
+.pod .pz{margin-top:16px;font-family:var(--disp);font-weight:800;font-size:34px;color:var(--gold)}
+.medal{display:block;width:52px;height:62px;margin:0 auto 12px}
+
+/* games tab */
+.gamesbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.gpick{display:inline-flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.gpick button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:#C9C4D8;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.gpick button.on{background:var(--s3);color:var(--text)}
+.gpick button:disabled{cursor:default;opacity:.6}
+.gpick em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,201,60,.14);color:var(--gold)}
+.gnote{font-size:14px;color:var(--dim)}
+.gframe{display:block;width:100%;height:880px;border:0;background:transparent}
+/* tables */
+.table{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.thead,.row{display:grid;align-items:center;padding:14px 24px}
+.lb .thead,.lb .row{grid-template-columns:70px minmax(0,1fr) 170px 140px 100px}
+.pts .thead,.pts .row{grid-template-columns:70px minmax(0,1fr) 160px 110px}
+.thead{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);background:var(--s1)}
+.row{font-size:15px;border-top:1px solid #1B1726}
+.row:nth-child(even){background:#120F1A}
+.r{text-align:right}
+.rk{font-family:var(--mono);color:var(--dim)}
+.pl{display:flex;flex-direction:column;gap:8px;padding-right:32px;min-width:0}
+.pl .nm{font-weight:600;overflow-wrap:anywhere}
+.pl .nm.open{color:var(--dim);font-weight:500}
+.pl .sub{display:none;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.pl .sub i{font-style:normal;color:var(--lav)}
+.bar{height:4px;border-radius:4px;background:var(--line)}
+.bar i{display:block;height:4px;border-radius:4px;background:var(--purple)}
+.gap{font-family:var(--mono);font-size:13px;color:var(--lav)}
+.num{font-family:var(--mono)}
+.pz{font-weight:700;color:var(--gold)}
+.tablehead{padding:20px 24px;background:var(--s1);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tablehead strong{font-family:var(--disp);font-size:18px}
+.tablehead span{color:var(--dim);font-size:14px}
+
+.split{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.split>.main{flex:999 1 520px;min-width:0}
+.split>.side{flex:1 1 300px;padding:24px}
+.side h3{margin:0;font-family:var(--disp);font-size:18px}
+.side p{margin:8px 0 0;font-size:14px;color:var(--dim);line-height:1.5}
+.kv{margin-top:18px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.kv div{display:flex;justify-content:space-between;gap:12px}
+.kv strong{color:var(--lav)}
+.side .foot{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--muted)}
+
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.cards3>div{padding:28px}
+.lastwin{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;border:1px solid rgba(255,201,60,.45);border-radius:16px;background:linear-gradient(90deg,rgba(255,201,60,.10),rgba(255,201,60,.02))}
+.lw-name{margin-top:6px;font-family:var(--disp);font-weight:800;font-size:26px;color:var(--gold);word-break:break-all}
+.lw-name:empty{display:none}
+.lw-meta{margin-top:4px;color:var(--muted);font-size:15px}
+.btn-draw{min-height:56px;padding:0 30px;border:0;border-radius:14px;background:var(--gold);color:var(--ink);font-weight:800;font-size:17px;letter-spacing:.3px;box-shadow:0 0 0 0 rgba(255,201,60,.5);animation:drawpulse 2s infinite}
+.btn-draw.replay{background:transparent;color:var(--text);border:1px solid var(--line3);animation:none;font-size:15px;min-height:48px}
+.btn-draw:disabled{opacity:.5;cursor:not-allowed;animation:none}
+@keyframes drawpulse{0%{box-shadow:0 0 0 0 rgba(255,201,60,.45)}70%{box-shadow:0 0 0 14px rgba(255,201,60,0)}100%{box-shadow:0 0 0 0 rgba(255,201,60,0)}}
+/* draw reveal */
+.reveal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,5,10,.88);backdrop-filter:blur(6px)}
+.reveal[hidden]{display:none}
+.rv-card{width:min(640px,100%);border:1px solid var(--line3);border-radius:24px;background:radial-gradient(120% 80% at 50% 0%,#1D1638 0%,var(--s1) 65%);padding:26px;text-align:center}
+.rv-card .label{color:var(--lav)}
+.rv-title{margin:8px 0 18px;font-weight:900;font-size:clamp(28px,5vw,44px);letter-spacing:-.03em;text-transform:uppercase}
+.rv-title span{color:var(--gold)}
+.rv-reel{position:relative;height:216px;overflow:hidden;border-radius:16px;background:var(--s2);border:1px solid var(--line2)}
+.rv-reel::before,.rv-reel::after{content:"";position:absolute;left:0;right:0;height:72px;z-index:2;pointer-events:none}
+.rv-reel::before{top:0;background:linear-gradient(var(--s2),rgba(20,17,30,0))}
+.rv-reel::after{bottom:0;background:linear-gradient(rgba(20,17,30,0),var(--s2))}
+.rv-window{position:absolute;left:12px;right:12px;top:72px;height:72px;border:2px solid var(--gold);border-radius:12px;box-shadow:0 0 36px rgba(255,201,60,.3);z-index:3;pointer-events:none}
+.rv-strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.rv-strip div{height:72px;display:flex;align-items:center;justify-content:center;padding:0 16px;font-family:var(--disp);font-weight:800;font-size:clamp(20px,4vw,28px);color:#E7E2F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-win{margin-top:20px;min-height:110px}
+.rv-win .nm{font-family:var(--disp);font-weight:900;font-size:clamp(28px,6vw,46px);color:var(--gold);word-break:break-all;text-shadow:0 0 40px rgba(255,201,60,.4)}
+.rv-win .meta{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.5}
+.rv-win .proof{margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--dim);word-break:break-all}
+.rv-close{margin-top:18px;min-height:48px;padding:0 26px;border:1px solid var(--line3);border-radius:12px;background:transparent;color:var(--text);font-weight:700}
+.big{margin-top:10px;font-family:var(--disp);font-weight:800;font-size:56px;color:var(--gold)}
+.mid{margin-top:10px;font-family:var(--mono);font-weight:700;font-size:34px}
+.cards3 .t{margin-top:10px;font-family:var(--disp);font-weight:600;font-size:22px;line-height:1.3}
+.cards3 .s{margin-top:6px;color:var(--muted)}
+.submitclip{margin-top:16px;padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.submitclip p{margin:0;color:var(--muted);font-size:15px;max-width:420px;line-height:1.5}
+.submitclip .btn-gold{min-height:50px;padding:0 24px}
+.submitclip .acct-msg{flex:1 1 100%;margin:0}
+.clipform{flex:1 1 100%;display:flex;gap:10px;flex-wrap:wrap}
+.clipform input{flex:1 1 260px;min-height:50px;padding:0 14px;border:1px solid var(--line3);border-radius:12px;background:var(--s2);color:var(--text);font:inherit;font-size:15px}
+.clipform input:disabled,.clipform button:disabled{opacity:.55;cursor:default}
+.cliplogin{display:flex;gap:10px;flex-wrap:wrap}
+.myclips{flex:1 1 100%}
+.clipweek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:center;margin-bottom:18px;padding:22px 24px;border:1px solid var(--line2);border-radius:18px;background:var(--s1)}
+.cw-range{margin-top:8px;font-family:var(--disp);font-weight:800;font-size:30px;line-height:1.1}
+.clipweek .s{margin-top:6px;color:var(--muted);font-size:14px}
+.clipweek .timer{margin-top:10px}
+.clipweek .timer b{font-size:32px}
+@media (max-width:820px){.clipweek{grid-template-columns:1fr;gap:14px;padding:18px}.cw-range{font-size:24px}.clipweek .timer b{font-size:24px}}
+.rules-h{display:block;color:var(--text);font-size:14px;margin-bottom:6px}
+.rules{margin:0;padding-left:18px;display:grid;gap:6px}
+.rules li{line-height:1.45}
+.clipadmin{flex:0 0 auto}
+.btn-line.hot{border-color:var(--gold);color:var(--gold)}
+.myclips .label{margin-bottom:8px}
+.cwk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 24px;border-bottom:1px solid var(--line)}
+.cwk button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line3);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.cwk button.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.cwk span{margin-left:auto;color:var(--dim);font-size:13px}
+@media (max-width:820px){.cwk{padding:10px 16px}.cwk span{flex:1 1 100%;margin-left:0}}
+
+/* offer bar */
+.offer{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 24px;background:var(--s3);border-bottom:1px solid var(--line3);color:var(--text);font-size:14px;text-align:center}
+.offer:hover{color:var(--text);background:#1C1633}
+.offer b{color:var(--gold)}
+.offer .arr{color:var(--gold)}
+.newtag{flex:none;padding:3px 8px;border:1px solid var(--gold);border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px;color:var(--gold)}
+.o-short{display:none}
+/* bonus */
+#bonus{scroll-margin-top:80px}
+.bonus{padding:36px;border:1px solid var(--line3);border-radius:20px;background:var(--s1);display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+.b-main{flex:1 1 380px;min-width:0}
+.b-lede{margin:12px 0 0;font-size:17px;line-height:1.55;color:var(--muted)}
+.tiers{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tier{padding:24px;border:1px solid var(--line3);border-radius:16px;background:var(--s2)}
+.tier.hi{border-color:var(--gold)}
+.tier .amt{margin-top:8px;font-family:var(--disp);font-weight:800;font-size:48px;line-height:1;color:var(--gold)}
+.tier .s{margin-top:8px;font-size:13px;color:var(--muted)}
+.b-ctas{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px}
+.b-ctas a{min-height:50px;padding:0 22px}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:12px;color:var(--text);font-weight:600}
+.btn-ghost:hover{color:var(--text);border-color:var(--line3)}
+.b-rules{flex:1 1 360px;min-width:0;padding-left:36px;border-left:1px solid var(--line)}
+.b-rules h3{margin:0;font-family:var(--disp);font-size:16px}
+.b-rules ol{margin:14px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5;color:var(--muted)}
+/* winners */
+.sec{padding-top:88px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.sechead span{font-size:14px;color:var(--dim)}
+.winners{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.win{padding:18px}
+.win .b{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--lav);text-transform:uppercase}
+.win .n{margin-top:8px;font-weight:600;font-size:16px}
+.win .p{margin-top:6px;font-family:var(--disp);font-weight:800;font-size:22px;color:var(--gold)}
+
+.steps{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.steps>div{padding:28px}
+.steps .n{font-family:var(--mono);font-weight:700;color:var(--purple)}
+.steps h3{margin:12px 0 0;font-size:20px}
+.steps p{margin:8px 0 0;color:var(--muted);line-height:1.55}
+
+footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
+.ftop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px;padding-top:48px;padding-bottom:48px}
+.ftop p{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--dim);max-width:420px}
+.socials{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.socials a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border:1px solid var(--line2);border-radius:10px;color:var(--text);font-weight:600;font-size:14px}
+.legal{padding-top:20px;padding-bottom:40px;border-top:1px solid #1B1726;font-size:13px;line-height:1.6;color:#8F89A3}
+.updated{font-family:var(--mono);font-size:12px;color:var(--dim)}
+
+
+/* ---------- my points / accounts ---------- */
+.acct{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px;padding:22px 24px;border:1px solid var(--line3);border-radius:16px;background:var(--s2)}
+.acct-who{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 320px}
+.acct-who h3{margin:0;font-family:var(--disp);font-size:20px}
+.acct-who p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.acct-user{display:flex;align-items:center;gap:14px;min-width:0}
+.acct-user img,.acct-user .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--s3);border:1px solid var(--line3);flex:none}
+.acct-user .nm{font-family:var(--disp);font-weight:800;font-size:20px;overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.5px;border:1px solid var(--line3);color:var(--muted)}
+.chip.kick{color:#7CFF57;border-color:rgba(83,252,24,.35)}.chip.twitch{color:#C9A7FF;border-color:rgba(145,70,255,.45)}
+.acct-mid{flex:0 0 auto;text-align:center;padding:0 8px}
+.acct-pts{margin-top:4px;font-family:var(--disp);font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.acct-rank{margin-top:6px;color:var(--muted);font-size:13px}
+.acct-btns{display:flex;gap:10px;flex-wrap:wrap;flex:0 0 auto}
+.btn-kick,.btn-twitch,.btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer}
+.btn-kick{background:#53FC18;color:#0B0A10}.btn-kick:hover{background:#6CFF3A;color:#0B0A10}
+.btn-twitch{background:#9146FF;color:#fff}.btn-twitch:hover{background:#A365FF;color:#fff}
+.linkhint{margin-top:6px;color:var(--dim);font-size:13px}
+.btn-discord{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:800;font-size:15px;border:0;cursor:pointer;background:#5865F2;color:#fff}.btn-discord:hover{background:#6C77F5;color:#fff}
+.chip.discord{border-color:rgba(88,101,242,.55);color:#A5ADFF}
+.btn-line{background:transparent;border:1px solid var(--line3);color:var(--text);font-weight:700;font-size:14px}.btn-line:hover{color:var(--text);border-color:var(--lav)}
+.acct-msg{margin:-4px 0 16px;padding:12px 16px;border-radius:12px;font-size:14px;background:rgba(83,252,24,.08);border:1px solid rgba(83,252,24,.3);color:#B9F5A4}
+.acct-msg.err{background:rgba(255,90,120,.08);border-color:rgba(255,90,120,.35);color:#FFB3C2}
+.earn h3{margin:0}
+.earn-group{margin-top:20px}
+.earn-group .label{margin-bottom:8px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.trow .tl{font-size:14px;line-height:1.4;color:var(--text)}
+.trow .tp{font-family:var(--mono);font-weight:700;color:var(--lav);white-space:nowrap}
+.trow.task{flex-wrap:wrap;row-gap:8px}
+.trow.task .tl{flex:1 1 100%}
+.trow .go{flex:none;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line3);background:var(--s3);color:var(--text);font-weight:700;font-size:13px}
+.trow .go:hover{border-color:var(--purple)}
+.trow .go:disabled{opacity:.55;cursor:default;border-color:var(--line3)}
+.earn-note{margin-top:6px;font-size:13px;color:var(--dim)}
+.cl{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.cl:first-child{border-top:0}
+.cl .ct{color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.cl .ct a{color:var(--lav)}
+.st{flex:none;align-self:flex-start;padding:3px 8px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px}
+.st.pending{background:rgba(255,201,60,.14);color:var(--gold)}.st.approved{background:rgba(83,252,24,.12);color:#7CFF57}.st.rejected{background:rgba(255,90,120,.14);color:#FF9DB0}
+/* claim form */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,5,10,.86);backdrop-filter:blur(6px)}
+.mcard{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px;border:1px solid var(--line3);border-radius:20px;background:var(--s1)}
+.mcard h3{margin:6px 0 4px;font-family:var(--disp);font-size:20px}
+.mcard .sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.mcard label{display:block;margin-top:14px;font-size:13px;font-weight:600;color:var(--muted)}
+.mcard input[type=text],.mcard input[type=url]{width:100%;margin-top:6px;min-height:46px;padding:0 12px;border:1px solid var(--line3);border-radius:10px;background:var(--s2);color:var(--text);font:inherit;font-size:15px}
+.drop{margin-top:6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:120px;padding:14px;border:1px dashed var(--line3);border-radius:12px;background:var(--s2);color:var(--dim);font-size:14px;text-align:center;cursor:pointer}
+.drop img{max-width:100%;max-height:220px;border-radius:8px}
+.mactions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.mactions .btn-purple{min-height:48px;padding:0 22px;font-size:15px}
+.merr{margin-top:12px;color:#FF9DB0;font-size:14px}
+@media (max-width:820px){
+  .acct{padding:18px 16px;gap:16px}
+  .acct-mid{text-align:left;padding:0}
+  .acct-btns{width:100%}.acct-btns>*{flex:1 1 0}
+}
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  .lastwin{flex-direction:column;align-items:stretch;padding:18px 20px}.btn-draw{width:100%}
+  .wrap{padding:0 16px}
+  .navlinks,.navright .pill,.navright .btn-gold,.hacct{display:none}
+  .mavatar:not([hidden]){display:flex;align-items:center;justify-content:center}
+  .navright .pill.live-m{display:inline-flex}
+  .burger{display:flex}
+  .herologo{top:-60px;right:-110px;width:300px;height:300px}
+  .hero{padding-top:36px;padding-bottom:0}
+  h1{font-size:52px;margin-top:0}
+  .lede{font-size:16px;margin-top:16px}
+  .cta{flex-direction:column;gap:10px;margin-top:24px}
+  .codebox .code{font-size:24px}
+  .cta .btn-gold{min-height:56px}
+  .statswrap{padding-top:24px}
+  .stats{grid-template-columns:1fr;border-color:var(--line2);border-radius:20px}
+  .stats>div:first-child{border-right:0;padding-bottom:0}
+  .stats>div{padding:22px 20px}
+  .stats>div:last-child{padding-top:0}
+  .stats>div:last-child::before{content:"";display:block;height:1px;background:var(--line);margin:20px 0 14px}
+  .statstop .label{font-size:12px}
+  .periodchip{display:inline-block;flex:none;padding:5px 10px;border:1px solid var(--line3);border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px;color:var(--lav)}
+  .stats .small{display:none}
+  .bigprize{font-size:64px;margin-top:14px;letter-spacing:normal;line-height:1.1}
+  .timerhead span:first-child{color:var(--dim)!important;font-size:10px}
+  .timerhead span:last-child{display:none}
+  .timer{gap:8px;margin-top:10px}
+  .timer b{font-size:26px}
+  .timer span{font-size:9px}
+  #boards{padding-top:48px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0;border:0;background:none;gap:8px}
+  .tabs button{border:1px solid var(--line2);border-radius:999px;background:var(--s1);padding:0 10px;min-height:46px}
+  .tabs button[aria-selected=true]{border-color:var(--purple)}
+  #tab-games{grid-column:1/-1}
+  .gframe{height:1400px}
+  .panel{margin-top:18px}
+  .searchrow{margin-bottom:14px}
+  .search{flex:1 1 100%}
+  .search input{min-height:48px;font-size:15px}
+  .search button{min-height:48px;padding:0 18px;font-size:15px}
+  .podium{display:block;position:relative;height:320px;margin:4px -16px 0;overflow:hidden;touch-action:pan-y}
+  .pod{position:absolute;top:12px;left:50%;width:204px;min-height:290px;display:flex;flex-direction:column;justify-content:center;transition:transform .35s ease,opacity .35s ease}
+  .pod[data-slot="0"]{transform:translateX(-50%) scale(1);z-index:3}
+  .pod[data-slot="1"]{transform:translateX(calc(-50% - 124px)) scale(.8);z-index:2;opacity:.85;cursor:pointer}
+  .pod[data-slot="2"]{transform:translateX(calc(-50% + 124px)) scale(.8);z-index:1;opacity:.85;cursor:pointer}
+  .behind{align-self:center}
+  .poddots{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:4px}
+  .poddots button{width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none}
+  .poddots i{display:block;width:8px;height:8px;border-radius:999px;background:var(--line3);transition:width .2s}
+  .poddots i.on{width:22px;background:var(--gold)}
+  .podhint{display:block;margin:2px 0 14px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .pod,.pod.first{padding:22px 12px 24px}
+  .pod .nm{font-size:22px}
+  .pod .pz{font-size:38px;margin-top:12px}
+  .medal,.pod.first .medal{width:40px;height:48px;margin-bottom:10px}
+  .crown{width:34px;height:26px}
+  .behind{font-size:10px;padding:3px 8px;margin-top:8px}
+  .thead,.gap,.num.wg,.pts .num{display:none}
+  .lb .row,.pts .row{display:flex;gap:12px;padding:12px 16px}
+  .rk{width:34px;font-size:13px;flex:none}
+  .pl{flex:1;padding-right:0;gap:2px}
+  .pl .sub{display:block}
+  .bar{height:3px;margin-top:6px}.bar i{height:3px}
+  .tablehead{padding:16px}
+  .tablehead strong{font-size:16px}
+  .split>.side{padding:20px}
+  .cards3>div{padding:22px 20px;text-align:center}
+  .big{font-size:52px}
+  .sec{padding-top:56px}
+  .offer{padding:9px 12px;font-size:13px}
+  .o-long{display:none}.o-short{display:inline}
+  .bonus{padding:22px 18px;gap:20px}
+  .b-lede{font-size:15px}
+  .tier{padding:18px 16px}.tier .amt{font-size:40px}
+  .b-ctas a{flex:1 1 100%}
+  .b-rules{padding-left:0;border-left:0}
+  .b-rules h3{font-size:15px}
+  .b-rules ol{font-size:13px}
+  .winners{display:flex;overflow-x:auto;gap:10px;margin:16px -16px 0;padding:0 16px;scrollbar-width:none}
+  .winners::-webkit-scrollbar{display:none}
+  .win{flex:0 0 150px}
+  .steps{grid-template-columns:1fr;gap:10px}
+  .steps>div{padding:18px;display:flex;gap:14px}
+  .steps h3{margin:0;font-size:16px}.steps p{font-size:14px;margin-top:4px}
+  footer{margin-top:56px}
+  .ftop{padding-top:32px;padding-bottom:24px;gap:16px}
+  .socials{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+}
+@media (prefers-reduced-motion:reduce){.pod,.poddots i{transition:none}}
+@media (min-width:821px){ .navright .pill.live-m{display:none} }
+</style>
+</head>
+<body>
+
+<a class="offer" href="#bonus"><span class="newtag">NEW</span><span class="o-long">New on Roobet? Wager $1,000 with code TZBETZ in your first week and get <b>$15</b>, or <b>$40</b> at $5,000</span><span class="o-short">New player bonus: <b>up to $40</b></span><span aria-hidden="true" class="arr">→</span></a>
+<header>
+  <nav class="wrap nav" aria-label="Main">
+    <a class="logo" href="#top">TZ<span>BETZ</span></a>
+    <div class="navlinks">
+      <a href="#boards" data-tab="lb">Leaderboard</a>
+      <a href="#boards" data-tab="sup">Points</a>
+      <a href="#boards" data-tab="raf">Raffle</a>
+      <a href="#boards" data-tab="clip">Clipping</a>
+      <a href="#boards" data-tab="games">Games</a>
+    </div>
+    <div class="navright">
+      <a class="pill watch" id="watchLive" href="https://kick.com/tzbetz"><span class="dot" style="background:#53FC18"></span><span id="watchLabel">Watch live</span></a>
+      <button type="button" class="mavatar" id="mAvatar" aria-label="My account" hidden></button>
+      <a class="pill live-m" id="liveMobile" href="https://kick.com/tzbetz"><span class="dot" style="background:#53FC18"></span><span>WATCH</span></a>
+      <div class="hacct" id="hacct">
+        <button type="button" class="hbtn" id="hBtn" aria-haspopup="true" aria-expanded="false" aria-controls="hMenu"><span id="hBtnInner">Log in</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="hmenu" id="hMenu" hidden></div>
+      </div>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path id="burgerIcon" d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mmenu" id="mmenu">
+    <a class="m" href="#boards" data-tab="lb">Main leaderboard</a>
+    <a class="m" href="#boards" data-tab="sup">TZBETZ points</a>
+    <a class="m" href="#boards" data-tab="raf">Raffle</a>
+    <a class="m" href="#boards" data-tab="clip">Clipping</a>
+    <a class="m" href="#boards" data-tab="games">TZBETZ games</a>
+    <div class="row2"><a href="https://kick.com/tzbetz">Watch on Kick</a><a href="https://www.twitch.tv/tzbetz">Watch on Twitch</a></div>
+    <div class="macct" id="mAcct"></div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="herowrap">
+    <img class="herologo" src="roobet-logo.png" alt="" aria-hidden="true">
+    <section class="wrap hero">
+      <h1>Bet big. Get <span>paid.</span></h1>
+      <p class="lede">Play on Roobet with code TZBETZ, climb the board and cash out every month.</p>
+      <div class="cta">
+        <a class="btn-gold btn-signup" href="https://roobet.com/?ref=tzbetz">Sign up on Roobet <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </div>
+
+  <section class="wrap statswrap">
+    <div class="card stats">
+      <div>
+        <div class="statstop"><div class="label">Monthly leaderboard</div><span class="periodchip" id="periodChip"></span></div>
+        <div class="bigprize"><span class="cur">$</span><span id="prizeNum">3,000</span></div>
+      </div>
+      <div>
+        <div class="timerhead label"><span style="color:var(--lav)">Race ends in</span><span id="periodLabel"></span></div>
+        <div class="timer" role="timer" aria-label="Time left in this month's race">
+          <div><b id="tD">--</b><span>DAYS</span></div>
+          <div><b id="tH">--</b><span>HOURS</span></div>
+          <div><b id="tM">--</b><span>MIN</span></div>
+          <div><b id="tS">--</b><span>SEC</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="boards">
+    <div class="tabs" role="tablist" aria-label="Boards">
+      <button role="tab" id="tab-lb" aria-controls="p-lb" aria-selected="true">MAIN LEADERBOARD</button>
+      <button role="tab" id="tab-sup" aria-controls="p-sup" aria-selected="false">TZBETZ POINTS</button>
+      <button role="tab" id="tab-raf" aria-controls="p-raf" aria-selected="false">RAFFLE</button>
+      <button role="tab" id="tab-clip" aria-controls="p-clip" aria-selected="false">CLIPPING</button>
+      <button role="tab" id="tab-games" aria-controls="p-games" aria-selected="false">TZBETZ GAMES</button>
+    </div>
+
+    <div class="panel" id="p-lb" role="tabpanel" aria-labelledby="tab-lb">
+      <div class="searchrow">
+        <form class="search" id="searchForm">
+          <label><span class="sr">Find your rank</span><input id="searchInput" type="text" autocomplete="off" placeholder="Find your rank: Roobet username" maxlength="40"></label>
+          <button class="btn-purple" type="submit">Search</button>
+        </form>
+        <div class="updated" id="lbUpdated"></div>
+      </div>
+      <div class="card-hi result" id="result" hidden aria-live="polite"><strong id="resultTitle"></strong><span id="resultLine"></span></div>
+      <div class="podium" id="podium"></div>
+      <div class="poddots" id="podDots"><button type="button" aria-label="Show 1st place"><i class="on"></i></button><button type="button" aria-label="Show 2nd place"><i></i></button><button type="button" aria-label="Show 3rd place"><i></i></button></div>
+      <div class="podhint">Swipe or tap a card to bring it forward</div>
+      <div class="table lb">
+        <div class="thead"><span>RANK</span><span>PLAYER</span><span class="r">TO PASS NEXT</span><span class="r">WEIGHTED</span><span class="r">PRIZE</span></div>
+        <div id="lbRows"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-sup" role="tabpanel" aria-labelledby="tab-sup" hidden>
+      <div class="acct" id="acct">
+        <div class="acct-who" id="acctWho">
+          <div class="label">My points</div>
+          <h3 id="acctTitle">Log in to earn TZBETZ points</h3>
+          <p id="acctSub">Use the Kick or Twitch account you watch on. Log in with both to combine your points.</p>
+        </div>
+        <div class="acct-mid" id="acctMid" hidden>
+          <div class="label">This month</div>
+          <div class="acct-pts" id="acctPts">0</div>
+          <div class="acct-rank" id="acctRank"></div>
+        </div>
+        <div class="acct-btns" id="acctBtns">
+          <a class="btn-kick" id="loginKick" href="/api/auth/kick/start">Log in with Kick</a>
+          <a class="btn-twitch" id="loginTwitch" href="/api/auth/twitch/start">Log in with Twitch</a>
+        </div>
+      </div>
+      <div class="acct-msg" id="acctMsg" hidden></div>
+      <div class="split">
+        <div class="main table pts" style="margin-top:0">
+          <div class="tablehead"><strong>CA$500 TZBETZ points board</strong><span>Top 10 · resets monthly</span></div>
+          <div id="supRows"></div>
+        </div>
+        <div class="side card-hi earn">
+          <h3>Earn points</h3>
+          <p id="earnIntro">Do a task, send a screenshot, and get the points once it's approved.</p>
+          <div class="earn-group"><div class="label">Watch the stream</div><div id="watchRows"></div><div class="earn-note" id="watchNote">Counts by itself while you watch. Coming soon.</div></div>
+          <div class="earn-group"><div class="label">Discord · weekly top 10</div><div id="discordRows"></div><div class="earn-note">Be in the top 10 of Arcane's Weekly XP Highlights in our Discord. Points get added after Arcane posts each week, so log in with Discord (or link it) so we can find you. Spam or XP farming = no points.</div></div>
+          <div id="taskGroups"></div>
+          <div class="earn-group" id="myClaimsBox" hidden><div class="label">Your screenshots</div><div id="myClaims"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-raf" role="tabpanel" aria-labelledby="tab-raf" hidden>
+      <div class="cards3">
+        <div class="card-hi"><div class="label">This week's prize</div><div class="big">$100</div><div class="s">One winner, drawn live on stream</div></div>
+        <div class="card"><div class="label">Draw in</div><div class="mid" id="weekLeft">--</div><div class="s" id="weekNote">Tickets lock at the end of the week</div></div>
+        <div class="card"><div class="label">Tickets this week</div><div class="mid" id="ticketTotal">--</div><div class="s" id="ticketPlayers">Every $100 weighted wager under TZBETZ = 1 ticket</div></div>
+      </div>
+      <div class="lastwin" id="drawBox" hidden>
+        <div><div class="label" id="dbLabel">Raffle draw</div><div class="lw-name" id="dbName"></div><div class="lw-meta" id="dbMeta"></div></div>
+        <button class="btn-draw" id="drawBtn" type="button">Draw winner</button>
+      </div>
+      <div class="table pts" id="tixTable">
+        <div class="tablehead"><strong>Tickets this week</strong><span id="tixHead">1 ticket per $100 weighted · more tickets, better odds</span></div>
+        <div class="thead"><span>RANK</span><span>PLAYER</span><span class="r">TICKETS</span><span class="r">CHANCE</span></div>
+        <div id="tixRows"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-clip" role="tabpanel" aria-labelledby="tab-clip" hidden>
+      <div class="clipweek">
+        <div class="cw-info">
+          <div class="label">This clipping week</div>
+          <div class="cw-range" id="cwRange">--</div>
+          <div class="s" id="cwEnd">Resets every Monday</div>
+        </div>
+        <div class="cw-timer">
+          <div class="timerhead label"><span style="color:var(--lav)">Week ends in</span></div>
+          <div class="timer" role="timer" aria-label="Time left in this clipping week">
+            <div><b id="cwD">--</b><span>DAYS</span></div>
+            <div><b id="cwH">--</b><span>HOURS</span></div>
+            <div><b id="cwM">--</b><span>MIN</span></div>
+            <div><b id="cwS">--</b><span>SEC</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="split">
+        <div class="main">
+          <div class="table pts" style="margin-top:0">
+            <div class="tablehead"><strong>$50 weekly clipping board</strong><span id="clipHeadNote">X only · top 6 · resets Monday</span></div>
+            <div class="cwk" id="clipWeekTabs" hidden><button type="button" class="on" data-cw="now">This week</button><button type="button" data-cw="last">Last week</button><span id="clipWeekLabel"></span></div>
+            <div id="clipRows"></div>
+          </div>
+          <div class="card-hi submitclip" id="clipBox">
+            <p id="clipIntro">Clipped something from the stream? Post it on X, tag @tzbetz, mention code TZBETZ, then send us the link.</p>
+            <a class="btn-gold" id="clipFormBtn" href="https://x.com/tzbetz">Submit your clip</a>
+            <div class="clipform" id="clipForm" hidden>
+              <label class="sr" for="clipUrl">Link to your clip on X</label>
+              <input id="clipUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/yourname/status/…" maxlength="300">
+              <button type="button" class="btn-gold" id="clipSend">Send clip</button>
+            </div>
+            <div class="cliplogin" id="clipLogin" hidden></div>
+            <div class="acct-msg" id="clipMsg" hidden></div>
+            <a class="btn-line clipadmin" id="clipAdminBtn" href="/approve#clips" hidden>Approve clips</a>
+            <div class="myclips" id="myClipsWrap" hidden><div class="label" id="myClipsTitle">Your clips this week</div><div id="myClipList"></div></div>
+          </div>
+        </div>
+        <div class="side card">
+          <h3>How clips score</h3>
+          <div class="kv">
+            <div><span>Every 100 views</span><strong>1 pt</strong></div>
+            <div><span>Each like</span><strong>1 pt</strong></div>
+            <div><span>Each reply</span><strong>3 pts</strong></div>
+            <div><span>Each repost or quote</span><strong>5 pts</strong></div>
+          </div>
+          <div class="foot">
+            <strong class="rules-h">Clip rules</strong>
+            <ul class="rules">
+              <li>Your best 3 clips each week count.</li>
+              <li>Clips must come from a tzbetz stream, tag @tzbetz and mention code TZBETZ.</li>
+              <li>The clip must be posted on X during that week (Monday to Sunday).</li>
+              <li>Clip numbers get updated on the board Wednesday and Sunday night.</li>
+              <li>Final numbers are checked when the weekly timer hits zero on Monday, then the top 6 get paid.</li>
+              <li>Botted or bought views mean disqualification. Huge views with almost no likes or replies get checked.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+      <div class="gamesbar">
+        <div class="gpick" role="group" aria-label="Pick a game">
+          <button type="button" class="on" data-game="keno" aria-pressed="true">Keno</button>
+          <button type="button" data-game="poker" disabled>Poker <em>Soon</em></button>
+        </div>
+        <span class="gnote">Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).</span>
+      </div>
+      <iframe id="gameFrame" class="gframe" title="TZBETZ Keno" data-src="/games/keno.html"></iframe>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="bonus">
+    <div class="bonus">
+      <div class="b-main">
+        <div class="eyebrow">NEW PLAYERS ONLY</div>
+        <h2 class="h2" style="margin-top:16px">New player bonus</h2>
+        <p class="b-lede">Sign up on Roobet with code TZBETZ, hit a wager target in your first week and we tip you on top.</p>
+        <div class="tiers">
+          <div class="tier"><div class="label">Wager $1,000</div><div class="amt">$15</div><div class="s">in your first 7 days</div></div>
+          <div class="tier hi"><div class="label">Wager $5,000</div><div class="amt">$40</div><div class="s">in your first 7 days</div></div>
+        </div>
+        <div class="b-ctas">
+          <a class="btn-gold" href="https://roobet.com/?ref=tzbetz">Sign up with TZBETZ</a>
+          <a class="btn-ghost" href="https://discord.gg/bp8BgsvxrR">Claim on Discord</a>
+        </div>
+      </div>
+      <div class="b-rules">
+        <h3>Bonus rules</h3>
+        <ol>
+          <li>New Roobet accounts made with code TZBETZ only.</li>
+          <li>Finish Roobet's identity check (KYC) before you claim.</li>
+          <li>Wager $1,000 weighted within 7 days of signing up for $15, or $5,000 for $40. You get the higher tier, not both.</li>
+          <li>One bonus per person, household, device and payment method.</li>
+          <li>Only weighted wager counts.</li>
+          <li>Open a ticket in our Discord with your Roobet username within 7 days of finishing.</li>
+          <li>Paid as a Roobet tip once we've checked your numbers.</li>
+          <li>Alt accounts or self-referrals void everything, including leaderboard prizes.</li>
+          <li>18+ and only where Roobet is available. tzbetz can void any claim for abuse.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="winnersSec" hidden>
+    <div class="sechead"><h2 class="h2" id="winnersTitle">Last month's winners</h2><span>Top finishers across every board</span></div>
+    <div class="winners" id="winners"></div>
+  </section>
+
+</main>
+
+<div class="modal" id="claimModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <form class="mcard" id="claimForm">
+    <div class="label" id="cmPlatform">Send a screenshot</div>
+    <h3 id="cmTitle">Task</h3>
+    <p class="sub" id="cmPts"></p>
+    <input type="hidden" id="cmTask" name="task">
+    <label for="cmUrl">Link to the TZBETZ post</label>
+    <input type="url" id="cmUrl" name="post_url" placeholder="https://" required>
+    <label for="cmHandle" id="cmHandleLabel">Your username</label>
+    <input type="text" id="cmHandle" name="handle" placeholder="@yourname" maxlength="60" required>
+    <label>Screenshot</label>
+    <div class="drop" id="cmDrop" tabindex="0" role="button" aria-label="Choose a screenshot">
+      <span id="cmDropText">Tap to add a screenshot that shows your like, comment or share</span>
+      <img id="cmPreview" alt="" hidden>
+    </div>
+    <input type="file" id="cmFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="merr" id="cmErr" hidden></div>
+    <div class="mactions">
+      <button type="button" class="btn-line" id="cmCancel">Cancel</button>
+      <button type="submit" class="btn-purple" id="cmSend">Send for review</button>
+    </div>
+  </form>
+</div>
+
+<div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+  <div class="rv-card">
+    <div class="label" id="rvWeek">Weekly raffle</div>
+    <div class="rv-title" id="rvTitle">Raffle <span>winner</span></div>
+    <div class="rv-reel"><div class="rv-strip" id="rvStrip"></div><div class="rv-window"></div></div>
+    <div class="rv-win" id="rvWin" aria-live="polite"></div>
+    <button class="rv-close" id="rvClose" type="button">Close</button>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap ftop">
+    <div><a class="logo" href="#top">TZ<span>BETZ</span></a><p>Daily streams on Kick and Twitch. Monthly races, weekly raffles and clipping prizes for the tzbetz community.</p></div>
+    <div class="socials">
+      <a href="https://kick.com/tzbetz">Kick</a><a href="https://www.twitch.tv/tzbetz">Twitch</a><a href="https://x.com/tzbetz">X</a>
+      <a href="https://instagram.com/tzbetz">Instagram</a><a href="https://youtube.com/@tzbetz">YouTube</a><a href="https://discord.gg/bp8BgsvxrR">Discord</a>
+    </div>
+  </div>
+  <div class="wrap legal">tzbetz earns a commission when you sign up or play under code TZBETZ. Using the code is optional and costs you nothing. Roobet is not available in every country. 18+ only. Gamble responsibly at <a href="https://www.begambleaware.org">BeGambleAware.org</a>.</div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const p2 = (n) => String(n).padStart(2, '0');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ROOBET_PRIZES = [900, 600, 400, 250, 180, 160, 120, 90, 70, 50, 40, 40, 40, 40, 20];
+  const SUP_PRIZES = [150, 100, 75, 50, 40, 30, 20, 15, 10, 10];
+  const CLIP_PRIZES = [20, 10, 7, 5, 5, 3];
+  let data = null;
+  let podIdx = 0;
+
+  // ---- tabs ----
+  const ids = ['lb', 'sup', 'raf', 'clip', 'games'];
+  function showTab(id) {
+    ids.forEach((t) => {
+      const on = t === id;
+      $('tab-' + t).setAttribute('aria-selected', on);
+      $('p-' + t).hidden = !on;
+    });
+    if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); }
+    try { renderHeaderAcct(); } catch (e) {}
+  }
+  // the game in the Games tab tells us its height, and when TZBETZ points change after a bet
+  let ptsTimer;
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'tz-games-h' && e.data.h > 200) $('gameFrame').style.height = Math.min(e.data.h, 4000) + 'px';
+    if (e.data.type === 'tz-points') { clearTimeout(ptsTimer); ptsTimer = setTimeout(() => loadMe(), 1500); }
+  });
+  ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
+  document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', () => { showTab(a.dataset.tab); closeMenu(); }));
+
+  // ---- phone menu ----
+  const menu = $('mmenu'), burger = $('burger');
+  function closeMenu() { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); $('burgerIcon').setAttribute('d', 'M4 7h16M4 12h16M4 17h16'); }
+  burger.addEventListener('click', () => {
+    const open = !menu.classList.contains('open');
+    menu.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    $('burgerIcon').setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
+  });
+
+  // ---- countdowns (monthly race on Vancouver time / Monday week) ----
+  const RACE_TZ = 'America/Vancouver';
+  function tzOffsetMinutes(ts) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ts));
+    const get = (type) => Number(parts.find((x) => x.type === type).value);
+    return (Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second')) - Math.floor(ts / 1000) * 1000) / 60000;
+  }
+  function zonedMidnight(y, m, d) {
+    const guess = Date.UTC(y, m, d);
+    let t = guess - tzOffsetMinutes(guess) * 60000;
+    t = guess - tzOffsetMinutes(t) * 60000;
+    return new Date(t);
+  }
+  function raceYM(now) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, year: 'numeric', month: 'numeric' }).formatToParts(now);
+    return [Number(parts.find((x) => x.type === 'year').value), Number(parts.find((x) => x.type === 'month').value) - 1];
+  }
+  // The server's race window is the official one (its time zone data is always current); this is the fallback until it loads.
+  const serverMonth = (now) => (data && data.month && now < new Date(data.month.end) && now >= new Date(data.month.start)) ? data.month : null;
+  function monthEnd(now) { const sm = serverMonth(now); if (sm) return new Date(sm.end); const [y, m] = raceYM(now); return zonedMidnight(y, m + 1, 1); }
+  function monthStart(now) { const sm = serverMonth(now); if (sm) return new Date(sm.start); const [y, m] = raceYM(now); return zonedMidnight(y, m, 1); }
+  // A moment shown in the visitor's own time zone, e.g. "Sunday 11:59 PM" or "Thu, Jan 1, 12:00 AM".
+  function yourTime(dt, withDate) {
+    try { return new Intl.DateTimeFormat(undefined, withDate ? { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' } : { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(dt) + ' your time'; } catch (e) { return ''; }
+  }
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function periodText(now) { const [y, m] = raceYM(new Date(monthStart(now).getTime() + 86400000)); return MONTHS[m] + ' 1 – ' + MONTHS[(m + 1) % 12] + ' 1'; }
+  // Raffle weeks: 1st-7th, 8th-14th, 15th-21st, 22nd-28th of the month (Vancouver time). 29th to month end: no raffle.
+  function raceYMD(now) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const get = (type) => Number(parts.find((x) => x.type === type).value);
+    return [get('year'), get('month') - 1, get('day')];
+  }
+  function raffleWeek(now) {
+    if (data && data.week && now < new Date(data.week.end) && now >= new Date(data.week.start)) return { start: new Date(data.week.start), end: new Date(data.week.end), number: data.week.number, paused: data.week.paused };
+    const [y, m, d] = raceYMD(now);
+    if (d > 28) return { start: zonedMidnight(y, m, 29), end: zonedMidnight(y, m + 1, 1), number: 0, paused: true };
+    const k = Math.floor((d - 1) / 7);
+    return { start: zonedMidnight(y, m, 1 + 7 * k), end: zonedMidnight(y, m, 8 + 7 * k), number: k + 1, paused: false };
+  }
+  function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); const yt = yourTime(new Date(wk.end.getTime() - 60000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (d + 6) + (yt ? ' · ends ' + yt : ''); }
+  function tick() {
+    const now = new Date();
+    const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
+    $('tD').textContent = p2(Math.floor(t / 86400)); $('tH').textContent = p2(Math.floor(t / 3600) % 24);
+    $('tM').textContent = p2(Math.floor(t / 60) % 60); $('tS').textContent = p2(t % 60);
+    $('periodLabel').textContent = periodText(now);
+    $('periodChip').textContent = periodText(now);
+    const wk = raffleWeek(now);
+    if (wk.paused) {
+      $('weekLeft').textContent = 'Back soon';
+      $('weekNote').textContent = 'No raffle running right now. The next one gets announced on stream.';
+    } else {
+      const w = Math.max(0, Math.floor((wk.end - now) / 1000));
+      $('weekLeft').textContent = Math.floor(w / 86400) + 'd ' + p2(Math.floor(w / 3600) % 24) + ':' + p2(Math.floor(w / 60) % 60) + ':' + p2(w % 60);
+      $('weekNote').textContent = weekText(wk);
+    }
+  }
+  // Clipping weeks: Monday 12:00 AM to the next Monday (site time). Shown as a countdown, plus the end in the viewer's own time.
+  function clipWeekNow(now) {
+    const wd = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, weekday: 'short' }).format(now);
+    const back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[wd] || 0;
+    const [y, m, d] = raceYMD(now);
+    return { start: zonedMidnight(y, m, d - back), end: zonedMidnight(y, m, d - back + 7) };
+  }
+  let cwKey = '';
+  function tickClip() {
+    const now = new Date(), w = clipWeekNow(now);
+    const t = Math.max(0, Math.floor((w.end - now) / 1000));
+    $('cwD').textContent = p2(Math.floor(t / 86400)); $('cwH').textContent = p2(Math.floor(t / 3600) % 24);
+    $('cwM').textContent = p2(Math.floor(t / 60) % 60); $('cwS').textContent = p2(t % 60);
+    const key = String(w.start.getTime());
+    if (key !== cwKey) {
+      cwKey = key;
+      const site = (dt) => new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, month: 'short', day: 'numeric' }).format(dt);
+      $('cwRange').textContent = site(new Date(w.start.getTime() + 3600000)) + ' – ' + site(new Date(w.end.getTime() - 3600000));
+      let local = '';
+      try { local = new Intl.DateTimeFormat(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(w.end.getTime() - 60000)); } catch (e) {}
+      $('cwEnd').textContent = local ? `Ends ${local} your time. Numbers lock when the timer hits zero.` : 'Numbers lock when the timer hits zero.';
+    }
+  }
+  tick(); setInterval(tick, 1000);
+  tickClip(); setInterval(tickClip, 1000);
+
+  // ---- $3,000 count-up (skipped when the visitor turns off animations) ----
+  (function countUp() {
+    const el = $('prizeNum'), target = 3000;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now(), dur = 1300;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  })();
+
+  // ---- render ----
+  function renderRoobet() {
+    const top = (data && data.roobet && data.roobet.top) || [];
+    const slot = (i) => top[i] || null;
+    const medal = (color, n) => `<svg class="medal" viewBox="0 0 40 48" aria-hidden="true"><path d="M11 2h7l5 15h-7z" fill="#7C5CFF"/><path d="M29 2h-7l-5 15h7z" fill="#5B42D6"/><circle cx="20" cy="31" r="15" fill="${color}"/><circle cx="20" cy="31" r="11" fill="none" stroke="#0B0A10" stroke-opacity=".25" stroke-width="1.5"/><text x="20" y="36" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="14" fill="#16120A">${n}</text></svg>`;
+    const pod = [['second', 1, '2ND PLACE', '#D9D6E3'], ['first', 0, '1ST PLACE', '#FFC93C'], ['third', 2, '3RD PLACE', '#D99A5B']].map(([cls, i, label, color]) => {
+      const p = slot(i);
+      const crown = i === 0 ? '<svg class="crown" viewBox="0 0 34 26" aria-hidden="true"><path d="M3 21 L1 6 L10 12.5 L17 2 L24 12.5 L33 6 L31 21 Z" fill="#FFC93C"/><rect x="3" y="22" width="28" height="3.5" rx="1.75" fill="#FFC93C"/></svg>' : '';
+      return `<div class="pod ${cls}">${crown}${medal(color, i + 1)}<div class="place">${label}</div>
+        <div class="nm">${p ? esc(p.name) : 'Open spot'}</div><div class="wg">${p ? usd(p.weighted) + ' weighted' : 'Be the first'}</div>
+        ${i > 0 && p && top[0] ? `<div class="behind">${usd(top[0].weighted - p.weighted)} behind #1</div>` : ''}
+        <div class="pz">${usd(ROOBET_PRIZES[i])}</div></div>`;
+    }).join('');
+    $('podium').innerHTML = pod;
+    const lead = top[0] ? top[0].weighted : 1;
+    let rows = '';
+    for (let i = 3; i < ROOBET_PRIZES.length; i++) {
+      const p = slot(i), above = slot(i - 1);
+      const gap = p && above ? '+' + usd(above.weighted - p.weighted + 1) + ' to #' + i : '';
+      const bar = p ? Math.max(3, Math.round((p.weighted / lead) * 100)) : 0;
+      rows += `<div class="row"><span class="rk">#${p2(i + 1)}</span>
+        <div class="pl"><span class="nm${p ? '' : ' open'}">${p ? esc(p.name) : 'Open spot'}</span>
+          <span class="sub">${p ? usd(p.weighted) : '—'}${gap ? ' · <i>' + gap + '</i>' : ''}</span>
+          <div class="bar"><i style="width:${bar}%"></i></div></div>
+        <span class="r gap">${gap || '—'}</span><span class="r num wg">${p ? usd(p.weighted) : '—'}</span><span class="r pz">${usd(ROOBET_PRIZES[i])}</span></div>`;
+    }
+    $('lbRows').innerHTML = rows;
+    if (typeof applySlots === 'function') applySlots();
+  }
+  function renderPoints(el, list, prizes, prefix, unit) {
+    let rows = '';
+    for (let i = 0; i < prizes.length; i++) {
+      const p = list[i];
+      rows += `<div class="row"><span class="rk">#${p2(i + 1)}</span>
+        <div class="pl"><span class="nm${p ? '' : ' open'}">${p ? esc(p.name) : 'Open spot'}</span><span class="sub">${p ? Number(p.points).toLocaleString('en-US') + ' ' + unit : '—'}</span></div>
+        <span class="r num">${p ? Number(p.points).toLocaleString('en-US') + ' ' + unit : '—'}</span><span class="r pz">${prefix}${prizes[i]}</span></div>`;
+    }
+    $(el).innerHTML = rows;
+  }
+  function renderTickets() {
+    const r = data && data.raffle;
+    if (r && r.paused) { $('tixTable').hidden = true; return; }
+    $('tixTable').hidden = false;
+    const list = (r && r.list) || [];
+    const total = (r && r.totalTickets) || 0;
+    if (!list.length) {
+      $('tixRows').innerHTML = `<div class="row"><span class="rk">—</span><div class="pl"><span class="nm open">${r ? 'No tickets yet this week. Wager $100 weighted under TZBETZ for your first one.' : 'Loading tickets…'}</span></div><span></span><span></span></div>`;
+      return;
+    }
+    let rows = '';
+    list.forEach((p, i) => {
+      const pct = total ? (p.tickets / total * 100) : 0;
+      const chance = pct >= 10 ? pct.toFixed(0) + '%' : pct.toFixed(1) + '%';
+      const t = Number(p.tickets).toLocaleString('en-US');
+      rows += `<div class="row"><span class="rk">#${p2(i + 1)}</span>
+        <div class="pl"><span class="nm">${esc(p.name)}</span><span class="sub">${t} ticket${p.tickets === 1 ? '' : 's'} · ${chance}</span></div>
+        <span class="r num">${t}</span><span class="r pz">${chance}</span></div>`;
+    });
+    if (r.players > list.length) rows += `<div class="row"><span class="rk"></span><div class="pl"><span class="nm open">+ ${r.players - list.length} more players with tickets</span></div><span></span><span></span></div>`;
+    $('tixRows').innerHTML = rows;
+  }
+  let clipView = 'now';
+  function render() {
+    renderRoobet();
+    renderPoints('supRows', (data && data.supporters) || [], SUP_PRIZES, 'CA$', 'pts');
+    const cws = data && data.clipWeeks;
+    $('clipWeekTabs').hidden = !cws;
+    if (cws) {
+      const wk = cws[clipView] || cws.now;
+      $('clipWeekLabel').textContent = wk.label + (clipView === 'last' ? ' · final' : ' · live');
+      document.querySelectorAll('#clipWeekTabs [data-cw]').forEach((b) => b.classList.toggle('on', b.dataset.cw === clipView));
+      renderPoints('clipRows', wk.list || [], CLIP_PRIZES, '$', 'pts');
+    } else renderPoints('clipRows', (data && data.clippers) || [], CLIP_PRIZES, '$', 'pts');
+    renderDrawBox();
+    if (data && data.raffle && data.raffle.paused) {
+      $('ticketTotal').textContent = '--';
+      $('ticketPlayers').textContent = 'No raffle running right now';
+    } else if (data && data.raffle) {
+      $('ticketTotal').textContent = data.raffle.totalTickets.toLocaleString('en-US');
+      $('ticketPlayers').textContent = data.raffle.players + ' players in · $100 weighted = 1 ticket';
+    }
+    renderTickets();
+    if (data && data.clipFormUrl) $('clipFormBtn').href = data.clipFormUrl;
+    const w = data && data.winners;
+    if (w && w.rows && w.rows.length) {
+      $('winnersSec').hidden = false;
+      $('winnersTitle').textContent = w.label ? w.label + ' winners' : "Last month's winners";
+      $('winners').innerHTML = w.rows.map((r) => `<div class="card win"><div class="b">${esc(r.board)}</div><div class="n">${esc(r.name)}</div><div class="p">${esc(r.prize)}</div></div>`).join('');
+    }
+    const live = data && data.live;
+    const any = live && (live.kick || live.twitch);
+    $('watchLabel').textContent = any ? 'Live now' : 'Watch live';
+    $('liveMobile').querySelector('span:last-child').textContent = any ? 'LIVE' : 'WATCH';
+    if (live && !live.kick && live.twitch) { $('liveMobile').href = 'https://www.twitch.tv/tzbetz'; $('watchLive').href = 'https://www.twitch.tv/tzbetz'; }
+    $('lbUpdated').textContent = data && data.roobet ? 'Updated ' + new Date(data.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · refreshes every few minutes' : 'Leaderboard is loading…';
+  }
+
+  // ---- weekly raffle draw: DRAW WINNER button + reveal ----
+  const fmtN = (n) => Number(n || 0).toLocaleString('en-US');
+  function renderDrawBox() {
+    const box = $('drawBox'), btn = $('drawBtn');
+    if (data && data.pendingDraw) {
+      const pd = data.pendingDraw;
+      box.hidden = false;
+      $('dbLabel').textContent = pd.label + ' is over';
+      $('dbName').textContent = '';
+      $('dbMeta').textContent = pd.ready ? 'Hit the button to draw the $' + pd.prize + ' winner live.' : 'The draw isn\'t switched on yet.';
+      btn.textContent = 'Draw winner'; btn.classList.remove('replay'); btn.disabled = !pd.ready; btn.dataset.mode = 'draw';
+    } else if (data && data.lastRaffle) {
+      const lr = data.lastRaffle;
+      box.hidden = false;
+      $('dbLabel').textContent = lr.label + ' winner';
+      $('dbName').textContent = lr.winner;
+      $('dbMeta').textContent = '$' + lr.prize + ' · ticket #' + fmtN(lr.ticket) + ' of ' + fmtN(lr.total);
+      btn.textContent = 'Replay the draw'; btn.classList.add('replay'); btn.disabled = false; btn.dataset.mode = 'replay';
+    } else box.hidden = true;
+  }
+
+  function spinReveal(d) {
+    const ov = $('reveal'), strip = $('rvStrip');
+    $('rvWeek').textContent = d.label + ' · $' + d.prize + ' raffle';
+    $('rvWin').innerHTML = '';
+    $('rvClose').hidden = true;
+    ov.hidden = false;
+    const pool = d.reel && d.reel.length ? d.reel : [{ name: '•••', tickets: 1 }];
+    const total = pool.reduce((s, p) => s + p.tickets, 0);
+    const rnd = () => { let n = Math.floor(Math.random() * total); for (const p of pool) { n -= p.tickets; if (n < 0) return p.name; } return pool[0].name; };
+    const names = []; for (let i = 0; i < 44; i++) names.push(rnd());
+    names.push(d.winner, rnd(), rnd());
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)'; strip.innerHTML = '';
+    names.forEach((n) => { const el = document.createElement('div'); el.textContent = n; strip.appendChild(el); });
+    const target = 44 * 72 - 72;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      strip.style.transition = reduce ? 'none' : 'transform 6.5s cubic-bezier(.12,.62,.08,1)';
+      strip.style.transform = 'translateY(' + (-target) + 'px)';
+      setTimeout(() => {
+        const w = $('rvWin');
+        const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = d.winner;
+        const meta = document.createElement('div'); meta.className = 'meta';
+        meta.textContent = 'Ticket #' + fmtN(d.ticket) + ' of ' + fmtN(d.total) + ' · ' + d.playersInDraw + ' player' + (d.playersInDraw === 1 ? '' : 's') + ' in the draw';
+        w.append(nm, meta);
+        if (d.proof) { const pr = document.createElement('div'); pr.className = 'proof'; pr.textContent = 'Picked with drand round ' + d.proof.round + ' · verify at api.drand.sh'; w.append(pr); }
+        $('rvClose').hidden = false; $('rvClose').focus();
+      }, reduce ? 50 : 6700);
+    }));
+  }
+
+  $('drawBtn').addEventListener('click', async () => {
+    const btn = $('drawBtn');
+    const mode = btn.dataset.mode;
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/raffle-draw', { method: mode === 'replay' ? 'GET' : 'POST', cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.draw) { $('dbMeta').textContent = j.error || 'Draw failed, try again in a minute.'; btn.disabled = false; return; }
+      spinReveal(j.draw);
+      data = data || {};
+      data.pendingDraw = null;
+      data.lastRaffle = { label: j.draw.label, prize: j.draw.prize, winner: j.draw.winner, ticket: j.draw.ticket, total: j.draw.total, at: j.draw.at };
+    } catch (e) { $('dbMeta').textContent = 'Draw failed, try again in a minute.'; }
+    btn.disabled = false;
+  });
+  $('rvClose').addEventListener('click', () => { $('reveal').hidden = true; renderDrawBox(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('reveal').hidden && !$('rvClose').hidden) { $('reveal').hidden = true; renderDrawBox(); } });
+
+  async function load() {
+    try {
+      const r = await fetch('/api/data', { cache: 'no-store' });
+      if (r.ok) data = await r.json();
+      if (data && data.problems && data.problems.length) console.warn('TZBETZ data:', data.problems);
+    } catch (e) { console.warn('TZBETZ data failed', e); }
+    render();
+  }
+  // ---- my points: logins, tasks and screenshot claims ----
+  let me = null;
+  const PLAT = { X: { handle: 'Your X username', url: 'https://x.com/tzbetz/status/…' }, Instagram: { handle: 'Your Instagram username', url: 'https://www.instagram.com/p/…' }, YouTube: { handle: 'Your YouTube channel name', url: 'https://www.youtube.com/watch?v=…' } };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 60) return m <= 1 ? 'just now' : m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + 'h ago'; return Math.round(h / 24) + 'd ago'; };
+  function acctMsg(text, err) { const m = $('acctMsg'); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('err', Boolean(err)); }
+  // Login buttons. Discord only shows once its keys are in Cloudflare.
+  function loginButtons(tab) {
+    const m = me || {}, q = tab ? `?tab=${tab}` : '';
+    const lg = m.logins || { kick: true, twitch: true };
+    return (lg.kick !== false ? `<a class="btn-kick" href="/api/auth/kick/start${q}">Log in with Kick</a>` : '')
+      + (lg.twitch !== false ? `<a class="btn-twitch" href="/api/auth/twitch/start${q}">Log in with Twitch</a>` : '')
+      + (lg.discord ? `<a class="btn-discord" href="/api/auth/discord/start${q}">Log in with Discord</a>` : '');
+  }
+  const LOGIN_TIP = 'Log in with Kick or Twitch to earn TZBETZ points. Just clipping? Log in with Discord.';
+  const PNAME = { kick: 'KICK', twitch: 'TWITCH', discord: 'DISCORD' };
+  // ---- header login (desktop menu + phone menu) ----
+  const goTab = (t) => { closeMenu(); closeHMenu(); showTab(t); document.getElementById('boards').scrollIntoView({ behavior: 'smooth' }); };
+  function closeHMenu() { $('hMenu').hidden = true; $('hBtn').setAttribute('aria-expanded', 'false'); }
+  $('hBtn').addEventListener('click', (e) => { e.stopPropagation(); const open = $('hMenu').hidden; $('hMenu').hidden = !open; $('hBtn').setAttribute('aria-expanded', String(open)); });
+  document.addEventListener('click', (e) => { if (!$('hacct').contains(e.target)) closeHMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHMenu(); });
+  $('mAvatar').addEventListener('click', () => { if (!menu.classList.contains('open')) burger.click(); });
+  async function doLogout() { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); closeHMenu(); closeMenu(); loadMe(); }
+  function renderHeaderAcct() {
+    const m = me || {};
+    const selTab = (document.querySelector('[role="tab"][aria-selected="true"]') || {}).id;
+    const tab = selTab === 'tab-clip' ? 'clip' : selTab === 'tab-games' ? 'games' : 'sup';
+    const loginBtns = loginButtons(tab);
+    if (m.ready === false || (!m.loggedIn && m.logins && !m.logins.kick && !m.logins.twitch && !m.logins.discord)) { $('hacct').hidden = true; $('mAcct').innerHTML = ''; $('mAvatar').hidden = true; return; }
+    $('hacct').hidden = false;
+    if (!m.loggedIn) {
+      $('hBtn').classList.remove('in'); $('hBtnInner').textContent = 'Log in';
+      $('hMenu').innerHTML = `<div class="hm-t">Log in to earn TZBETZ points</div><div class="hm-s">${LOGIN_TIP}</div>${loginBtns}`;
+      $('mAcct').innerHTML = `<div class="hm-s" style="color:var(--muted);font-size:14px">${LOGIN_TIP}</div>${loginBtns}`;
+      $('mAvatar').hidden = true;
+      return;
+    }
+    const u = m.user, pts = (m.month && m.month.points) || 0;
+    const pend = u.pending || {};
+    const av = u.avatar ? `<img class="hav" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="hav" style="display:grid;place-items:center;font-weight:800">${esc((u.display || '?').slice(0, 1).toUpperCase())}</span>`;
+    $('hBtn').classList.add('in');
+    $('hBtnInner').innerHTML = `${av}<span class="hname">${esc(u.display)}</span><span class="hpts">${pts.toLocaleString()} pts</span>`;
+    const admin = u.admin ? `<a class="hm-l gold" href="/approve#shots">Approve screenshots${pend.shots ? ' (' + pend.shots + ')' : ''}</a><a class="hm-l gold" href="/approve#clips">Approve clips${pend.clips ? ' (' + pend.clips + ')' : ''}</a>` : '';
+    $('hMenu').innerHTML = `<div class="hm-row"><span>This month</span><b>${pts.toLocaleString()} pts</b></div>
+      <button type="button" class="hm-l" data-go="sup">My points</button>
+      <button type="button" class="hm-l" data-go="clip">My clips</button>
+      ${admin}
+      <button type="button" class="hm-l out" data-out="1">Log out</button>`;
+    $('mAcct').innerHTML = `<div class="m-who">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}${esc(u.display)}<span>${pts.toLocaleString()} pts</span></div>
+      ${u.admin ? `<a class="m" href="/approve" style="color:var(--gold)">Approve${(pend.shots || 0) + (pend.clips || 0) ? ' (' + ((pend.shots || 0) + (pend.clips || 0)) + ')' : ''}</a>` : ''}
+      <a class="m" href="#" data-out="1" style="color:var(--muted)">Log out</a>`;
+    $('mAvatar').hidden = false;
+    if (u.avatar) { $('mAvatar').style.backgroundImage = `url("${u.avatar.replace(/"/g, '')}")`; $('mAvatar').textContent = ''; } else { $('mAvatar').style.backgroundImage = ''; $('mAvatar').textContent = (u.display || '?').slice(0, 1).toUpperCase(); }
+  }
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); goTab(g.dataset.go); return; }
+    const o = e.target.closest('[data-out]'); if (o) { e.preventDefault(); doLogout(); }
+  });
+  function renderAcct() {
+    renderHeaderAcct();
+    const m = me || {};
+    const who = $('acctWho'), btns = $('acctBtns');
+    if (m.loggedIn) {
+      const u = m.user;
+      const has = (p) => u.identities.some((i) => i.provider === p);
+      who.innerHTML = '<div class="label">My points</div><div class="acct-user"></div>';
+      const box = who.querySelector('.acct-user');
+      if (u.avatar) { const im = document.createElement('img'); im.src = u.avatar; im.alt = ''; im.referrerPolicy = 'no-referrer'; box.appendChild(im); } else { const ph = document.createElement('div'); ph.className = 'ph'; box.appendChild(ph); }
+      const txt = document.createElement('div'); const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.display; txt.appendChild(nm);
+      const chips = document.createElement('div'); chips.className = 'chips';
+      u.identities.forEach((i) => { const c = document.createElement('span'); c.className = 'chip ' + i.provider; c.textContent = (PNAME[i.provider] || i.provider.toUpperCase()) + ' · ' + i.username; chips.appendChild(c); });
+      txt.appendChild(chips);
+      const canLink = ['kick', 'twitch', 'discord'].some((p) => !has(p) && m.logins && m.logins[p]);
+      if (canLink) { const h = document.createElement('div'); h.className = 'linkhint'; h.textContent = 'Use another account too? Link it so your points stay together.'; txt.appendChild(h); }
+      box.appendChild(txt);
+      $('acctMid').hidden = false;
+      $('acctPts').textContent = Number(m.month.points || 0).toLocaleString('en-US');
+      $('acctRank').textContent = m.month.hidden ? 'Host account · not on the board' : m.month.rank ? 'Rank #' + m.month.rank + ' this month' : 'No points yet this month';
+      btns.innerHTML = '';
+      if (!has('kick') && m.logins.kick) { const a = document.createElement('a'); a.className = 'btn-kick'; a.href = '/api/auth/kick/start'; a.textContent = 'Link Kick'; btns.appendChild(a); }
+      if (!has('twitch') && m.logins.twitch) { const a = document.createElement('a'); a.className = 'btn-twitch'; a.href = '/api/auth/twitch/start'; a.textContent = 'Link Twitch'; btns.appendChild(a); }
+      if (!has('discord') && m.logins.discord) { const a = document.createElement('a'); a.className = 'btn-discord'; a.href = '/api/auth/discord/start'; a.textContent = 'Link Discord'; btns.appendChild(a); }
+      if (u.admin) { const n = (u.pending && u.pending.shots) || 0; const a = document.createElement('a'); a.className = 'btn-line'; a.href = '/approve#shots'; a.textContent = 'Approve screenshots' + (n ? ' (' + n + ')' : ''); btns.appendChild(a); }
+      const lo = document.createElement('button'); lo.type = 'button'; lo.className = 'btn-line'; lo.textContent = 'Log out';
+      lo.addEventListener('click', async () => { await fetch('/api/logout', { method: 'POST' }).catch(() => {}); acctMsg('You\'re logged out.'); loadMe(); });
+      btns.appendChild(lo);
+    } else {
+      who.innerHTML = '<div class="label">My points</div><h3>Log in to earn TZBETZ points</h3><p>' + LOGIN_TIP + '</p>';
+      $('acctMid').hidden = true;
+      btns.innerHTML = loginButtons();
+      if (me && me.ready === false) btns.innerHTML = '<span class="earn-note">Logins open soon.</span>';
+    }
+    // tasks
+    const tasks = m.tasks || [];
+    $('discordRows').innerHTML = (m.discordWeekly || [{ place: '#1', points: 250 }, { place: '#2', points: 200 }, { place: '#3', points: 150 }, { place: '#4–#5', points: 100 }, { place: '#6–#10', points: 50 }]).map((r) => `<div class="trow"><span class="tl">Weekly XP ${esc(r.place)}</span><span class="tp">${r.points}</span></div>`).join('');
+    $('watchRows').innerHTML = (m.watch || [{ minutes: 30, points: 75 }, { minutes: 90, points: 150 }]).map((w) => `<div class="trow"><span class="tl">Watch Kick or Twitch for ${w.minutes} min (per stream)</span><span class="tp">${w.points}</span></div>`).join('');
+    const w = m.watching || {};
+    const on = w.on || {};
+    const ids = (m.loggedIn && m.user && m.user.identities) || [];
+    const hasTw = ids.some((i) => i.provider === 'twitch'), hasKick = ids.some((i) => i.provider === 'kick');
+    let wn = 'Counts by itself while you watch. Coming soon.';
+    if (on.twitch || on.kick) {
+      const parts = [];
+      if (on.twitch) parts.push('on Twitch while you\'re in chat (lurking counts, keep chat open)');
+      if (on.kick) parts.push('on Kick when you chat at least every 15 min');
+      wn = 'Counts by itself ' + parts.join(', and ') + '.';
+      if (!on.kick) wn += ' Kick coming soon.';
+      if (!m.loggedIn) wn += ' Log in so it knows it\'s you.';
+      else if ((on.twitch && !hasTw) || (on.kick && !hasKick)) wn += ` Link your ${on.twitch && !hasTw ? 'Twitch' : 'Kick'} above so it counts there too.`;
+      if (m.loggedIn && !hasTw && !hasKick) wn += ' Watch time only counts on a linked Kick or Twitch account.';
+      if (w.live && m.loggedIn) wn = `Live now: ${w.minutes || 0} min counted for you this stream. ` + wn;
+    }
+    $('watchNote').textContent = wn;
+    const locked = m.open === false && !(m.loggedIn && m.user && m.user.admin);
+    $('earnIntro').textContent = locked ? `Opens ${m.opensAt ? yourTime(new Date(m.opensAt), true) : (m.opensLabel || 'Jan 1')}. Do a task, send a screenshot, and get the points once it's approved.` : 'Do a task, send a screenshot, and get the points once it\'s approved.';
+    const groups = {};
+    tasks.forEach((t) => { (groups[t.platform] = groups[t.platform] || []).push(t); });
+    $('taskGroups').innerHTML = Object.keys(groups).map((pl) => `<div class="earn-group"><div class="label">${esc(pl)}</div>` + groups[pl].map((t) => `<div class="trow task"><span class="tl">${esc(t.label)}</span><span class="tp">${t.points} pts</span>${locked ? `<button type="button" class="go" disabled>Opens ${esc(m.opensLabel || 'Jan 1')}</button>` : `<button type="button" class="go" data-task="${esc(t.id)}">Send proof</button>`}</div>`).join('') + '</div>').join('');
+    $('taskGroups').querySelectorAll('[data-task]').forEach((b) => b.addEventListener('click', () => openClaim(b.dataset.task)));
+    // my claims
+    const cl = (m.loggedIn && m.claims) || [];
+    $('myClaimsBox').hidden = !cl.length;
+    $('myClaims').innerHTML = cl.map((c) => `<div class="cl"><span class="ct">${esc(c.label)} · ${c.points} pts · ${ago(c.created_at)}${c.note ? '<br>' + esc(c.note) : ''}</span><span class="st ${esc(c.status)}">${esc(c.status.toUpperCase())}</span></div>`).join('');
+    renderClipBox();
+  }
+  function renderClipBox() {
+    const m = me || {};
+    const admin = m.loggedIn && m.user && m.user.admin;
+    const ready = m.ready !== false && typeof m.open === 'boolean';
+    if (!ready) return; // old setup: keep the plain "Submit your clip" link
+    $('clipFormBtn').hidden = true;
+    const locked = m.clipsOpen === false && !admin;
+    $('clipLogin').hidden = Boolean(m.loggedIn);
+    if (!m.loggedIn) $('clipLogin').innerHTML = loginButtons('clip');
+    $('clipForm').hidden = !m.loggedIn;
+    $('clipUrl').disabled = locked; $('clipSend').disabled = locked;
+    $('clipSend').textContent = locked ? 'Opens soon' : 'Send clip';
+    const c = m.loggedIn && m.clips;
+    let intro = 'Clipped something from the stream? Post it on X, tag @tzbetz, mention code TZBETZ, then send the link here.';
+    if (!m.loggedIn) intro += ' Log in first so your clips count for you.';
+    else if (c && c.handle) intro += ` Your clips have to come from @${c.handle}.`;
+    else intro += ' Your first clip links your X account.';
+    if (locked) intro = `Clip submissions open ${m.clipsOpensAt ? yourTime(new Date(m.clipsOpensAt), true) : 'soon'}. ` + intro;
+    $('clipIntro').textContent = intro;
+    const pc = admin && m.user.pending ? m.user.pending.clips || 0 : 0;
+    $('clipAdminBtn').hidden = !admin;
+    $('clipAdminBtn').textContent = 'Approve clips' + (pc ? ` (${pc})` : '');
+    $('clipAdminBtn').classList.toggle('hot', pc > 0);
+    const list = (c && c.clips) || [];
+    $('myClipsWrap').hidden = !list.length;
+    $('myClipsTitle').textContent = `Your clips this week (${c ? c.week : ''})`;
+    $('myClipList').innerHTML = list.map((x) => `<div class="cl"><span class="ct"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url.replace('https://', ''))}</a>${x.status === 'approved' ? ' · ' + x.points + ' pts' : ''}${x.note ? '<br>' + esc(x.note) : ''}</span><span class="st ${esc(x.status)}">${esc(x.status.toUpperCase())}</span></div>`).join('');
+  }
+  function clipMsg(t, err) { $('clipMsg').hidden = !t; $('clipMsg').textContent = t || ''; $('clipMsg').classList.toggle('err', Boolean(err)); }
+  $('clipSend').addEventListener('click', async () => {
+    const url = $('clipUrl').value.trim();
+    if (!url) return clipMsg('Paste the link to your clip on X first.', true);
+    $('clipSend').disabled = true; $('clipSend').textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/clips', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) clipMsg(j.error || 'Could not send it, try again.', true);
+      else { clipMsg('Sent! It counts once tzbetz approves it. Numbers get updated Wednesday and Sunday night.'); $('clipUrl').value = ''; }
+    } catch (e) { clipMsg('Could not send it, check your connection and try again.', true); }
+    loadMe();
+  });
+  document.querySelectorAll('#clipWeekTabs [data-cw]').forEach((b) => b.addEventListener('click', () => { clipView = b.dataset.cw; render(); }));
+  async function loadMe() {
+    try { const r = await fetch('/api/me', { cache: 'no-store' }); me = await r.json(); } catch (e) { me = me || null; }
+    renderAcct();
+  }
+  // claim form
+  let claimBlob = null;
+  function openClaim(taskId) {
+    if (!me || !me.loggedIn) { acctMsg('Log in first (Kick, Twitch or Discord), then send your screenshot.', true); $('acct').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const t = (me.tasks || []).find((x) => x.id === taskId); if (!t) return;
+    const pl = PLAT[t.platform] || { handle: 'Your username', url: 'https://' };
+    $('cmTask').value = t.id; $('cmPlatform').textContent = t.platform + ' · send a screenshot'; $('cmTitle').textContent = t.label;
+    $('cmPts').textContent = t.points + ' points once it\'s approved.';
+    $('cmUrl').value = ''; $('cmUrl').placeholder = pl.url; $('cmHandleLabel').textContent = pl.handle; $('cmHandle').value = '';
+    claimBlob = null; $('cmFile').value = ''; $('cmPreview').hidden = true; $('cmDropText').hidden = false; $('cmErr').hidden = true; $('cmSend').disabled = false; $('cmSend').textContent = 'Send for review';
+    $('claimModal').hidden = false; $('cmUrl').focus();
+  }
+  function closeClaim() { $('claimModal').hidden = true; }
+  async function shrink(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      let q = 0.82, b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      while (b && b.size > 1500000 && q > 0.4) { q -= 0.12; b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q)); }
+      return b || file;
+    } catch (e) { return file; }
+  }
+  $('cmDrop').addEventListener('click', () => $('cmFile').click());
+  $('cmDrop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('cmFile').click(); } });
+  $('cmFile').addEventListener('change', async () => {
+    const f = $('cmFile').files[0]; if (!f) return;
+    claimBlob = await shrink(f);
+    const url = URL.createObjectURL(claimBlob); $('cmPreview').src = url; $('cmPreview').hidden = false; $('cmDropText').hidden = true;
+  });
+  $('cmCancel').addEventListener('click', closeClaim);
+  $('claimModal').addEventListener('click', (e) => { if (e.target === $('claimModal')) closeClaim(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('claimModal').hidden) closeClaim(); });
+  $('claimForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = (t) => { $('cmErr').hidden = false; $('cmErr').textContent = t; };
+    if (!claimBlob) return err('Add your screenshot first.');
+    const fd = new FormData();
+    fd.append('task', $('cmTask').value); fd.append('post_url', $('cmUrl').value.trim()); fd.append('handle', $('cmHandle').value.trim());
+    fd.append('image', claimBlob, 'screenshot.' + (claimBlob.type === 'image/png' ? 'png' : claimBlob.type === 'image/webp' ? 'webp' : 'jpg'));
+    $('cmSend').disabled = true; $('cmSend').textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/claims', { method: 'POST', body: fd });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { $('cmSend').disabled = false; $('cmSend').textContent = 'Send for review'; return err(j.error || 'Could not send it, try again.'); }
+      closeClaim(); acctMsg('Sent! We\'ll check it soon and add your points once it\'s approved.'); loadMe();
+    } catch (e2) { $('cmSend').disabled = false; $('cmSend').textContent = 'Send for review'; err('Could not send it, check your connection and try again.'); }
+  });
+  // coming back from a login
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (['sup', 'clip', 'games'].includes(q.get('tab'))) showTab(q.get('tab'));
+    const lg = q.get('login');
+    const msgs = { ok: ['You\'re logged in. Start earning below!'], linked: ['Account linked. Your points now add up across both.'], cancelled: ['Login cancelled.', true], expired: ['That login took too long, try again.', true], error: ['Login didn\'t work, try again in a minute.', true] };
+    if (lg && msgs[lg] && q.get('tab') !== 'games') (q.get('tab') === 'clip' ? clipMsg : acctMsg)(lg === 'ok' && q.get('tab') === 'clip' ? 'You\'re logged in. Paste your clip link below.' : msgs[lg][0], msgs[lg][1]);
+    if (q.has('tab') || q.has('login')) history.replaceState(null, '', location.pathname + '#boards');
+  })();
+  loadMe();
+
+  render(); load(); setInterval(load, 120000);
+
+  // ---- phone podium deck: 1st in front, 2nd left, 3rd right; swipe or tap to rotate ----
+  function podRank(el) { return el.classList.contains('first') ? 0 : el.classList.contains('second') ? 1 : 2; }
+  function applySlots() {
+    $('podium').querySelectorAll('.pod').forEach((el) => { el.dataset.slot = (podRank(el) - podIdx + 3) % 3; });
+    $('podDots').querySelectorAll('i').forEach((d, n) => d.classList.toggle('on', n === podIdx));
+  }
+  $('podium').addEventListener('click', (e) => { const card = e.target.closest('.pod'); if (card) { podIdx = podRank(card); applySlots(); } });
+  $('podDots').querySelectorAll('button').forEach((b, n) => b.addEventListener('click', () => { podIdx = n; applySlots(); }));
+  let touchX = null;
+  $('podium').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  $('podium').addEventListener('touchend', (e) => {
+    if (touchX == null) return;
+    const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+    if (Math.abs(dx) < 30) return;
+    podIdx = (podIdx + (dx < 0 ? 2 : 1)) % 3; applySlots();
+  }, { passive: true });
+
+  // ---- find your rank ----
+  $('searchForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = $('searchInput').value.trim();
+    if (!u) return;
+    const box = $('result');
+    box.hidden = false; $('resultTitle').textContent = 'Looking you up…'; $('resultLine').textContent = '';
+    try {
+      const r = await fetch('/api/rank?u=' + encodeURIComponent(u), { cache: 'no-store' });
+      const j = await r.json();
+      if (!r.ok) { $('resultTitle').textContent = j.error || 'Try again in a minute'; return; }
+      const tix = j.tickets ? ` You have ${j.tickets} raffle ticket${j.tickets === 1 ? '' : 's'} this week.` : '';
+      if (!j.found) {
+        $('resultTitle').textContent = `"${u}" isn't on the board yet`;
+        $('resultLine').textContent = `Wager ${usd(j.toLastPaid)} weighted under TZBETZ to reach #${j.lastPlace} and win ${usd(j.lastPrize)}.` + tix;
+      } else if (j.rank === 1) {
+        $('resultTitle').textContent = `You're #1 · ${usd(j.weighted)} weighted`;
+        $('resultLine').textContent = `Leading by ${usd(j.leadBy)}. Hold it and take ${usd(j.prize)}.` + tix;
+      } else if (j.prize) {
+        $('resultTitle').textContent = `You're #${j.rank} · ${usd(j.weighted)} weighted`;
+        $('resultLine').textContent = `${usd(j.gapToNext)} more to pass #${j.rank - 1} and win ${usd(j.nextPrize)} (you're on ${usd(j.prize)} now).` + tix;
+      } else {
+        $('resultTitle').textContent = `You're #${j.rank} · ${usd(j.weighted)} weighted`;
+        $('resultLine').textContent = `${usd(j.toLastPaid)} more to reach #${j.lastPlace} and win ${usd(j.lastPrize)}.` + tix;
+      }
+    } catch (err) { $('resultTitle').textContent = 'Try again in a minute'; }
+  });
+})();
+</script>
+</body>
+</html>

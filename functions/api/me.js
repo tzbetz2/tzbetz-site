@@ -3,10 +3,11 @@ import { POINTS, json, db, currentUser, monthPoints, monthBoard, myClaims, opens
 import { pointsOpen, pointsStartAt, clipsOpen, clipStartAt } from '../../lib/core.js';
 import { watchingNow, trackerOn } from '../../lib/tracker.js';
 import { myClips } from '../../lib/clips.js';
+import { GAMES } from '../../lib/games.js';
 
 export async function onRequestGet({ request, env }) {
   const tasks = POINTS.tasks.map(({ id, platform, label, points }) => ({ id, platform, label, points }));
-  const base = { tasks, watch: POINTS.watch, discordWeekly: POINTS.discordWeekly, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID), discord: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) }, open: pointsOpen(), opensAt: pointsStartAt().toISOString(), opensLabel: opensLabel(), clipsOpen: clipsOpen(), clipsOpensAt: clipStartAt().toISOString() };
+  const base = { tasks, watch: POINTS.watch, discordWeekly: POINTS.discordWeekly, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID), discord: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) }, open: pointsOpen(), opensAt: pointsStartAt().toISOString(), opensLabel: opensLabel(), clipsOpen: clipsOpen(), clipsOpensAt: clipStartAt().toISOString(), games: { maxWin: GAMES.maxWin, minBet: GAMES.minBet } };
   if (!env.DB) return json({ ...base, loggedIn: false, ready: false });
   try {
     const me = await currentUser(request, env);
