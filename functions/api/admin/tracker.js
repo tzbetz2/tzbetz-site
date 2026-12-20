@@ -6,7 +6,8 @@ async function status(env) {
   const d = await db(env);
   const bot = await getSetting(d, 'twitch_bot');
   const st = await getSetting(d, 'tracker_status');
-  return { connected: Boolean(bot), login: bot ? bot.login : null, status: st };
+  const kick = await getSetting(d, 'kick_sub');
+  return { connected: Boolean(bot), login: bot ? bot.login : null, kickConnected: Boolean(kick), status: st };
 }
 export async function onRequestGet({ request, env }) {
   try {

@@ -9,8 +9,8 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ...base, loggedIn: false, ready: false });
   try {
     const me = await currentUser(request, env);
-    if (!me) return json({ ...base, loggedIn: false, ready: true, watching: { tracker: await trackerOn(env), live: false } });
-    const [points, board, claims, watching] = await Promise.all([monthPoints(env, me.id), monthBoard(env, 1000), myClaims(env, me.id), watchingNow(env, me.id).catch(() => ({ tracker: false, live: false }))]);
+    if (!me) return json({ ...base, loggedIn: false, ready: true, watching: await trackerOn(env) });
+    const [points, board, claims, watching] = await Promise.all([monthPoints(env, me.id), monthBoard(env, 1000), myClaims(env, me.id), watchingNow(env, me.id).catch(() => ({ tracker: false, on: {}, live: false }))]);
     const i = board.findIndex((r) => r.id === me.id);
     let pending = null;
     if (me.admin) { const d = await db(env); const r = await d.prepare("SELECT COUNT(*) AS n FROM claims WHERE status = 'pending'").first(); pending = r ? Number(r.n) : 0; }
