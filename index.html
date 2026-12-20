@@ -204,6 +204,12 @@ input::placeholder{color:#7D7791}
 .clipform input:disabled,.clipform button:disabled{opacity:.55;cursor:default}
 .cliplogin{display:flex;gap:10px;flex-wrap:wrap}
 .myclips{flex:1 1 100%}
+.clipweek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:center;margin-bottom:18px;padding:22px 24px;border:1px solid var(--line2);border-radius:18px;background:var(--s1)}
+.cw-range{margin-top:8px;font-family:var(--disp);font-weight:800;font-size:30px;line-height:1.1}
+.clipweek .s{margin-top:6px;color:var(--muted);font-size:14px}
+.clipweek .timer{margin-top:10px}
+.clipweek .timer b{font-size:32px}
+@media (max-width:820px){.clipweek{grid-template-columns:1fr;gap:14px;padding:18px}.cw-range{font-size:24px}.clipweek .timer b{font-size:24px}}
 .rules-h{display:block;color:var(--text);font-size:14px;margin-bottom:6px}
 .rules{margin:0;padding-left:18px;display:grid;gap:6px}
 .rules li{line-height:1.45}
@@ -550,6 +556,22 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     </div>
 
     <div class="panel" id="p-clip" role="tabpanel" aria-labelledby="tab-clip" hidden>
+      <div class="clipweek">
+        <div class="cw-info">
+          <div class="label">This clipping week</div>
+          <div class="cw-range" id="cwRange">--</div>
+          <div class="s" id="cwEnd">Resets every Monday</div>
+        </div>
+        <div class="cw-timer">
+          <div class="timerhead label"><span style="color:var(--lav)">Week ends in</span></div>
+          <div class="timer" role="timer" aria-label="Time left in this clipping week">
+            <div><b id="cwD">--</b><span>DAYS</span></div>
+            <div><b id="cwH">--</b><span>HOURS</span></div>
+            <div><b id="cwM">--</b><span>MIN</span></div>
+            <div><b id="cwS">--</b><span>SEC</span></div>
+          </div>
+        </div>
+      </div>
       <div class="split">
         <div class="main">
           <div class="table pts" style="margin-top:0">
@@ -585,7 +607,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
               <li>Your best 3 clips each week count.</li>
               <li>Clips must come from a tzbetz stream, tag @tzbetz and mention code TZBETZ.</li>
               <li>The clip must be posted on X during that week (Monday to Sunday).</li>
-              <li>Numbers count at the Monday 12:00 AM Vancouver time cutoff.</li>
+              <li>Numbers count when the weekly timer above hits zero.</li>
               <li>Botted or bought views mean disqualification. Huge views with almost no likes or replies get checked.</li>
             </ul>
           </div>
@@ -734,6 +756,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   const serverMonth = (now) => (data && data.month && now < new Date(data.month.end) && now >= new Date(data.month.start)) ? data.month : null;
   function monthEnd(now) { const sm = serverMonth(now); if (sm) return new Date(sm.end); const [y, m] = raceYM(now); return zonedMidnight(y, m + 1, 1); }
   function monthStart(now) { const sm = serverMonth(now); if (sm) return new Date(sm.start); const [y, m] = raceYM(now); return zonedMidnight(y, m, 1); }
+  // A moment shown in the visitor's own time zone, e.g. "Sunday 11:59 PM" or "Thu, Jan 1, 12:00 AM".
+  function yourTime(dt, withDate) {
+    try { return new Intl.DateTimeFormat(undefined, withDate ? { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' } : { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(dt) + ' your time'; } catch (e) { return ''; }
+  }
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function periodText(now) { const [y, m] = raceYM(new Date(monthStart(now).getTime() + 86400000)); return MONTHS[m] + ' 1 – ' + MONTHS[(m + 1) % 12] + ' 1'; }
   // Raffle weeks: 1st-7th, 8th-14th, 15th-21st, 22nd-28th of the month (Vancouver time). 29th to month end: no raffle.
@@ -749,13 +775,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const k = Math.floor((d - 1) / 7);
     return { start: zonedMidnight(y, m, 1 + 7 * k), end: zonedMidnight(y, m, 8 + 7 * k), number: k + 1, paused: false };
   }
-  function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (d + 6) + ' · ends 11:59 PM Vancouver time'; }
+  function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); const yt = yourTime(new Date(wk.end.getTime() - 60000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (d + 6) + (yt ? ' · ends ' + yt : ''); }
   function tick() {
     const now = new Date();
     const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
     $('tD').textContent = p2(Math.floor(t / 86400)); $('tH').textContent = p2(Math.floor(t / 3600) % 24);
     $('tM').textContent = p2(Math.floor(t / 60) % 60); $('tS').textContent = p2(t % 60);
-    $('periodLabel').textContent = periodText(now) + ' · Vancouver time';
+    $('periodLabel').textContent = periodText(now);
     $('periodChip').textContent = periodText(now);
     const wk = raffleWeek(now);
     if (wk.paused) {
@@ -767,7 +793,31 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('weekNote').textContent = weekText(wk);
     }
   }
+  // Clipping weeks: Monday 12:00 AM to the next Monday (site time). Shown as a countdown, plus the end in the viewer's own time.
+  function clipWeekNow(now) {
+    const wd = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, weekday: 'short' }).format(now);
+    const back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[wd] || 0;
+    const [y, m, d] = raceYMD(now);
+    return { start: zonedMidnight(y, m, d - back), end: zonedMidnight(y, m, d - back + 7) };
+  }
+  let cwKey = '';
+  function tickClip() {
+    const now = new Date(), w = clipWeekNow(now);
+    const t = Math.max(0, Math.floor((w.end - now) / 1000));
+    $('cwD').textContent = p2(Math.floor(t / 86400)); $('cwH').textContent = p2(Math.floor(t / 3600) % 24);
+    $('cwM').textContent = p2(Math.floor(t / 60) % 60); $('cwS').textContent = p2(t % 60);
+    const key = String(w.start.getTime());
+    if (key !== cwKey) {
+      cwKey = key;
+      const site = (dt) => new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, month: 'short', day: 'numeric' }).format(dt);
+      $('cwRange').textContent = site(new Date(w.start.getTime() + 3600000)) + ' – ' + site(new Date(w.end.getTime() - 3600000));
+      let local = '';
+      try { local = new Intl.DateTimeFormat(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(w.end.getTime() - 60000)); } catch (e) {}
+      $('cwEnd').textContent = local ? `Ends ${local} your time. Numbers lock when the timer hits zero.` : 'Numbers lock when the timer hits zero.';
+    }
+  }
   tick(); setInterval(tick, 1000);
+  tickClip(); setInterval(tickClip, 1000);
 
   // ---- $3,000 count-up (skipped when the visitor turns off animations) ----
   (function countUp() {
@@ -1011,7 +1061,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
     $('watchNote').textContent = wn;
     const locked = m.open === false && !(m.loggedIn && m.user && m.user.admin);
-    $('earnIntro').textContent = locked ? `Opens ${m.opensLabel || 'Jan 1'} at 12:00 AM Vancouver time. Do a task, send a screenshot, and get the points once it's approved.` : 'Do a task, send a screenshot, and get the points once it\'s approved.';
+    $('earnIntro').textContent = locked ? `Opens ${m.opensAt ? yourTime(new Date(m.opensAt), true) : (m.opensLabel || 'Jan 1')}. Do a task, send a screenshot, and get the points once it's approved.` : 'Do a task, send a screenshot, and get the points once it\'s approved.';
     const groups = {};
     tasks.forEach((t) => { (groups[t.platform] = groups[t.platform] || []).push(t); });
     $('taskGroups').innerHTML = Object.keys(groups).map((pl) => `<div class="earn-group"><div class="label">${esc(pl)}</div>` + groups[pl].map((t) => `<div class="trow task"><span class="tl">${esc(t.label)}</span><span class="tp">${t.points} pts</span>${locked ? `<button type="button" class="go" disabled>Opens ${esc(m.opensLabel || 'Jan 1')}</button>` : `<button type="button" class="go" data-task="${esc(t.id)}">Send proof</button>`}</div>`).join('') + '</div>').join('');
@@ -1038,7 +1088,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (!m.loggedIn) intro += ' Log in first so your clips count for you.';
     else if (c && c.handle) intro += ` Your clips have to come from @${c.handle}.`;
     else intro += ' Your first clip links your X account.';
-    if (locked) intro = `Clip submissions open ${m.opensLabel || 'Jan 1'} at 12:00 AM Vancouver time. ` + intro;
+    if (locked) intro = `Clip submissions open ${m.opensAt ? yourTime(new Date(m.opensAt), true) : (m.opensLabel || 'Jan 1')}. ` + intro;
     $('clipIntro').textContent = intro;
     const pc = admin && m.user.pending ? m.user.pending.clips || 0 : 0;
     $('clipAdminBtn').hidden = !admin;
