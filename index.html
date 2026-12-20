@@ -1172,18 +1172,18 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const ready = m.ready !== false && typeof m.open === 'boolean';
     if (!ready) return; // old setup: keep the plain "Submit your clip" link
     $('clipFormBtn').hidden = true;
-    const locked = m.open === false && !admin;
+    const locked = m.clipsOpen === false && !admin;
     $('clipLogin').hidden = Boolean(m.loggedIn);
     if (!m.loggedIn) $('clipLogin').innerHTML = loginButtons('clip');
     $('clipForm').hidden = !m.loggedIn;
     $('clipUrl').disabled = locked; $('clipSend').disabled = locked;
-    $('clipSend').textContent = locked ? `Opens ${m.opensLabel || 'Jan 1'}` : 'Send clip';
+    $('clipSend').textContent = locked ? 'Opens soon' : 'Send clip';
     const c = m.loggedIn && m.clips;
     let intro = 'Clipped something from the stream? Post it on X, tag @tzbetz, mention code TZBETZ, then send the link here.';
     if (!m.loggedIn) intro += ' Log in first so your clips count for you.';
     else if (c && c.handle) intro += ` Your clips have to come from @${c.handle}.`;
     else intro += ' Your first clip links your X account.';
-    if (locked) intro = `Clip submissions open ${m.opensAt ? yourTime(new Date(m.opensAt), true) : (m.opensLabel || 'Jan 1')}. ` + intro;
+    if (locked) intro = `Clip submissions open ${m.clipsOpensAt ? yourTime(new Date(m.clipsOpensAt), true) : 'soon'}. ` + intro;
     $('clipIntro').textContent = intro;
     const pc = admin && m.user.pending ? m.user.pending.clips || 0 : 0;
     $('clipAdminBtn').hidden = !admin;
