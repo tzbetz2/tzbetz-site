@@ -68,6 +68,7 @@ header{flex-wrap:wrap}
 .game{max-width:1240px;margin:14px auto 40px;padding:0 20px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px}
 .panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;align-self:start}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border-radius:12px}
+.panel{gap:12px}
 .tabs button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}
 .tabs button.on{background:var(--s3);color:var(--ink)}
 .field label,.flabel{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
@@ -77,9 +78,9 @@ header{flex-wrap:wrap}
 .inp:disabled{opacity:.6}
 .sm{min-height:46px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);font-weight:700;font-size:14px}
 .sm:hover{border-color:var(--lav)}
-.risk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.risk button{min-height:42px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--muted);font-size:13px;font-weight:700}
-.risk button.on{border-color:var(--purple);background:rgba(124,92,255,.18);color:var(--ink)}
+.rsel{appearance:none;-webkit-appearance:none;font-family:Inter,sans-serif;font-weight:700;font-size:15px;cursor:pointer;padding-right:36px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23B6B0C8' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.rp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#riskField{grid-column:1/-1;margin-bottom:8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .big{min-height:56px;border:0;border-radius:12px;background:var(--gold);color:#16120A;font-family:var(--disp);font-weight:800;font-size:18px;letter-spacing:.5px}
 .big:hover{filter:brightness(1.06)}
@@ -108,21 +109,21 @@ header{flex-wrap:wrap}
     <div class="field" id="betField">
       <label for="bet">Bet amount <span id="betMax"></span></label>
       <div class="betrow">
-        <input class="inp" id="bet" type="number" inputmode="numeric" min="1" step="1" value="100">
+        <input class="inp" id="bet" aria-label="Bet amount" type="number" inputmode="numeric" min="1" step="1" value="100">
         <button class="sm" id="half" type="button" aria-label="Half bet">½</button>
         <button class="sm" id="dbl" type="button" aria-label="Double bet">2×</button>
       </div>
     </div>
-    <div class="field">
-      <div class="flabel">Risk</div>
-      <div class="risk" id="risk">
-        <button type="button" data-r="classic" class="on">Classic</button>
-        <button type="button" data-r="low">Low</button>
-        <button type="button" data-r="medium">Medium</button>
-        <button type="button" data-r="high">High</button>
+    <div class="rp" id="rp">
+      <div class="field" id="riskField">
+        <label for="risk">Risk</label>
+        <select class="inp rsel" id="risk" aria-label="Risk">
+          <option value="classic">Classic</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
       </div>
-    </div>
-    <div class="two">
       <button class="sm" id="autoPick" type="button">Auto pick</button>
       <button class="sm" id="clear" type="button">Clear table</button>
     </div>
@@ -162,7 +163,8 @@ header{flex-wrap:wrap}
   .hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .hist span{padding:4px 8px;border-radius:8px;background:var(--s3);font-family:var(--mono);font-size:12px;color:var(--dim)}
   .hist span.w{background:rgba(255,200,61,.14);color:var(--gold)}
-  .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:100%;max-width:600px;margin:0 auto}
+  .pay{width:100%;max-width:600px;margin:0 auto}
   .tile{position:relative;aspect-ratio:1/1;border:1px solid var(--line2);border-radius:12px;background:var(--s2);font-family:var(--disp);font-weight:800;font-size:clamp(14px,2.2vw,22px);color:var(--muted);display:grid;place-items:center;transition:transform .08s,background .15s,border-color .15s;user-select:none}
   .tile:hover{border-color:var(--lav);color:var(--ink)}
   .tile:active{transform:scale(.96)}
@@ -188,7 +190,7 @@ header{flex-wrap:wrap}
   .res span{display:block;margin-top:6px;font-family:var(--mono);font-size:16px;color:var(--ink)}
   .fair{font-size:12px;color:var(--dim)}
   .fm{display:none}
-  @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-2}#betField{order:-1}}
+  @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-3}#betField{order:-2}#rp{order:-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);align-items:end}#riskField{grid-column:auto;margin:0}#riskField label{display:none}.rp .sm{font-size:13px;padding:0 4px}.rsel{font-size:14px;padding-left:10px;padding-right:28px;background-position:right 8px center}#betField label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#betField .inp{padding-left:12px}.game{gap:8px}.panel{padding:12px;gap:8px}.big{min-height:50px}.boardwrap{gap:10px}.pay{gap:4px}.pc{padding:7px 2px 5px}}
   @media (max-width:560px){.payrow{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}.tile.hit::after{display:none}.balbox span{display:none}.logo small{display:none}}
   @media (max-width:420px){.board{gap:5px}.payrow{gap:4px}.pc{padding:8px 2px 6px}}
   </style>
@@ -279,7 +281,7 @@ function paint() {
   });
   $('nPicked').textContent = S.picks.length;
   $('riskName').textContent = S.risk[0].toUpperCase() + S.risk.slice(1);
-  document.querySelectorAll('#risk button').forEach((b) => b.classList.toggle('on', b.dataset.r === S.risk));
+  $('risk').value = S.risk;
   const c = st();
   $('bal').textContent = fmt(curBal());
   $('balLabel').textContent = real ? 'TZBETZ points' : 'Demo points';
@@ -297,7 +299,8 @@ function paint() {
   $('play').textContent = autoOn ? 'STOP AUTOBET' : mode === 'auto' ? 'START AUTOBET' : 'BET';
   $('play').classList.toggle('stop', autoOn);
   ['bet', 'half', 'dbl', 'autoPick', 'clear', 'nBets', 'winPct', 'lossPct', 'stopWin', 'stopLoss'].forEach((id) => { $(id).disabled = autoOn || busy; });
-  document.querySelectorAll('#risk button,#winMode button,#lossMode button').forEach((b) => { b.disabled = autoOn || busy; });
+  $('risk').disabled = autoOn || busy;
+  document.querySelectorAll('#winMode button,#lossMode button').forEach((b) => { b.disabled = autoOn || busy; });
 }
 function paintPay(hits) {
   const n = S.picks.length;
@@ -326,7 +329,7 @@ $('clear').addEventListener('click', clearTable);
 $('half').addEventListener('click', () => setBet(betValue() / 2));
 $('dbl').addEventListener('click', () => setBet(Math.min(Math.max(1, curBal()), betValue() * 2)));
 $('bet').addEventListener('input', () => paint());
-$('risk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || busy || autoOn) return; S.risk = b.dataset.r; save(); paint(); });
+$('risk').addEventListener('change', () => { if (busy || autoOn) { $('risk').value = S.risk; return; } S.risk = $('risk').value; save(); paint(); SND.pick(); });
 $('refill').addEventListener('click', () => { if (autoOn || real) return; S.bal = START; S.profit = 0; S.bets = 0; S.hist = []; save(); paint(); });
 ['winMode', 'lossMode'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || autoOn) return; $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
 function setMode(m) { mode = m; $('tabManual').classList.toggle('on', m === 'manual'); $('tabAuto').classList.toggle('on', m === 'auto'); $('tabManual').setAttribute('aria-selected', m === 'manual'); $('tabAuto').setAttribute('aria-selected', m === 'auto'); $('autoBox').classList.toggle('on', m === 'auto'); paint(); }
