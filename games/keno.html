@@ -27,9 +27,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .logo{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:.3px}.logo span{color:var(--gold)}
 .logo small{margin-left:10px;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--muted)}
 .bal{display:flex;align-items:center;gap:10px}
-.balbox{display:flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
+.balrow{display:flex;align-items:center;gap:8px}
+.balbox{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg)}
 .balbox b{font-family:var(--mono);font-size:17px;color:var(--gold)}
-.balbox span{font-size:13px;color:var(--dim)}
+.balbox span{font-size:13px;font-weight:600;color:var(--dim)}
+.delta{font-style:normal;font-family:var(--mono);font-size:13px;font-weight:700;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.delta.show{opacity:1;transform:none}.delta.up{color:var(--green)}.delta.down{color:var(--red)}
+.refill{min-height:40px}
 .ghost{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:transparent;color:var(--muted);font-size:14px;font-weight:600}
 .ghost:hover{color:var(--ink);border-color:var(--lav)}
 .snd{width:44px;padding:0;display:grid;place-items:center}.snd svg{width:20px;height:20px;fill:currentColor}.snd[aria-pressed=false]{color:var(--dim)}
@@ -37,9 +41,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .demo.flash{color:var(--gold)}
 .loginrow{max-width:1240px;margin:10px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:8px}
 html.embed .loginrow{padding:0}
+html.embed .mtog{order:0;width:auto;flex:1 1 auto}html.embed .mtog button{flex:1;justify-content:center}html.embed header{flex-wrap:nowrap}
 .loginrow a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:700;color:#fff;text-decoration:none}
 .loginrow .kick{background:#53FC18;color:#0B0A10}.loginrow .twitch{background:#9146FF}.loginrow .discord{background:#5865F2}
-.balbox.real{border-color:var(--gold)}
+.balbox.real{border-color:rgba(255,200,61,.5)}
 header{flex-wrap:wrap}
 .mtog{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:var(--s1)}
 .mtog button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
@@ -57,8 +62,6 @@ header{flex-wrap:wrap}
   </div>
   <div class="bal">
     <button class="ghost snd" id="snd" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndOff" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button>
-    <div class="balbox"><span id="balLabel">Demo points</span><b id="bal">10,000</b></div>
-    <button class="ghost" id="refill" type="button">Refill</button>
   </div>
 </header>
 <p class="demo" id="modeNote">Playing with demo points. Nothing here touches real TZBETZ points.</p>
@@ -191,13 +194,17 @@ header{flex-wrap:wrap}
   .fair{font-size:12px;color:var(--dim)}
   .fm{display:none}
   @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-3}#betField{order:-2}#rp{order:-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);align-items:end}#riskField{grid-column:auto;margin:0}#riskField label{display:none}.rp .sm{font-size:13px;padding:0 4px}.rsel{font-size:14px;padding-left:10px;padding-right:28px;background-position:right 8px center}#betField label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#betField .inp{padding-left:12px}.game{gap:8px}.panel{padding:12px;gap:8px}.big{min-height:50px}.boardwrap{gap:10px}.pay{gap:4px}.pc{padding:7px 2px 5px}}
-  @media (max-width:560px){.payrow{gap:3px}.pc{padding:7px 0 5px;border-radius:7px}.pc b{font-size:10px;letter-spacing:-.6px}.pc .xl{display:none}.pc .xs{display:inline}.pc .hl{font-size:10px}.pc .hl em{display:none}.tile.hit::after{display:none}.balbox span{display:none}.logo small{display:none}}
+  @media (max-width:560px){.payrow{gap:3px}.pc{padding:7px 0 5px;border-radius:7px}.pc b{font-size:10px;letter-spacing:-.6px}.pc .xl{display:none}.pc .xs{display:inline}.pc .hl{font-size:10px}.pc .hl em{display:none}.tile.hit::after{display:none}.logo small{display:none}.hist{display:none}.pw{display:none}.picks{font-size:13px}.top{flex-wrap:nowrap;gap:6px}.balbox{padding:0 10px;gap:6px}.refill{padding:0 10px;font-size:13px}.picks{white-space:nowrap}}
   @media (max-width:420px){.board{gap:5px}.payrow{gap:2px}}
   @media (max-width:385px){.pc .xs i{display:none}}
   </style>
   <section class="boardwrap" aria-label="Keno board">
     <div class="top">
-      <div class="picks">Picked <b id="nPicked">0</b>/10 · <span id="riskName">Classic</span> risk</div>
+      <div class="balrow">
+        <div class="balbox" id="balbox" aria-live="polite"><span id="balLabel">Demo</span><b id="bal">10,000</b><em class="delta" id="delta"></em></div>
+        <button class="ghost refill" id="refill" type="button">Refill</button>
+      </div>
+      <div class="picks"><span class="pw">Picked </span><b id="nPicked">0</b>/10 · <span id="riskName">Classic</span><span class="pw"> risk</span></div>
       <div class="hist" id="hist" aria-label="Recent results"></div>
     </div>
     <div class="board" id="board"></div>
@@ -286,7 +293,7 @@ function paint() {
   $('risk').value = S.risk;
   const c = st();
   $('bal').textContent = fmt(curBal());
-  $('balLabel').textContent = real ? 'TZBETZ points' : 'Demo points';
+  $('balLabel').textContent = real ? 'TZBETZ points' : 'Demo';
   $('bal').parentElement.classList.toggle('real', real);
   $('refill').hidden = real;
   $('mDemo').classList.toggle('on', !real); $('mReal').classList.toggle('on', real);
@@ -381,6 +388,12 @@ async function loadMe() {
   tag(); setNote(); paint();
 }
 
+let deltaTimer;
+function showDelta(n) {
+  const d = $('delta'); if (!n) { d.classList.remove('show'); return; }
+  d.textContent = (n > 0 ? '+' : '−') + fmt(Math.abs(n)); d.className = 'delta show ' + (n > 0 ? 'up' : 'down');
+  clearTimeout(deltaTimer); deltaTimer = setTimeout(() => d.classList.remove('show'), autoOn ? 900 : 1800);
+}
 let resTimer;
 function showRes(mult, win) { $('resMult').textContent = fmtX(mult); $('resWin').textContent = '+' + fmt(win) + ' points'; $('res').classList.add('on'); clearTimeout(resTimer); resTimer = setTimeout(hideRes, autoOn ? 900 : 2600); }
 function hideRes() { $('res').classList.remove('on'); }
@@ -415,6 +428,7 @@ async function round() {
   }
   const hits = S.picks.filter((x) => result.includes(x)).length;
   if (isReal) { realBal = newBal; tellParent({ type: 'tz-points', points: newBal }); } else S.bal += win;
+  showDelta(win - bet);
   c.profit += win - bet; c.bets++; c.hist.unshift(mult); c.hist.splice(30);
   busy = false; save(); paint(); paintPay(hits);
   if (mult > 0) { showRes(mult, win); SND.win(mult); }
