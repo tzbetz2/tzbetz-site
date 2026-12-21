@@ -7,7 +7,7 @@ const SUITS = 'shdc';
 const RANK_NAME = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
 const PLURAL = (v) => (v === 6 ? 'Sixes' : RANK_NAME[v] + 's');
 const BUST_MS = 3 * 60000; // out of chips and no add-on for 3 minutes = stood up
-const PAUSE = { street: 900, runout: 1300, showdown: 5500, uncontested: 2500, between: 2500 };
+const PAUSE = { street: 900, runout: 1300, showdown: 5500, uncontested: 2500, between: 3000, firstStart: 5000 };
 
 // ---------- cards ----------
 export function newDeck(rand) {
@@ -196,7 +196,7 @@ export function setPaused(st, paused, now) {
   st.cfg.paused = paused;
   if (!paused) st.cfg.started = true;
   say(st, paused ? 'Paused by the host after this hand' : first ? 'The host started the game!' : 'Game resumed');
-  if (!paused) schedule(st, now);
+  if (!paused) { schedule(st, now); if (first && st.nextHandAt) st.nextHandAt = now + PAUSE.firstStart; }
   return null;
 }
 
@@ -234,7 +234,7 @@ export function startHand(st, now, rand) {
   st.button = button;
   const p = {};
   seats.forEach((s) => { p[s] = { cards: [], bet: 0, total: 0, folded: false, allin: false, acted: false, lvl: -1 }; });
-  const h = st.hand = { id: st.handNo, deck: newDeck(rand), board: [], p, stage: 'preflop', currentBet: 0, minRaise: st.cfg.bb, lvl: 0, toAct: -1, deadline: 0, waitUntil: 0, next: null, sbSeat: -1, bbSeat: -1, shown: {} };
+  const h = st.hand = { id: st.handNo, dealUntil: now + seats.length * 2 * 120 + 450, deck: newDeck(rand), board: [], p, stage: 'preflop', currentBet: 0, minRaise: st.cfg.bb, lvl: 0, toAct: -1, deadline: 0, waitUntil: 0, next: null, sbSeat: -1, bbSeat: -1, shown: {} };
   const heads = seats.length === 2;
   const sbSeat = heads ? button : nextSeat(button, (s) => s in p);
   const bbSeat = nextSeat(sbSeat, (s) => s in p);
@@ -263,7 +263,8 @@ function setTurn(st, s, now) {
   h.toAct = s;
   if (s === -1) { h.deadline = 0; return; }
   const x = st.seats[s];
-  h.deadline = now + (x.sitOut || x.leaving ? 300 : x.bot ? 900 + Math.floor(Math.random() * 900) : st.cfg.actionSec * 1000);
+  const base = Math.max(now, h.dealUntil || 0); // the clock starts once the cards have been dealt out
+  h.deadline = base + (x.sitOut || x.leaving ? 300 : x.bot ? 900 + Math.floor(Math.random() * 900) : st.cfg.actionSec * 1000);
 }
 
 // What the player in seat s may do right now.

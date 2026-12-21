@@ -144,6 +144,21 @@ html.embed .logo{display:none}
 .sitbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed var(--lav);background:rgba(124,92,255,.14);color:var(--ink);font-weight:800;font-size:13px}
 .sitbtn:hover{background:rgba(124,92,255,.3)}
 .empty{width:46px;height:46px;border-radius:50%;border:1px dashed var(--line2);opacity:.5}
+/* dealing */
+.flycard{position:absolute;left:0;top:0;z-index:6;pointer-events:none;will-change:transform}
+.seat .cards .card.wait{visibility:hidden}
+/* glass countdown */
+.cd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(96px,14vw,128px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;z-index:4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);transition:opacity .25s}
+.cd[hidden]{display:none}
+.cd svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cd circle{fill:none;stroke-width:5}
+.cd .trk{stroke:rgba(255,255,255,.1)}
+.cd .prog{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .1s linear}
+.cd .in{display:flex;flex-direction:column;align-items:center;line-height:1}
+.cd .num{font-family:var(--disp);font-weight:800;font-size:clamp(28px,4vw,40px);color:#fff}
+.cd .lbl{margin-top:6px;font-size:11px;font-weight:700;color:var(--lav);text-transform:none;white-space:nowrap}
+.cd.pop .num{animation:cdpop .35s ease-out}
+@keyframes cdpop{from{transform:scale(1.35);opacity:.4}to{transform:none;opacity:1}}
 .hand-label{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:var(--lav)}
 @media (max-width:700px){
   .tablewrap{aspect-ratio:4/5;--cw:clamp(26px,8.5vw,38px)}
@@ -167,6 +182,7 @@ html.embed .logo{display:none}
     <div class="msg" id="tmsg" hidden></div>
   </div>
   <div id="seats"></div>
+  <div class="cd" id="cd" hidden aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prog" id="cdProg" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg><div class="in"><span class="num" id="cdNum">5</span><span class="lbl" id="cdLbl">Game starting</span></div></div>
 </div>
 
 <style>
@@ -409,11 +425,11 @@ function render(prev) {
     const turn = h && h.toAct === i;
     const cls = ['seat', turn ? 'turn' : '', x.folded ? 'folded' : '', x.sitOut || x.stack === 0 && !x.inHand ? 'out' : '', i === me ? 'me' : '', winners[i] ? 'winner' : ''].join(' ');
     const showCards = x.inHand && x.cards.length;
-    const cards = showCards ? x.cards.map((c) => cardHtml(c, (winCards.size && c && !winCards.has(c) && winners[i]) ? 'dimc' : (c && winCards.has(c) && winners[i] ? 'win' : ''))).join('') : '';
+    const cards = showCards ? x.cards.map((c, ci) => cardHtml(c, (dealing(i, ci) ? 'wait ' : '') +  (winCards.size && c && !winCards.has(c) && winners[i]) ? 'dimc' : (c && winCards.has(c) && winners[i] ? 'win' : ''))).join('') : '';
     const tag = winners[i] ? `<span class="tag win">+${fmt(winners[i].amount)}</span>` : x.allin ? '<span class="tag allin">ALL IN</span>' : x.folded ? '<span class="tag">FOLD</span>' : x.sitOut ? '<span class="tag">AWAY</span>' : x.leaving ? '<span class="tag">LEAVING</span>' : (x.stack === 0 && !x.inHand) ? '<span class="tag">BUSTED</span>' : '';
     const av = x.avatar ? `<img src="${esc(x.avatar)}" alt="" referrerpolicy="no-referrer">` : esc((x.name || '?').slice(0, 1).toUpperCase());
     const handName = winners[i] && winners[i].hand ? `<span class="hand-label">${esc(winners[i].hand)}</span>` : '';
-    html += `<div class="${cls}" style="left:${p.x}%;top:${p.y}%" ${admin && i !== me ? `data-kick="${i}" role="button" tabindex="0" aria-label="Kick ${esc(x.name)}"` : ''}>
+    html += `<div class="${cls}" data-seat="${i}" style="left:${p.x}%;top:${p.y}%" ${admin && i !== me ? `data-kick="${i}" role="button" tabindex="0" aria-label="Kick ${esc(x.name)}"` : ''}>
       <div class="cards">${cards}</div>
       <div class="plate">${tag}<div class="av">${av}</div><div class="pinfo"><span class="pname">${x.bot ? '🤖 ' : ''}${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
     </div>`;
@@ -436,7 +452,7 @@ function render(prev) {
   if (!s.cfg.open) msg = admin ? 'Open the table with Host controls above' : 'Table is closed. Hang tight until tzbetz opens it.';
   else if (!h) {
     const ready = s.seats.filter((x) => x && !x.sitOut && x.stack > 0).length;
-    msg = !s.cfg.started ? (admin ? 'Players can sit down now. Press Start game when everyone is in.' : 'Waiting for tzbetz to start the game. Grab a seat!') : s.cfg.paused ? 'Paused by the host' : ready < 2 ? (me === -1 ? 'Waiting for players. Tap Sit to join!' : 'Waiting for one more player…') : 'Next hand starting…';
+    msg = !s.cfg.started ? (admin ? 'Players can sit down now. Press Start game when everyone is in.' : 'Waiting for tzbetz to start the game. Grab a seat!') : s.cfg.paused ? 'Paused by the host' : ready < 2 ? (me === -1 ? 'Waiting for players. Tap Sit to join!' : 'Waiting for one more player…') : (s.nextHandAt ? '' : 'Next hand starting…');
   }
   $('tmsg').hidden = !msg; $('tmsg').textContent = msg;
 
@@ -445,8 +461,71 @@ function render(prev) {
   $('logList').scrollTop = 1e6;
 
   renderActions();
+  startDeal(prev);
   sounds(prev);
   tellHeight();
+}
+
+// ---------- dealing animation ----------
+// When a new hand starts, cards fly from the middle to each player in turn (left of the button first), two rounds.
+let deal = { hand: 0, shown: {}, busy: false };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dealing(seat, ci) { return S && S.hand && deal.hand === S.hand.id && (deal.shown[seat] || 0) <= ci; }
+function startDeal(prev) {
+  const s = S, h = s.hand;
+  if (!h || h.stage !== 'preflop' || deal.hand === h.id) return;
+  if (prev && prev.hand && prev.hand.id === h.id) { deal.hand = h.id; deal.shown = Object.fromEntries(s.seats.map((x, i) => [i, 2])); return; } // joined mid-hand: no replay
+  deal = { hand: h.id, shown: {}, busy: true };
+  const order = [];
+  for (let k = 1; k <= SEATS; k++) { const i = (s.button + k) % SEATS; if (s.seats[i] && s.seats[i].inHand) order.push(i); }
+  const steps = [...order.map((i) => [i, 0]), ...order.map((i) => [i, 1])];
+  if (reduceMotion || !order.length) { order.forEach((i) => { deal.shown[i] = 2; }); return; }
+  order.forEach((i) => document.querySelectorAll(`[data-seat="${i}"] .cards .card`).forEach((c) => c.classList.add('wait'))); // hide until each card lands
+  const tw = $('tablewrap'), tr = tw.getBoundingClientRect();
+  const ox = geo.x + geo.w / 2, oy = geo.y + geo.h * 0.42;
+  steps.forEach(([seat, ci], n) => {
+    setTimeout(() => {
+      if (!S || !S.hand || S.hand.id !== h.id) return;
+      const target = document.querySelector(`[data-seat="${seat}"] .cards .card:nth-child(${ci + 1})`);
+      const fly = document.createElement('div');
+      fly.className = 'card back flycard';
+      const cw = target ? target.getBoundingClientRect() : null;
+      const w = cw ? cw.width : 30, hgt = cw ? cw.height : 42;
+      fly.style.width = w + 'px'; fly.style.height = hgt + 'px';
+      tw.appendChild(fly);
+      const tx = cw ? cw.left - tr.left : ox, ty = cw ? cw.top - tr.top : oy;
+      const spin = (n % 2 ? 1 : -1) * (180 + Math.random() * 120);
+      SND.card();
+      const a = fly.animate([
+        { transform: `translate(${ox - w / 2}px, ${oy - hgt / 2}px) rotate(${spin}deg) scale(.55)`, opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(1)`, opacity: 1 },
+      ], { duration: 360, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
+      a.onfinish = () => {
+        fly.remove();
+        deal.shown[seat] = Math.max(deal.shown[seat] || 0, ci + 1);
+        const real = document.querySelector(`[data-seat="${seat}"] .cards .card:nth-child(${ci + 1})`);
+        if (real) { real.classList.remove('wait'); if (seat === S.me) real.classList.add('new'); }
+        if (n === steps.length - 1) deal.busy = false;
+      };
+    }, n * 120);
+  });
+}
+
+// ---------- center countdown ----------
+let cdLast = -1;
+function paintCountdown() {
+  const s = S, el = $('cd');
+  const on = s && s.cfg.open && !s.hand && s.nextHandAt && s.cfg.started && !s.cfg.paused && !s.cfg.closing;
+  if (!on) { el.hidden = true; cdLast = -1; return; }
+  const left = Math.max(0, s.nextHandAt - now());
+  const total = s.last ? 3000 : 5000;
+  const secs = Math.ceil(left / 1000);
+  el.hidden = left <= 0;
+  $('cdLbl').textContent = s.last ? 'Next hand' : 'Game starting';
+  $('cdProg').style.strokeDashoffset = String(289 * (1 - Math.min(1, left / total)));
+  if (secs !== cdLast) { $('cdNum').textContent = secs; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); if (secs <= 3 && secs > 0 && cdLast !== -1) SND.check(); cdLast = secs; }
+  if (s.last) { $('result').hidden = true; }
 }
 
 // ---------- actions ----------
@@ -561,7 +640,7 @@ $('hEnd').addEventListener('click', () => { if (!endSure) { endSure = true; $('h
 function sounds(prev) {
   const s = S;
   if (!prev) { seen.logs = s.log.slice(); return; }
-  if (s.hand && (!prev.hand || prev.hand.id !== s.hand.id)) SND.deal();
+  if (s.hand && (!prev.hand || prev.hand.id !== s.hand.id) && reduceMotion) SND.deal();
   if (s.hand && prev.hand && prev.hand.id === s.hand.id && s.hand.board.length > prev.hand.board.length) SND.card();
   // new log lines since the last update
   const old = seen.logs || [];
@@ -579,10 +658,11 @@ function sounds(prev) {
 
 // ---------- timers ----------
 setInterval(() => {
+  paintCountdown();
   if (!S || !S.hand || S.hand.toAct < 0 || !S.hand.deadline) return;
   const el = document.querySelector('[data-timer]'); if (!el) return;
   const left = S.hand.deadline - now(), total = S.cfg.actionSec * 1000;
-  const pct = Math.max(0, Math.min(100, (left / total) * 100));
+  const pct = Math.max(0, Math.min(100, (left / total) * 100)); // stays full while cards are still being dealt
   el.style.width = pct + '%'; el.classList.toggle('low', left < 5000);
   if (S.legal && left < 5000 && left > 4800) SND.turn();
 }, 100);
