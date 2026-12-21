@@ -14,5 +14,6 @@ export async function onRequestGet({ request, env }) {
   headers.set('Upgrade', 'websocket');
   headers.set('x-tz-user', JSON.stringify(user));
   const stub = env.POKER.get(env.POKER.idFromName('main'));
-  return stub.fetch(new Request('https://poker.internal/ws', { headers }));
+  try { return await stub.fetch(new Request('https://poker.internal/ws', { headers })); }
+  catch (e) { return new Response('Poker table error: ' + String((e && e.message) || e).slice(0, 200), { status: 502 }); }
 }
