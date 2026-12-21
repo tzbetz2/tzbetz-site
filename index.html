@@ -877,6 +877,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'tz-games-h' && e.data.h > 200) $('gameFrame').style.height = Math.min(e.data.h, 4000) + 'px';
     if (e.data.type === 'tz-points') { clearTimeout(ptsTimer); ptsTimer = setTimeout(() => loadMe(), 1500); }
+    if (e.data.type === 'tz-games-focus') { // phone turned sideways: line the game up under the sticky header
+      const f = $('gameFrame'), hdr = document.querySelector('header'), off = hdr ? hdr.getBoundingClientRect().height : 64;
+      window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - off - 4, behavior: 'smooth' });
+    }
   });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
   document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', () => { showTab(a.dataset.tab); closeMenu(); }));

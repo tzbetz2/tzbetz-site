@@ -173,6 +173,7 @@ html.embed .logo{display:none}
   .act{padding:10px;gap:8px}.mini{min-height:38px;padding:0 10px;font-size:12px}.bar{gap:6px;margin-bottom:8px}.chip{min-height:34px;padding:0 10px;font-size:13px}
 }
 </style>
+<div class="play" id="play">
 <div class="tablewrap" id="tablewrap">
   <div class="felt"></div>
   <div class="center">
@@ -228,8 +229,34 @@ html.embed .logo{display:none}
     <span class="keys">Keys: F fold · C check/call · R raise</span>
   </div>
 </section>
+</div>
 
 <style>
+.play{display:block}
+/* phone turned sideways: table left, buttons right, both fit the screen height */
+html.land .bar{margin-bottom:6px;gap:6px}
+html.land .chip{min-height:32px;padding:0 10px;font-size:13px}
+html.land .ghost{min-height:32px}
+html.land .play{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:10px;align-items:center}
+html.land .tablewrap{width:min(100%,calc((var(--avail,360px) - 96px) * 2));max-width:none;aspect-ratio:2/1;--cw:clamp(26px,3.4vw,40px)}
+html.land .seat{width:clamp(70px,15%,104px)}
+html.land .seat .cards .card{--cw:clamp(20px,2.6vw,30px)}
+html.land .plate{padding:4px 6px;gap:5px}html.land .av{width:22px;height:22px;font-size:10px}
+html.land .pname,html.land .pstack{font-size:11px}
+html.land .cd{width:clamp(80px,11vw,104px)}
+html.land .act{margin:0;padding:10px;gap:8px;max-width:none}
+html.land .act .raisebox{gap:6px}
+html.land .act .raisebox input[type=range]{flex-basis:100%;order:2;height:26px}
+html.land .act .raisebox input[type=number]{width:100%;min-height:38px;order:3}
+html.land .pre{order:1}.pre button{white-space:nowrap}
+html.land .pre button{min-height:32px;padding:0 8px;font-size:12px}
+html.land .act .arow{gap:6px}
+html.land .abtn{min-height:44px;font-size:15px}
+html.land #aTurn .arow{flex-wrap:nowrap}
+html.land .mini{min-height:34px;padding:0 9px;font-size:12px}
+html.land .keys{display:none}
+.tablewrap.tiny .av{display:none}.tablewrap.tiny .seat{width:clamp(52px,17%,78px)}.tablewrap.tiny .plate{padding:3px 5px}.tablewrap.tiny .pname,.tablewrap.tiny .pstack{font-size:10px}.tablewrap.tiny .bet{font-size:10px;padding:1px 6px 1px 2px}.tablewrap.tiny .bet::before{width:11px;height:11px}.tablewrap.tiny .seat .cards .card{--cw:18px}
+html.land .log{display:none}
 .log{max-width:880px;margin:10px auto 0}
 .log summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);padding:6px 2px}
 .log ol{margin:4px 0 0;padding:10px 14px 10px 30px;border:1px solid var(--line);border-radius:12px;background:var(--s1);font-size:13px;color:var(--muted);max-height:220px;overflow:auto}
@@ -409,6 +436,7 @@ function render(prev) {
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
 
   measure();
+  $('tablewrap').classList.toggle('tiny', geo.W < 520);
   const h = s.hand, me = s.me, rot = me >= 0 ? me : 0;
   const m = Math.min(geo.w, geo.h);
   const winners = s.last ? Object.fromEntries(s.last.winners.map((w) => [w.seat, w])) : {};
@@ -667,6 +695,22 @@ setInterval(() => {
   if (S.legal && left < 5000 && left > 4800) SND.turn();
 }, 100);
 setInterval(() => { if (S && S.me >= 0 && !S.legal) renderActions(); }, 1000);
+
+// ---------- phone turned sideways ----------
+const topWin = (() => { try { return window.top && window.top.innerHeight ? window.top : window; } catch (e) { return window; } })();
+let wasLand = false;
+function checkLand() {
+  const w = topWin.innerWidth, h = topWin.innerHeight;
+  const land = w > h && h <= 560 && matchMedia('(pointer: coarse)').matches;
+  document.documentElement.classList.toggle('land', land);
+  document.documentElement.style.setProperty('--avail', h + 'px');
+  if (land && !wasLand) setTimeout(() => tellParent({ type: 'tz-games-focus' }), 250);
+  wasLand = land;
+  if (S) render(S);
+}
+checkLand();
+try { topWin.addEventListener('resize', checkLand); } catch (e) {}
+addEventListener('resize', checkLand);
 
 // ---------- size for the Games tab ----------
 function tellHeight() { tellParent({ type: 'tz-games-h', h: Math.ceil(document.body.getBoundingClientRect().height) }); }
