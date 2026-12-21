@@ -103,7 +103,7 @@ export function sit(st, seat, player, stack, now) {
   if (!st.cfg.open || st.cfg.closing) return 'The table is closed';
   if (seat < 0 || seat >= SEATS || st.seats[seat]) return 'That seat is taken';
   if (seatOf(st, player.uid) !== -1) return 'You already have a seat';
-  st.seats[seat] = { uid: player.uid, name: player.name, avatar: player.avatar || null, stack, sitOut: false, leaving: false, timeouts: 0, sitOutSince: 0, bought: stack, month: player.month || 0 };
+  st.seats[seat] = { uid: player.uid, name: player.name, avatar: player.avatar || null, stack, sitOut: false, leaving: false, timeouts: 0, sitOutSince: 0, bought: stack, month: player.month || 0, bot: Boolean(player.bot) };
   say(st, `${player.name} sits down with ${stack.toLocaleString('en-US')}`);
   schedule(st, now);
   return null;
@@ -248,7 +248,7 @@ function setTurn(st, s, now) {
   h.toAct = s;
   if (s === -1) { h.deadline = 0; return; }
   const x = st.seats[s];
-  h.deadline = now + (x.sitOut || x.leaving ? 300 : st.cfg.actionSec * 1000);
+  h.deadline = now + (x.sitOut || x.leaving ? 300 : x.bot ? 900 + Math.floor(Math.random() * 900) : st.cfg.actionSec * 1000);
 }
 
 // What the player in seat s may do right now.
@@ -426,6 +426,7 @@ function cleanup(st, now) {
     if (x.leaving) { cashOut(st, s); continue; }
     if (x.timeouts >= 2 && !x.sitOut) { x.sitOut = true; x.sitOutSince = now; say(st, `${x.name} is sitting out`); }
     if (x.sitOut && x.sitOutSince && now - x.sitOutSince > 10 * 60000) { say(st, `${x.name} was away too long`); cashOut(st, s); continue; }
+    if (x.bot && x.stack === 0) { x.stack = st.cfg.maxBuy; say(st, `${x.name} rebuys`); }
     if (x.stack === 0 && !x.bustedAt) x.bustedAt = now;
     if (x.stack > 0) x.bustedAt = 0;
   }
@@ -434,13 +435,29 @@ function cleanup(st, now) {
   schedule(st, now);
 }
 
-function timeout(st, now) {
+function timeout(st, now, rand) {
   const h = st.hand, s = h.toAct;
   const x = st.seats[s];
+  if (x && x.bot && !x.leaving) { botMove(st, s, now, rand); return; }
   const L = legal(st, s);
   if (x && !x.sitOut && !x.leaving) x.timeouts++;
   if (L && L.canCheck) { h.p[s].acted = true; h.p[s].lvl = h.lvl; say(st, `${x ? x.name : 'Player'} checks (time)`); advance(st, s, now); }
   else fold(st, s, now, x && (x.sitOut || x.leaving) ? 'folds' : 'folds (time)');
+}
+
+// Practice bots (free chips tables only): simple, a little loose, never sit out.
+function botMove(st, s, now, rand) {
+  const L = legal(st, s), x = st.seats[s];
+  if (!L) return;
+  const r = (rand || ((n) => Math.floor(Math.random() * n)))(100);
+  const pl = st.hand.p[s];
+  const strength = st.hand.board.length ? bestHand(pl.cards.concat(st.hand.board)).score / Math.pow(15, 5) : (val(pl.cards[0]) + val(pl.cards[1]) + (pl.cards[0][0] === pl.cards[1][0] ? 12 : 0)) / 5;
+  let a = 'fold', to = 0;
+  if (L.canCheck) a = (L.canRaise && (r < 12 || strength >= 2 && r < 45)) ? 'raise' : 'check';
+  else if (L.toCall <= x.stack * 0.3 || strength >= 2) a = (L.canRaise && strength >= 3 && r < 35) ? 'raise' : (r < 85 || strength >= 1 ? 'call' : 'fold');
+  else a = r < 25 ? 'call' : 'fold';
+  if (a === 'raise') to = Math.min(L.maxTo, Math.max(L.minTo, Math.floor((L.pot + L.toCall) * 0.6) + pl.bet + L.toCall));
+  if (act(st, x.uid, a, to, now)) act(st, x.uid, L.canCheck ? 'check' : 'fold', 0, now);
 }
 
 // Run anything that is due. Returns true if the state changed.
@@ -466,7 +483,7 @@ export function tick(st, now, rand) {
       else dealStreet(st, now);
       changed = true; continue;
     }
-    if (h.toAct !== -1 && h.deadline && now >= h.deadline) { timeout(st, now); changed = true; continue; }
+    if (h.toAct !== -1 && h.deadline && now >= h.deadline) { timeout(st, now, rand); changed = true; continue; }
     break;
   }
   return changed;
@@ -490,7 +507,7 @@ export function view(st, uid, now) {
     const pl = h && h.p[s];
     const showCards = pl && (s === me || (h.shown && h.shown[s]));
     return {
-      name: x.name, avatar: x.avatar, stack: x.stack, sitOut: x.sitOut, leaving: x.leaving, bustAt: x.stack === 0 && x.bustedAt ? x.bustedAt + BUST_MS : 0,
+      name: x.name, avatar: x.avatar, bot: Boolean(x.bot), stack: x.stack, sitOut: x.sitOut, leaving: x.leaving, bustAt: x.stack === 0 && x.bustedAt ? x.bustedAt + BUST_MS : 0,
       inHand: Boolean(pl), folded: Boolean(pl && pl.folded), allin: Boolean(pl && pl.allin), bet: pl ? pl.bet : 0,
       cards: pl ? (showCards ? pl.cards : pl.cards.map(() => null)) : [],
     };

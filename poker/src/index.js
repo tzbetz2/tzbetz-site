@@ -130,6 +130,16 @@ export class PokerTable extends DurableObject {
         break;
       }
       case 'kick': if (host()) err = E.kick(st, int(m.seat), now); break;
+      case 'bot': {
+        if (!host()) break;
+        if (!st.cfg.open) { err = 'Open the table first'; break; }
+        if (st.cfg.mode !== 'free') { err = 'Test bots are only for free chips tables'; break; }
+        const seat = st.seats.findIndex((x) => !x);
+        if (seat === -1) { err = 'The table is full'; break; }
+        const n = st.seats.filter((x) => x && x.bot).length + 1;
+        err = E.sit(st, seat, { uid: 'bot:' + rid(6), name: 'Bot ' + n, bot: true }, st.cfg.maxBuy, now);
+        break;
+      }
       default: return;
     }
     E.tick(st, Date.now(), rand);

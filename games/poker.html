@@ -89,15 +89,16 @@ html.embed .logo{display:none}
       <button class="btn line" id="hPause" type="button">Pause after this hand</button>
       <label class="hf">New big blind<input id="hNewBB" type="number" inputmode="numeric" min="2" value="20"></label>
       <button class="btn purple" id="hBlinds" type="button">Change blinds</button>
+      <button class="btn line" id="hBot" type="button">Add test bot</button>
       <button class="btn red" id="hClose" type="button">Close table</button>
     </div>
-    <div class="hnote">Tap a player's seat to kick them. Closing finishes the current hand, then cashes everyone out.</div>
+    <div class="hnote">Tap a player's seat to kick them (bots too). Test bots only work on free chips tables. Closing finishes the current hand, then cashes everyone out.</div>
   </div>
 </section>
 
 <style>
 .tablewrap{position:relative;width:100%;max-width:880px;margin:0 auto;aspect-ratio:2/1}
-.felt{position:absolute;inset:9% 7%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,var(--felt2),var(--felt) 70%);border:10px solid #120D22;box-shadow:inset 0 0 0 2px rgba(124,92,255,.35),inset 0 0 60px rgba(0,0,0,.55),0 20px 60px rgba(0,0,0,.5)}
+.felt{position:absolute;inset:13% 9%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,var(--felt2),var(--felt) 70%);border:10px solid #120D22;box-shadow:inset 0 0 0 2px rgba(124,92,255,.35),inset 0 0 60px rgba(0,0,0,.55),0 20px 60px rgba(0,0,0,.5)}
 .felt::after{content:'TZBETZ';position:absolute;left:50%;top:69%;transform:translate(-50%,-50%);font-family:var(--disp);font-weight:800;font-size:clamp(14px,3vw,30px);letter-spacing:4px;color:rgba(185,168,255,.09)}
 .center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:70%}
 .board{display:flex;gap:6px;justify-content:center;min-height:calc(var(--cw)*1.4)}
@@ -145,10 +146,11 @@ html.embed .logo{display:none}
 .hand-label{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;color:var(--lav)}
 @media (max-width:700px){
   .tablewrap{aspect-ratio:4/5;--cw:clamp(26px,8.5vw,38px)}
-  .felt{inset:10% 12%}
+  .felt{inset:12% 16%}
   .center{width:82%;top:47%}
   .result{max-width:66%;font-size:12px;padding:3px 8px}
-  .seat{width:clamp(70px,22%,96px)}
+  .seat{width:clamp(60px,19%,84px)}
+  .av{display:none}
   .seat .cards .card{--cw:clamp(20px,6vw,28px)}
   .plate{padding:4px 6px;gap:4px}.av{width:24px;height:24px;font-size:11px}
   .pname,.pstack{font-size:11px}
@@ -185,7 +187,7 @@ html.embed .logo{display:none}
 .besthand{font-size:13px;color:var(--lav);font-weight:700}
 .keys{font-size:12px;color:var(--dim)}
 @media (hover:none){.keys{display:none}}
-@media (max-width:385px){.tablewrap{aspect-ratio:1/1.02}.felt{inset:11% 13%}.raisebox input[type=number]{width:90px;min-height:40px}.pre button{min-height:34px;padding:0 8px;font-size:12px}.abtn{min-height:46px;font-size:15px}}
+@media (max-width:385px){.tablewrap{aspect-ratio:1/1.05}.felt{inset:12% 17%}.raisebox input[type=number]{width:90px;min-height:40px}.pre button{min-height:34px;padding:0 8px;font-size:12px}.abtn{min-height:46px;font-size:15px}}
 </style>
 <section class="act" id="act" hidden aria-label="Your actions">
   <div class="arow" id="aWait"><span class="wait" id="waitTxt"></span><span class="sp"></span><span class="besthand" id="bestTxt"></span></div>
@@ -328,14 +330,39 @@ function later() { retry = Math.min(retry + 1, 6); setTimeout(connect, 600 * ret
 function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast('Not connected yet, one sec…'); }
 
 // ---------- table layout ----------
-function seatPos(i, rot) {
-  // i = real seat, rot = seat that should sit at the bottom (you)
-  const k = (i - rot + SEATS) % SEATS;
-  const a = Math.PI / 2 + (k * 2 * Math.PI) / SEATS;
-  const phone = matchMedia('(max-width:700px)').matches;
-  const rx = phone ? 41 : 44, ry = phone ? 43 : 41;
-  return { x: 50 + rx * Math.cos(a), y: 50 + ry * Math.sin(a) };
+// Seats sit on the table's rail (a pill shape: straight sides, round ends), spaced evenly, you at the bottom.
+let geo = null;
+function measure() {
+  const tw = $('tablewrap').getBoundingClientRect(), f = document.querySelector('.felt').getBoundingClientRect();
+  const b = 5; // middle of the rail
+  geo = { W: tw.width, H: tw.height, x: f.left - tw.left + b, y: f.top - tw.top + b, w: f.width - 2 * b, h: f.height - 2 * b };
 }
+function railPoint(t) {
+  const { x, y, w, h } = geo, r = Math.min(w, h) / 2, L = Math.abs(w - h), P = 2 * L + 2 * Math.PI * r;
+  let d = t * P;
+  const seg = (len) => { if (d <= len) return true; d -= len; return false; };
+  const arc = (cx, cy, a) => ({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) });
+  if (w >= h) {
+    const cy = y + r, lx = x + r, rx = x + w - r;
+    if (seg(L / 2)) return { x: x + w / 2 - d, y: y + h, nx: 0, ny: 1 };
+    if (seg(Math.PI * r)) return arc(lx, cy, Math.PI / 2 + d / r);
+    if (seg(L)) return { x: lx + d, y, nx: 0, ny: -1 };
+    if (seg(Math.PI * r)) return arc(rx, cy, -Math.PI / 2 + d / r);
+    return { x: rx - d, y: y + h, nx: 0, ny: 1 };
+  }
+  const cx = x + r, ty = y + r, by = y + h - r;
+  if (seg(Math.PI * r / 2)) return arc(cx, by, Math.PI / 2 + d / r);
+  if (seg(L)) return { x, y: by - d, nx: -1, ny: 0 };
+  if (seg(Math.PI * r)) return arc(cx, ty, Math.PI + d / r);
+  if (seg(L)) return { x: x + w, y: ty + d, nx: 1, ny: 0 };
+  return arc(cx, by, d / r);
+}
+const pct = (px, py) => ({ x: (px / geo.W) * 100, y: (py / geo.H) * 100 });
+function seatPos(i, rot) {
+  const p = railPoint(((i - rot + SEATS) % SEATS) / SEATS);
+  return { ...pct(p.x, p.y), px: p.x, py: p.y, nx: p.nx, ny: p.ny };
+}
+function inward(p, dist, side = 0) { return pct(p.px - p.nx * dist - p.ny * side, p.py - p.ny * dist + p.nx * side); }
 function cardHtml(c, cls = '') {
   if (c === null) return `<div class="card back ${cls}"></div>`;
   if (!c) return `<div class="card slot"></div>`;
@@ -363,7 +390,9 @@ function render(prev) {
   $('hMode').querySelector('[value=points]').textContent = s.pointsOpen ? 'TZBETZ points' : 'TZBETZ points (only you until Jan 1)';
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
 
+  measure();
   const h = s.hand, me = s.me, rot = me >= 0 ? me : 0;
+  const m = Math.min(geo.w, geo.h);
   const winners = s.last ? Object.fromEntries(s.last.winners.map((w) => [w.seat, w])) : {};
   const winCards = new Set(s.last ? s.last.winners.flatMap((w) => w.best || []) : []);
   // seats
@@ -384,11 +413,11 @@ function render(prev) {
     const handName = winners[i] && winners[i].hand ? `<span class="hand-label">${esc(winners[i].hand)}</span>` : '';
     html += `<div class="${cls}" style="left:${p.x}%;top:${p.y}%" ${admin && i !== me ? `data-kick="${i}" role="button" tabindex="0" aria-label="Kick ${esc(x.name)}"` : ''}>
       <div class="cards">${cards}</div>
-      <div class="plate">${tag}<div class="av">${av}</div><div class="pinfo"><span class="pname">${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
+      <div class="plate">${tag}<div class="av">${av}</div><div class="pinfo"><span class="pname">${x.bot ? '🤖 ' : ''}${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
     </div>`;
-    if (x.bet > 0) { const b = { x: 50 + (p.x - 50) * 0.58, y: 50 + (p.y - 50) * 0.55 }; html += `<div class="bet" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
+    if (x.bet > 0) { const b = inward(p, m * 0.2 + 22); html += `<div class="bet" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
   }
-  if (s.button >= 0 && s.seats[s.button] && s.cfg.open) { const p = seatPos(s.button, rot); const d = { x: 50 + (p.x - 50) * 0.74 + 4, y: 50 + (p.y - 50) * 0.72 }; html += `<div class="dealer" style="left:${d.x}%;top:${d.y}%">D</div>`; }
+  if (s.button >= 0 && s.seats[s.button] && s.cfg.open) { const p = seatPos(s.button, rot); const d = inward(p, m * 0.11 + 18, Math.max(34, m * 0.14)); html += `<div class="dealer" style="left:${d.x}%;top:${d.y}%">D</div>`; }
   $('seats').innerHTML = html;
 
   // board + pot + messages
@@ -518,6 +547,7 @@ $('hOpen').addEventListener('click', () => {
   const bb = Math.floor(Number($('hBB').value)), cfg = { mode: $('hMode').value, bb, sb: Math.max(1, Math.floor(bb / 2)), minBuy: Math.floor(Number($('hMin').value)), maxBuy: Math.floor(Number($('hMax').value)), actionSec: Math.floor(Number($('hSec').value)) };
   send({ t: 'open', cfg });
 });
+$('hBot').addEventListener('click', () => send({ t: 'bot' }));
 $('hPause').addEventListener('click', () => send({ t: 'pause', paused: !S.cfg.paused }));
 $('hBlinds').addEventListener('click', () => { const bb = Math.floor(Number($('hNewBB').value)); send({ t: 'blinds', bb, sb: Math.max(1, Math.floor(bb / 2)) }); });
 let closeSure = false;
