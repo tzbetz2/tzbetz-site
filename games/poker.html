@@ -81,18 +81,19 @@ html.embed .logo{display:none}
       <label class="hf">Timer (sec)<input id="hSec" type="number" inputmode="numeric" min="10" max="90" value="20"></label>
       <button class="btn gold" id="hOpen" type="button">Open table</button>
     </div>
-    <div class="hnote">Small blind is half the big blind. Minimum buy-in is 100. Hands deal by themselves when 2+ players are seated.</div>
+    <div class="hnote">Small blind is half the big blind. Minimum buy-in is 100. After you open, players can sit. Nothing deals until you press Start game.</div>
   </div>
   <div id="hostOpen" hidden>
     <h3>Table is open</h3>
     <div class="hrow">
-      <button class="btn line" id="hPause" type="button">Pause after this hand</button>
+      <button class="btn gold" id="hPause" type="button">Start game</button>
       <label class="hf">New big blind<input id="hNewBB" type="number" inputmode="numeric" min="2" value="20"></label>
       <button class="btn purple" id="hBlinds" type="button">Change blinds</button>
       <button class="btn line" id="hBot" type="button">Add test bot</button>
-      <button class="btn red" id="hClose" type="button">Close table</button>
+      <button class="btn line" id="hClose" type="button">Close after this hand</button>
+      <button class="btn red" id="hEnd" type="button">End now</button>
     </div>
-    <div class="hnote">Tap a player's seat to kick them (bots too). Test bots only work on free chips tables. Closing finishes the current hand, then cashes everyone out.</div>
+    <div class="hnote">Tap a player's seat to kick them (bots too). Test bots only work on free chips tables. <b>End now</b> cancels the hand in progress (everyone gets their bets back), stands everyone up and closes the table right away.</div>
   </div>
 </section>
 
@@ -376,7 +377,7 @@ function render(prev) {
   const s = S;
   if (!s) return;
   $('tStatus').classList.toggle('on', s.cfg.open);
-  $('tStatusTxt').textContent = !s.cfg.open ? 'Table closed' : s.cfg.closing ? 'Closing after this hand' : s.cfg.paused ? 'Paused' : s.cfg.mode === 'points' ? 'TZBETZ points' : 'Free chips';
+  $('tStatusTxt').textContent = !s.cfg.open ? 'Table closed' : s.cfg.closing ? 'Closing after this hand' : !s.cfg.started ? 'Waiting to start' : s.cfg.paused ? 'Paused' : s.cfg.mode === 'points' ? 'TZBETZ points' : 'Free chips';
   $('tStatus').classList.toggle('pts', s.cfg.open && s.cfg.mode === 'points');
   $('tBlinds').hidden = !s.cfg.open;
   $('tBlinds').innerHTML = `Blinds <b>${fmt(s.cfg.sb)}/${fmt(s.cfg.bb)}</b>` + (s.cfg.pendingBlinds ? ` → ${fmt(s.cfg.pendingBlinds.sb)}/${fmt(s.cfg.pendingBlinds.bb)}` : '');
@@ -386,7 +387,8 @@ function render(prev) {
   const admin = Boolean(s.you && s.you.admin);
   $('hostBtn').hidden = !admin;
   $('hostClosed').hidden = s.cfg.open; $('hostOpen').hidden = !s.cfg.open;
-  $('hPause').textContent = s.cfg.paused ? 'Resume' : 'Pause after this hand';
+  $('hPause').textContent = !s.cfg.started ? 'Start game' : s.cfg.paused ? 'Resume' : 'Pause after this hand';
+  $('hPause').className = 'btn ' + (!s.cfg.started || s.cfg.paused ? 'gold' : 'line');
   $('hMode').querySelector('[value=points]').textContent = s.pointsOpen ? 'TZBETZ points' : 'TZBETZ points (only you until Jan 1)';
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
 
@@ -434,7 +436,7 @@ function render(prev) {
   if (!s.cfg.open) msg = admin ? 'Open the table with Host controls above' : 'Table is closed. Hang tight until tzbetz opens it.';
   else if (!h) {
     const ready = s.seats.filter((x) => x && !x.sitOut && x.stack > 0).length;
-    msg = s.cfg.paused ? 'Paused by the host' : ready < 2 ? (me === -1 ? 'Waiting for players. Tap Sit to join!' : 'Waiting for one more player…') : 'Next hand starting…';
+    msg = !s.cfg.started ? (admin ? 'Players can sit down now. Press Start game when everyone is in.' : 'Waiting for tzbetz to start the game. Grab a seat!') : s.cfg.paused ? 'Paused by the host' : ready < 2 ? (me === -1 ? 'Waiting for players. Tap Sit to join!' : 'Waiting for one more player…') : 'Next hand starting…';
   }
   $('tmsg').hidden = !msg; $('tmsg').textContent = msg;
 
@@ -548,10 +550,12 @@ $('hOpen').addEventListener('click', () => {
   send({ t: 'open', cfg });
 });
 $('hBot').addEventListener('click', () => send({ t: 'bot' }));
-$('hPause').addEventListener('click', () => send({ t: 'pause', paused: !S.cfg.paused }));
+$('hPause').addEventListener('click', () => send({ t: 'pause', paused: S.cfg.started ? !S.cfg.paused : false }));
 $('hBlinds').addEventListener('click', () => { const bb = Math.floor(Number($('hNewBB').value)); send({ t: 'blinds', bb, sb: Math.max(1, Math.floor(bb / 2)) }); });
 let closeSure = false;
-$('hClose').addEventListener('click', () => { if (!closeSure) { closeSure = true; $('hClose').textContent = 'Close? Tap again'; setTimeout(() => { closeSure = false; $('hClose').textContent = 'Close table'; }, 3000); return; } closeSure = false; $('hClose').textContent = 'Close table'; send({ t: 'close' }); });
+$('hClose').addEventListener('click', () => { if (!closeSure) { closeSure = true; $('hClose').textContent = 'Close? Tap again'; setTimeout(() => { closeSure = false; $('hClose').textContent = 'Close after this hand'; }, 3000); return; } closeSure = false; $('hClose').textContent = 'Close after this hand'; send({ t: 'close' }); });
+let endSure = false;
+$('hEnd').addEventListener('click', () => { if (!endSure) { endSure = true; $('hEnd').textContent = 'End now? Tap again'; setTimeout(() => { endSure = false; $('hEnd').textContent = 'End now'; }, 3000); return; } endSure = false; $('hEnd').textContent = 'End now'; send({ t: 'endnow' }); toast('Table ended. Open a new one anytime.', true); });
 
 // ---------- sounds from changes ----------
 function sounds(prev) {

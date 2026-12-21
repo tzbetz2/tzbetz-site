@@ -158,9 +158,9 @@ export function openTable(st, cfg, now) {
   const c = st.cfg;
   c.mode = cfg.mode === 'points' ? 'points' : 'free';
   c.bb = cfg.bb; c.sb = cfg.sb; c.minBuy = cfg.minBuy; c.maxBuy = cfg.maxBuy; c.actionSec = cfg.actionSec;
-  c.open = true; c.paused = false; c.closing = false; st.pendingBlinds = null;
+  c.open = true; c.paused = true; c.started = false; c.closing = false; st.pendingBlinds = null; // nothing deals until the host presses Start
   st.log = []; st.last = null;
-  say(st, `Table open: ${c.mode === 'points' ? 'TZBETZ points' : 'free chips'}, blinds ${c.sb}/${c.bb}`);
+  say(st, `Table open: ${c.mode === 'points' ? 'TZBETZ points' : 'free chips'}, blinds ${c.sb}/${c.bb}. Waiting for the host to start.`);
   schedule(st, now);
   return null;
 }
@@ -172,15 +172,30 @@ export function closeTable(st, now) {
   if (!st.hand) finishClose(st);
   return null;
 }
+// Host "End now": cancel the hand in progress (everyone gets their bets back), stand everyone up, close the table.
+export function endNow(st, now) {
+  if (!st.cfg.open) return 'The table is not open';
+  const h = st.hand;
+  if (h && h.stage !== 'done') {
+    for (const [k, pl] of Object.entries(h.p)) { const x = st.seats[Number(k)]; if (x) x.stack += pl.total; }
+    say(st, 'Hand cancelled by the host, bets returned');
+  }
+  st.hand = null; st.nextHandAt = 0; st.last = null; st.pendingBlinds = null;
+  finishClose(st);
+  return null;
+}
 function finishClose(st) {
   for (let s = 0; s < SEATS; s++) if (st.seats[s]) cashOut(st, s);
-  st.cfg.open = false; st.cfg.closing = false; st.cfg.paused = false; st.nextHandAt = 0;
+  st.cfg.open = false; st.cfg.closing = false; st.cfg.paused = false; st.cfg.started = false; st.nextHandAt = 0;
   say(st, 'Table closed');
 }
 
 export function setPaused(st, paused, now) {
+  if (!st.cfg.open) return 'The table is not open';
+  const first = !paused && !st.cfg.started;
   st.cfg.paused = paused;
-  say(st, paused ? 'Paused by the host after this hand' : 'Game resumed');
+  if (!paused) st.cfg.started = true;
+  say(st, paused ? 'Paused by the host after this hand' : first ? 'The host started the game!' : 'Game resumed');
   if (!paused) schedule(st, now);
   return null;
 }

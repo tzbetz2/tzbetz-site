@@ -121,6 +121,7 @@ export class PokerTable extends DurableObject {
         break;
       }
       case 'close': if (host()) err = E.closeTable(st, now); break;
+      case 'endnow': if (host()) err = E.endNow(st, now); break;
       case 'pause': if (host()) err = E.setPaused(st, Boolean(m.paused), now); break;
       case 'blinds': {
         if (!host()) break;
