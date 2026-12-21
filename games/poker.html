@@ -244,8 +244,7 @@ html.land .ghost{min-height:32px}
 html.land .wrap{position:relative}
 html.land .play{display:block}
 /* status chips float over the top corners of the table */
-html.land .bar{position:absolute;top:2px;left:0;right:0;z-index:7;margin:0;pointer-events:none}
-html.land .bar > *{pointer-events:auto}
+html.land .bar{margin:0 0 4px;flex-wrap:nowrap;gap:5px}
 html.land .chip{min-height:28px;padding:0 9px;font-size:12px;background:rgba(20,18,28,.8)}
 html.land .ghost{min-height:28px;font-size:12px;background:rgba(20,18,28,.8)}html.land .snd{width:32px}
 html.land .tablewrap{width:100%;max-width:none;aspect-ratio:auto;--cw:clamp(26px,calc(var(--avail,300px) * .1),46px)}
@@ -281,7 +280,14 @@ html.land #aTurn:not([hidden]) ~ .arow{display:none}
 html.land .act > .arow:last-child{flex:0 0 auto}
 html.land .mini{min-height:38px;padding:0 10px;font-size:13px}
 html.land .besthand{font-size:13px}
-html.land .host{margin-top:40px}
+/* host controls float over the table instead of pushing it down */
+html.land .host{position:absolute;top:32px;left:0;right:0;z-index:9;margin:0;padding:10px 12px;box-shadow:0 18px 50px rgba(0,0,0,.6);background:rgba(20,18,28,.97)}
+html.land .host h3{margin:0 0 6px;font-size:13px}
+html.land .host .hnote{display:none}
+html.land .hrow{gap:6px}
+html.land .hf{font-size:11px}html.land .hf input,html.land .hf select{min-height:36px;width:92px;font-size:15px}html.land .hf select{width:150px}
+html.land .btn{min-height:36px;padding:0 12px;font-size:13px}
+html.land .tablewrap.seated .empty{display:none}
 html.land .keys{display:none}
 .tablewrap.tiny .av{display:none}.tablewrap.tiny .seat{width:clamp(52px,17%,78px)}.tablewrap.tiny .plate{padding:3px 5px}.tablewrap.tiny .pname,.tablewrap.tiny .pstack{font-size:10px}.tablewrap.tiny .bet{font-size:10px;padding:1px 6px 1px 2px}.tablewrap.tiny .bet::before{width:11px;height:11px}.tablewrap.tiny .seat .cards .card{--cw:18px}
 html.land .log{display:none}
@@ -462,10 +468,12 @@ function render(prev) {
   $('hPause').className = 'btn ' + (!s.cfg.started || s.cfg.paused ? 'gold' : 'line');
   $('hMode').querySelector('[value=points]').textContent = s.pointsOpen ? 'TZBETZ points' : 'TZBETZ points (only you until Jan 1)';
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
+  if (admin && s.cfg.open && !hostTouched && document.documentElement.classList.contains('land')) { $('hostPanel').hidden = true; $('hostBtn').setAttribute('aria-expanded', 'false'); }
 
   fitLand();
   measure();
   $('tablewrap').classList.toggle('tiny', geo.W < 520);
+  $('tablewrap').classList.toggle('seated', s.me >= 0);
   const h = s.hand, me = s.me, rot = me >= 0 ? me : 0;
   const m = Math.min(geo.w, geo.h);
   const winners = s.last ? Object.fromEntries(s.last.winners.map((w) => [w.seat, w])) : {};
@@ -737,11 +745,10 @@ function fitLand() {
   if (!document.documentElement.classList.contains('land')) { tw.style.height = ''; return; }
   const avail = topWin.innerHeight - headerH();
   document.documentElement.style.setProperty('--avail', avail + 'px');
-  const barH = 0; // the status chips float over the table
+  const bar = document.querySelector('.bar'), barH = bar.offsetHeight + 4; // slim row of status chips
   const login = $('loginBar'), loginH = login.hidden ? 0 : login.offsetHeight + 12;
-  const host = $('hostPanel'), hostH = host.hidden ? 0 : host.offsetHeight + 46;
   const actH = S && S.me >= 0 ? 72 : 0; // the button strip
-  tw.style.height = Math.max(180, Math.floor(avail - barH - loginH - hostH - actH - 4)) + 'px';
+  tw.style.height = Math.max(170, Math.floor(avail - barH - loginH - actH - 4)) + 'px';
 }
 const topWin = (() => { try { return window.top && window.top.innerHeight ? window.top : window; } catch (e) { return window; } })();
 let wasLand = false;
