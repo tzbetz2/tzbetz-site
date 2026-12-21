@@ -122,6 +122,7 @@ html.embed .logo{display:none}
 /* seats */
 .seat{position:absolute;transform:translate(-50%,-50%);width:clamp(84px,13%,128px);display:flex;flex-direction:column;align-items:center;z-index:2}
 .seat .cards{display:flex;gap:2px;height:calc(var(--cw)*.95);margin-bottom:-12px;z-index:1}
+.seat.up{flex-direction:column-reverse}.seat.up .cards{margin:-10px 0 0;align-items:flex-start}
 .seat .cards .card{--cw:clamp(24px,3.6vw,38px)}
 .seat .cards .card .r{font-size:calc(var(--cw)*.46)}
 .plate{position:relative;width:100%;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:rgba(20,18,28,.94);border:1px solid var(--line2);z-index:2}
@@ -197,6 +198,7 @@ html.embed .logo{display:none}
 .raisebox input[type=range]{flex:1 1 160px;accent-color:var(--gold);height:32px}
 .raisebox input[type=number]{width:110px;min-height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font-family:var(--mono);font-size:16px}
 .pre{display:flex;gap:6px;flex-wrap:wrap}
+.step{flex:none;width:40px;min-height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);font-size:20px;font-weight:800;line-height:1}
 .pre button{min-height:38px;padding:0 10px;border:1px solid var(--line2);border-radius:9px;background:var(--s2);font-size:13px;font-weight:700}
 .wait{font-size:14px;color:var(--muted)}
 .wait b{color:var(--ink)}
@@ -212,7 +214,9 @@ html.embed .logo{display:none}
   <div id="aTurn" hidden>
     <div class="raisebox" id="raiseBox">
       <div class="pre" id="pre"></div>
+      <button class="step" id="rMinus" type="button" aria-label="Less">−</button>
       <input type="range" id="rSlider" min="0" max="100" step="1" aria-label="Raise amount">
+      <button class="step" id="rPlus" type="button" aria-label="More">+</button>
       <input type="number" id="rAmt" inputmode="numeric" aria-label="Raise to">
     </div>
     <div class="arow" style="margin-top:10px">
@@ -237,23 +241,47 @@ html.embed .logo{display:none}
 html.land .bar{margin-bottom:6px;gap:6px}
 html.land .chip{min-height:32px;padding:0 10px;font-size:13px}
 html.land .ghost{min-height:32px}
-html.land .play{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:10px;align-items:center}
-html.land .tablewrap{width:min(100%,calc((var(--avail,360px) - 96px) * 2));max-width:none;aspect-ratio:2/1;--cw:clamp(26px,3.4vw,40px)}
-html.land .seat{width:clamp(70px,15%,104px)}
-html.land .seat .cards .card{--cw:clamp(20px,2.6vw,30px)}
-html.land .plate{padding:4px 6px;gap:5px}html.land .av{width:22px;height:22px;font-size:10px}
-html.land .pname,html.land .pstack{font-size:11px}
-html.land .cd{width:clamp(80px,11vw,104px)}
-html.land .act{margin:0;padding:10px;gap:8px;max-width:none}
-html.land .act .raisebox{gap:6px}
-html.land .act .raisebox input[type=range]{flex-basis:100%;order:2;height:26px}
-html.land .act .raisebox input[type=number]{width:100%;min-height:38px;order:3}
-html.land .pre{order:1}.pre button{white-space:nowrap}
-html.land .pre button{min-height:32px;padding:0 8px;font-size:12px}
-html.land .act .arow{gap:6px}
-html.land .abtn{min-height:44px;font-size:15px}
-html.land #aTurn .arow{flex-wrap:nowrap}
-html.land .mini{min-height:34px;padding:0 9px;font-size:12px}
+html.land .wrap{position:relative}
+html.land .play{display:block}
+/* status chips float over the top corners of the table */
+html.land .bar{position:absolute;top:2px;left:0;right:0;z-index:7;margin:0;pointer-events:none}
+html.land .bar > *{pointer-events:auto}
+html.land .chip{min-height:28px;padding:0 9px;font-size:12px;background:rgba(20,18,28,.8)}
+html.land .ghost{min-height:28px;font-size:12px;background:rgba(20,18,28,.8)}html.land .snd{width:32px}
+html.land .tablewrap{width:100%;max-width:none;aspect-ratio:auto;--cw:clamp(26px,calc(var(--avail,300px) * .1),46px)}
+html.land .felt{inset:13% 9% 15%}
+html.land .center{top:47%;gap:4px}
+html.land .seat{width:clamp(104px,16%,160px)}
+html.land .seat .cards .card{--cw:clamp(20px,calc(var(--avail,300px) * .075),34px)}
+html.land .seat.me .cards .card{--cw:clamp(30px,calc(var(--avail,300px) * .13),54px)}
+html.land .seat.me{flex-direction:row;align-items:center;width:auto}
+html.land .seat.me .cards{margin:0 -10px 0 0;height:auto;z-index:3;gap:3px}
+html.land .seat.me .plate{width:clamp(112px,16vw,160px)}
+html.land .plate{padding:5px 8px;gap:7px}html.land .av{width:30px;height:30px;font-size:12px}
+html.land .pname{font-size:13px}html.land .pstack{font-size:13px}
+html.land .cd{width:clamp(80px,calc(var(--avail,300px) * .28),110px)}
+/* bottom strip: big Fold / Check / Raise on the left, slider panel on the right */
+html.land .act{margin:4px 0 0;padding:6px;max-width:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;border-radius:14px}
+html.land #aWait{flex:1 1 auto;min-height:40px}
+html.land #aTurn{flex:1 1 100%;display:flex;align-items:stretch;gap:6px}
+html.land #aTurn[hidden]{display:none}
+html.land #aTurn > .arow{display:contents}
+html.land #bFold{order:1;flex:1 1 0}
+html.land #bCall{order:2;flex:1 1 0}
+html.land #bRaise{order:3;flex:1 1 0}
+html.land #raiseBox{order:4;flex:1.6 1 0;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--line2);border-radius:12px;background:var(--bg)}
+html.land #raiseBox[hidden]{display:none}
+html.land .abtn{min-height:54px;font-size:17px;padding:0 8px;border-radius:12px}
+html.land .abtn small{font-size:12px}
+html.land .pre{display:none}
+html.land .raisebox input[type=number]{order:-1;width:74px;min-height:42px;font-size:16px;text-align:center}
+html.land .raisebox input[type=range]{flex:1 1 60px;min-width:50px;height:30px}
+html.land .step{width:42px;min-height:42px}
+html.land #aTurn:not([hidden]) ~ .arow{display:none}
+html.land .act > .arow:last-child{flex:0 0 auto}
+html.land .mini{min-height:38px;padding:0 10px;font-size:13px}
+html.land .besthand{font-size:13px}
+html.land .host{margin-top:40px}
 html.land .keys{display:none}
 .tablewrap.tiny .av{display:none}.tablewrap.tiny .seat{width:clamp(52px,17%,78px)}.tablewrap.tiny .plate{padding:3px 5px}.tablewrap.tiny .pname,.tablewrap.tiny .pstack{font-size:10px}.tablewrap.tiny .bet{font-size:10px;padding:1px 6px 1px 2px}.tablewrap.tiny .bet::before{width:11px;height:11px}.tablewrap.tiny .seat .cards .card{--cw:18px}
 html.land .log{display:none}
@@ -435,6 +463,7 @@ function render(prev) {
   $('hMode').querySelector('[value=points]').textContent = s.pointsOpen ? 'TZBETZ points' : 'TZBETZ points (only you until Jan 1)';
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
 
+  fitLand();
   measure();
   $('tablewrap').classList.toggle('tiny', geo.W < 520);
   const h = s.hand, me = s.me, rot = me >= 0 ? me : 0;
@@ -451,9 +480,9 @@ function render(prev) {
       continue;
     }
     const turn = h && h.toAct === i;
-    const cls = ['seat', turn ? 'turn' : '', x.folded ? 'folded' : '', x.sitOut || x.stack === 0 && !x.inHand ? 'out' : '', i === me ? 'me' : '', winners[i] ? 'winner' : ''].join(' ');
+    const cls = ['seat', p.ny < -0.5 ? 'up' : '', turn ? 'turn' : '', x.folded ? 'folded' : '', x.sitOut || x.stack === 0 && !x.inHand ? 'out' : '', i === me ? 'me' : '', winners[i] ? 'winner' : ''].join(' ');
     const showCards = x.inHand && x.cards.length;
-    const cards = showCards ? x.cards.map((c, ci) => cardHtml(c, (dealing(i, ci) ? 'wait ' : '') +  (winCards.size && c && !winCards.has(c) && winners[i]) ? 'dimc' : (c && winCards.has(c) && winners[i] ? 'win' : ''))).join('') : '';
+    const cards = showCards ? x.cards.map((c, ci) => cardHtml(c, (dealing(i, ci) ? 'wait ' : '') + ((winCards.size && c && !winCards.has(c) && winners[i]) ? 'dimc' : (c && winCards.has(c) && winners[i] ? 'win' : '')))).join('') : '';
     const tag = winners[i] ? `<span class="tag win">+${fmt(winners[i].amount)}</span>` : x.allin ? '<span class="tag allin">ALL IN</span>' : x.folded ? '<span class="tag">FOLD</span>' : x.sitOut ? '<span class="tag">AWAY</span>' : x.leaving ? '<span class="tag">LEAVING</span>' : (x.stack === 0 && !x.inHand) ? '<span class="tag">BUSTED</span>' : '';
     const av = x.avatar ? `<img src="${esc(x.avatar)}" alt="" referrerpolicy="no-referrer">` : esc((x.name || '?').slice(0, 1).toUpperCase());
     const handName = winners[i] && winners[i].hand ? `<span class="hand-label">${esc(winners[i].hand)}</span>` : '';
@@ -509,6 +538,8 @@ function startDeal(prev) {
   const steps = [...order.map((i) => [i, 0]), ...order.map((i) => [i, 1])];
   if (reduceMotion || !order.length) { order.forEach((i) => { deal.shown[i] = 2; }); return; }
   order.forEach((i) => document.querySelectorAll(`[data-seat="${i}"] .cards .card`).forEach((c) => c.classList.add('wait'))); // hide until each card lands
+  // safety net: if the phone pauses the animation (app switched, screen off), show every card anyway
+  setTimeout(() => { if (deal.hand !== h.id) return; order.forEach((i) => { deal.shown[i] = 2; }); document.querySelectorAll('.seat .cards .card.wait').forEach((c) => c.classList.remove('wait')); deal.busy = false; }, steps.length * 120 + 1800);
   const tw = $('tablewrap'), tr = tw.getBoundingClientRect();
   const ox = geo.x + geo.w / 2, oy = geo.y + geo.h * 0.42;
   steps.forEach(([seat, ci], n) => {
@@ -598,6 +629,9 @@ function renderActions() {
 function paintRaise() { const L = S && S.legal; if (!L) return; $('bRaise').innerHTML = `${raiseTo >= L.maxTo ? 'All in' : L.isBet ? 'Bet' : 'Raise to'}<small>${fmt(raiseTo)}</small>`; }
 $('rSlider').addEventListener('input', () => { raiseTo = Number($('rSlider').value); $('rAmt').value = raiseTo; paintRaise(); });
 $('rAmt').addEventListener('input', () => { const L = S && S.legal; if (!L) return; raiseTo = Math.max(L.minTo, Math.min(L.maxTo, Math.floor(Number($('rAmt').value) || 0))); $('rSlider').value = raiseTo; paintRaise(); });
+function stepRaise(dir) { const L = S && S.legal; if (!L) return; const st = Math.max(1, S.cfg.bb); raiseTo = Math.max(L.minTo, Math.min(L.maxTo, raiseTo + dir * st)); $('rSlider').value = raiseTo; $('rAmt').value = raiseTo; paintRaise(); }
+$('rMinus').addEventListener('click', () => stepRaise(-1));
+$('rPlus').addEventListener('click', () => stepRaise(1));
 $('pre').addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const L = S.legal; raiseTo = Math.max(L.minTo, Math.min(L.maxTo, Number(b.dataset.to))); $('rSlider').value = raiseTo; $('rAmt').value = raiseTo; paintRaise(); });
 const doAct = (action, to) => { SND.unlock(); send({ t: 'act', action, to }); };
 $('bFold').addEventListener('click', () => { const L = S && S.legal; if (L && L.canCheck && !confirmFold) { confirmFold = true; $('bFold').textContent = 'Fold? Tap again'; setTimeout(() => { confirmFold = false; $('bFold').textContent = 'Fold'; }, 2500); return; } confirmFold = false; $('bFold').textContent = 'Fold'; doAct('fold'); });
@@ -697,14 +731,25 @@ setInterval(() => {
 setInterval(() => { if (S && S.me >= 0 && !S.legal) renderActions(); }, 1000);
 
 // ---------- phone turned sideways ----------
+function headerH() { try { const hd = window.top.document.querySelector('header'); return hd ? hd.getBoundingClientRect().height : 0; } catch (e) { return 0; } }
+function fitLand() {
+  const tw = $('tablewrap');
+  if (!document.documentElement.classList.contains('land')) { tw.style.height = ''; return; }
+  const avail = topWin.innerHeight - headerH();
+  document.documentElement.style.setProperty('--avail', avail + 'px');
+  const barH = 0; // the status chips float over the table
+  const login = $('loginBar'), loginH = login.hidden ? 0 : login.offsetHeight + 12;
+  const host = $('hostPanel'), hostH = host.hidden ? 0 : host.offsetHeight + 46;
+  const actH = S && S.me >= 0 ? 72 : 0; // the button strip
+  tw.style.height = Math.max(180, Math.floor(avail - barH - loginH - hostH - actH - 4)) + 'px';
+}
 const topWin = (() => { try { return window.top && window.top.innerHeight ? window.top : window; } catch (e) { return window; } })();
 let wasLand = false;
 function checkLand() {
   const w = topWin.innerWidth, h = topWin.innerHeight;
   const land = w > h && h <= 560 && matchMedia('(pointer: coarse)').matches;
   document.documentElement.classList.toggle('land', land);
-  document.documentElement.style.setProperty('--avail', h + 'px');
-  if (land && !wasLand) setTimeout(() => tellParent({ type: 'tz-games-focus' }), 250);
+  if (land !== wasLand) tellParent({ type: 'tz-land', on: land });
   wasLand = land;
   if (S) render(S);
 }

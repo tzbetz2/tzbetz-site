@@ -162,6 +162,10 @@ input::placeholder{color:#7D7791}
 .gpick em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,201,60,.14);color:var(--gold)}
 .gnote{font-size:14px;color:var(--dim)}
 .gframe{display:block;width:100%;height:880px;border:0;background:transparent}
+/* phone sideways on Hold'em: the game gets the whole screen */
+html.game-land .offer,html.game-land header{display:none!important}
+html.game-land #p-games .gamesbar{display:none}
+html.game-land #boards{padding-left:8px;padding-right:8px}
 /* game rules */
 .grules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .gr{padding:20px;font-size:14px;color:var(--muted)}
@@ -856,6 +860,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('p-' + t).hidden = !on;
     });
     if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); }
+    else document.documentElement.classList.remove('game-land');
     try { renderHeaderAcct(); } catch (e) {}
   }
   // Games tab: pick Keno or Hold'em
@@ -868,6 +873,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (f.getAttribute('src') !== GAMES[g].src) { f.style.height = ''; f.setAttribute('src', GAMES[g].src); }
     f.title = GAMES[g].title; $('gNote').textContent = GAMES[g].note;
     $('gameRules').hidden = g !== 'keno'; $('pokerRules').hidden = g !== 'poker';
+    if (g !== 'poker') document.documentElement.classList.remove('game-land');
     if (!first) { try { localStorage.setItem('tz-game', g); } catch (e) {} }
   }
   document.querySelectorAll('.gpick [data-game]').forEach((b) => b.addEventListener('click', () => pickGame(b.dataset.game)));
@@ -877,6 +883,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
     if (e.data.type === 'tz-games-h' && e.data.h > 200) $('gameFrame').style.height = Math.min(e.data.h, 4000) + 'px';
     if (e.data.type === 'tz-points') { clearTimeout(ptsTimer); ptsTimer = setTimeout(() => loadMe(), 1500); }
+    if (e.data.type === 'tz-land') {
+      document.documentElement.classList.toggle('game-land', Boolean(e.data.on));
+      if (e.data.on) setTimeout(() => window.scrollTo({ top: $('gameFrame').getBoundingClientRect().top + window.scrollY, behavior: 'auto' }), 60);
+      else setTimeout(() => $('gameFrame').scrollIntoView({ block: 'start' }), 60);
+    }
     if (e.data.type === 'tz-games-focus') { // phone turned sideways: line the game up under the sticky header
       const f = $('gameFrame'), hdr = document.querySelector('header'), off = hdr ? hdr.getBoundingClientRect().height : 64;
       window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - off - 4, behavior: 'smooth' });
