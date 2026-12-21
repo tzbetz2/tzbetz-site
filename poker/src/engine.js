@@ -1,7 +1,7 @@
 // TZBETZ Hold'em engine: No-Limit Texas Hold'em rules, run only on the server.
 // Pure logic: the table state is a plain object (saved by the Durable Object), time and randomness are passed in.
 
-export const SEATS = 10;
+export const SEATS = 8;
 const RANKS = '23456789TJQKA';
 const SUITS = 'shdc';
 const RANK_NAME = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
@@ -172,6 +172,13 @@ export function closeTable(st, now) {
   if (!st.hand) finishClose(st);
   return null;
 }
+// A table saved with a different number of seats (it used to be 10): cancel the hand, cash everyone out, start clean.
+export function fixSeats(st, now) {
+  if (st.seats.length === SEATS) return false;
+  if (st.cfg.open) endNow(st, now);
+  st.seats = Array(SEATS).fill(null); st.button = -1; st.hand = null; st.nextHandAt = 0;
+  return true;
+}
 // Host "End now": cancel the hand in progress (everyone gets their bets back), stand everyone up, close the table.
 export function endNow(st, now) {
   if (!st.cfg.open) return 'The table is not open';
@@ -185,7 +192,7 @@ export function endNow(st, now) {
   return null;
 }
 function finishClose(st) {
-  for (let s = 0; s < SEATS; s++) if (st.seats[s]) cashOut(st, s);
+  for (let s = 0; s < st.seats.length; s++) if (st.seats[s]) cashOut(st, s);
   st.cfg.open = false; st.cfg.closing = false; st.cfg.paused = false; st.cfg.started = false; st.nextHandAt = 0;
   say(st, 'Table closed');
 }

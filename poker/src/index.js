@@ -28,7 +28,13 @@ export class PokerTable extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.st = null;
-    ctx.blockConcurrencyWhile(async () => { this.st = (await ctx.storage.get('st')) || E.freshState(); });
+    ctx.blockConcurrencyWhile(async () => { this.st = (await ctx.storage.get('st')) || E.freshState();
+      if (E.fixSeats(this.st, Date.now())) {
+        for (const c of this.st.cashouts) if (!c.ref) c.ref = 'poker-out:' + rid();
+        await ctx.storage.put('st', this.st);
+        await ctx.storage.setAlarm(Date.now() + 100); // the alarm pays the cash-outs
+      }
+    });
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch (e) {}
   }
 

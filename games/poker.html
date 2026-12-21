@@ -247,9 +247,9 @@ html.land .play{display:block}
 html.land .bar{margin:0 0 4px;flex-wrap:nowrap;gap:5px}
 html.land .chip{min-height:28px;padding:0 9px;font-size:12px;background:rgba(20,18,28,.8)}
 html.land .ghost{min-height:28px;font-size:12px;background:rgba(20,18,28,.8)}html.land .snd{width:32px}
-html.land .tablewrap{width:100%;max-width:none;aspect-ratio:auto;--cw:clamp(26px,calc(var(--avail,300px) * .1),46px)}
+html.land .tablewrap{width:100%;max-width:none;aspect-ratio:auto;--cw:clamp(25px,calc(var(--avail,300px) * .09),44px)}
 html.land .felt{inset:13% 9% 15%}
-html.land .center{top:47%;gap:4px}
+html.land .center{top:49%;gap:3px}
 html.land .seat{width:clamp(104px,16%,160px)}
 html.land .seat .cards .card{--cw:clamp(20px,calc(var(--avail,300px) * .075),34px)}
 html.land .seat.me .cards .card{--cw:clamp(30px,calc(var(--avail,300px) * .13),54px)}
@@ -332,7 +332,7 @@ const fmt = (n) => Math.floor(Number(n) || 0).toLocaleString('en-US');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SUIT = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const RANK = { T: '10' };
-const SEATS = 10;
+let SEATS = 8; // follows the server's table size
 
 // ---------- sound ----------
 const SND = (() => {
@@ -437,8 +437,24 @@ function railPoint(t) {
 }
 const pct = (px, py) => ({ x: (px / geo.W) * 100, y: (py / geo.H) * 100 });
 function seatPos(i, rot) {
-  const p = railPoint(((i - rot + SEATS) % SEATS) / SEATS);
+  const k = (i - rot + SEATS) % SEATS;
+  // sideways phones: the two seats beside you move out a little, so your big cards have clear room
+  const land = SEATS === 8 && document.documentElement.classList.contains('land');
+  const p = railPoint(land ? [0, .14, .25, .37, .5, .63, .75, .86][k] : k / SEATS);
   return { ...pct(p.x, p.y), px: p.x, py: p.y, nx: p.nx, ny: p.ny };
+}
+// Upright phones: the two side seats put chips under their tag, not over the board.
+function tallSide(p) { return geo.h > geo.w && Math.abs(p.nx) > .9; }
+// Sideways phones: where bets and the dealer button go, clear of tags, cards and the board.
+function landSpots(p) {
+  const tag = Math.max(104, Math.min(160, geo.W * .16)) / 2;
+  const bc = document.querySelector('.board .card'), boardW = bc ? bc.offsetWidth : 40;
+  if (Math.abs(p.nx) > .7) return { bet: inward(p, tag + 40), dealer: inward(p, tag - 14, 34 * Math.sign(p.nx)) };
+  const mid = Math.abs(p.px - geo.W / 2) < 8;
+  if (mid && p.ny > 0) return { bet: inward(p, 62, -88), dealer: inward(p, 34, -124) };
+  if (mid) return { bet: inward(p, 66, boardW * 2.5 + 50), dealer: inward(p, 36, 48) };
+  const c = p.px < geo.W / 2 ? 1 : -1, v = p.ny > 0 ? -1 : 1; // corner seats: bet toward the middle, dealer button on the outside
+  return { bet: pct(p.px + c * 70, p.py + v * (p.ny > 0 ? 52 : tag < 55 ? 24 : 32)), dealer: pct(p.px - c * 46, p.py + v * 35) };
 }
 function inward(p, dist, side = 0) { return pct(p.px - p.nx * dist - p.ny * side, p.py - p.ny * dist + p.nx * side); }
 function cardHtml(c, cls = '') {
@@ -470,12 +486,13 @@ function render(prev) {
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
   if (admin && s.cfg.open && !hostTouched && document.documentElement.classList.contains('land')) { $('hostPanel').hidden = true; $('hostBtn').setAttribute('aria-expanded', 'false'); }
 
+  SEATS = s.seats.length;
   fitLand();
   measure();
   $('tablewrap').classList.toggle('tiny', geo.W < 520);
   $('tablewrap').classList.toggle('seated', s.me >= 0);
   const h = s.hand, me = s.me, rot = me >= 0 ? me : 0;
-  const m = Math.min(geo.w, geo.h);
+  const m = Math.min(geo.w, geo.h), isLand = document.documentElement.classList.contains('land');
   const winners = s.last ? Object.fromEntries(s.last.winners.map((w) => [w.seat, w])) : {};
   const winCards = new Set(s.last ? s.last.winners.flatMap((w) => w.best || []) : []);
   // seats
@@ -498,9 +515,9 @@ function render(prev) {
       <div class="cards">${cards}</div>
       <div class="plate">${tag}<div class="av">${av}</div><div class="pinfo"><span class="pname">${x.bot ? '🤖 ' : ''}${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
     </div>`;
-    if (x.bet > 0) { const b = inward(p, m * 0.2 + 22); html += `<div class="bet" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
+    if (x.bet > 0) { const b = isLand ? landSpots(p).bet : tallSide(p) ? pct(p.px - p.nx * 20, p.py + 34) : inward(p, m * 0.2 + 22); html += `<div class="bet" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
   }
-  if (s.button >= 0 && s.seats[s.button] && s.cfg.open) { const p = seatPos(s.button, rot); const d = inward(p, m * 0.11 + 18, Math.max(34, m * 0.14)); html += `<div class="dealer" style="left:${d.x}%;top:${d.y}%">D</div>`; }
+  if (s.button >= 0 && s.seats[s.button] && s.cfg.open) { const p = seatPos(s.button, rot); const d = isLand ? landSpots(p).dealer : tallSide(p) ? pct(p.px + p.nx * 22, p.py + 34) : inward(p, m * 0.11 + 18, Math.max(34, m * 0.14)); html += `<div class="dealer" style="left:${d.x}%;top:${d.y}%">D</div>`; }
   $('seats').innerHTML = html;
 
   // board + pot + messages

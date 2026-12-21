@@ -14,7 +14,7 @@ The live Texas Hold'em table for tzbetz.net. It runs as its own small Cloudflare
 
 ## Rules in short
 
-- Up to 10 seats. The host (tzbetz) opens the table with free chips or TZBETZ points, picks the blinds and buy-in (minimum 100), and can pause, change blinds, kick and close.
+- Up to 8 seats. The host (tzbetz) opens the table with free chips or TZBETZ points, picks the blinds and buy-in (minimum 100), and can pause, change blinds, kick and close.
 - Hands deal by themselves when 2+ players are seated.
 - Points tables use this month's balance. The buy-in comes off when you sit, and your chips come back when you stand up. Points tables close by themselves when a new month starts.
 - 2 timeouts in a row = sitting out. Out of chips for 3 minutes = stood up.
