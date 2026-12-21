@@ -1,0 +1,19 @@
+# tzbetz-poker: the live poker table for tzbetz.net (Cloudflare Workers + Durable Objects, free plan)
+name = "tzbetz-poker"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "TABLE"
+class_name = "PokerTable"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PokerTable"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tzbetz-points"
+database_id = "ac914ea9-ec5b-4b1d-a1d8-82608dffc808"

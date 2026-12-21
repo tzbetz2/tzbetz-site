@@ -685,11 +685,39 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <div class="gamesbar">
         <div class="gpick" role="group" aria-label="Pick a game">
           <button type="button" class="on" data-game="keno" aria-pressed="true">Keno</button>
-          <button type="button" data-game="poker" disabled>Poker <em>Soon</em></button>
+          <button type="button" data-game="poker" aria-pressed="false">Hold'em <em>New</em></button>
         </div>
-        <span class="gnote">Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).</span>
+        <span class="gnote" id="gNote">Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).</span>
       </div>
       <iframe id="gameFrame" class="gframe" title="TZBETZ Keno" data-src="/games/keno.html"></iframe>
+      <div class="grules" id="pokerRules" hidden>
+        <div class="gr card">
+          <strong class="rules-h">How to play</strong>
+          <ul class="rules">
+            <li>No-Limit Texas Hold'em, up to <b>10</b> players at the table.</li>
+            <li>Tap an empty seat, pick your buy-in, and you're in. Hands deal by themselves.</li>
+            <li>On your turn: fold, check, call or raise. You have <b>20</b> seconds (the host can change it).</li>
+            <li>Run out of time and you auto check or fold. Two timeouts in a row and you're sitting out.</li>
+          </ul>
+        </div>
+        <div class="gr card-hi">
+          <strong class="rules-h">Fair play</strong>
+          <ul class="rules" id="grPokerFair">
+            <li>Keno and poker wins together count on the points board up to <b>50%</b> of the points you earned this month. Losses always count.</li>
+            <li>To win a board prize you need at least <b>1,500</b> earned points this month.</li>
+            <li>Your buy-in comes off your balance when you sit. Your chips come back as points when you stand up.</li>
+          </ul>
+        </div>
+        <div class="gr card">
+          <strong class="rules-h">Good to know</strong>
+          <ul class="rules">
+            <li>tzbetz opens the table, on stream or off. <b>Free chips</b> tables are just for fun.</li>
+            <li><b>TZBETZ points</b> tables open Jan 1. They close by themselves when the month ends.</li>
+            <li>Out of chips? Add more, or you stand up after 3 minutes.</li>
+            <li>Teaming up, sharing cards or multiple accounts = banned and points removed.</li>
+          </ul>
+        </div>
+      </div>
       <div class="grules" id="gameRules">
         <div class="gr card">
           <strong class="rules-h">How Keno works</strong>
@@ -827,9 +855,22 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('tab-' + t).setAttribute('aria-selected', on);
       $('p-' + t).hidden = !on;
     });
-    if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); }
+    if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); }
     try { renderHeaderAcct(); } catch (e) {}
   }
+  // Games tab: pick Keno or Hold'em
+  const GAMES = { keno: { src: '/games/keno.html', title: 'TZBETZ Keno', note: 'Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).' }, poker: { src: '/games/poker.html', title: "TZBETZ Hold'em", note: 'Live table run by tzbetz. Log in, tap Sit, and play with free chips or TZBETZ points (opens Jan 1).' } };
+  function savedGame() { try { const g = localStorage.getItem('tz-game'); return GAMES[g] ? g : 'keno'; } catch (e) { return 'keno'; } }
+  function pickGame(g, first) {
+    if (!GAMES[g]) g = 'keno';
+    document.querySelectorAll('.gpick [data-game]').forEach((b) => { const on = b.dataset.game === g; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const f = $('gameFrame');
+    if (f.getAttribute('src') !== GAMES[g].src) { f.style.height = ''; f.setAttribute('src', GAMES[g].src); }
+    f.title = GAMES[g].title; $('gNote').textContent = GAMES[g].note;
+    $('gameRules').hidden = g !== 'keno'; $('pokerRules').hidden = g !== 'poker';
+    if (!first) { try { localStorage.setItem('tz-game', g); } catch (e) {} }
+  }
+  document.querySelectorAll('.gpick [data-game]').forEach((b) => b.addEventListener('click', () => pickGame(b.dataset.game)));
   // the game in the Games tab tells us its height, and when TZBETZ points change after a bet
   let ptsTimer;
   window.addEventListener('message', (e) => {
@@ -1227,6 +1268,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       const cp = m.board.gamesCapPct, mn = Number(m.board.prizeMinEarned).toLocaleString('en-US');
       $('fairRules').innerHTML = `<li>Keno wins count on the board up to <b>${cp}%</b> of the points you earned this month (watching, tasks, Discord). Keno losses always count.</li><li>To win a board prize you need at least <b>${mn}</b> earned points this month.</li>`;
       const fmtN = (n) => Number(n).toLocaleString('en-US'), ex = 2000, exWin = 5000, exScore = ex + Math.min(exWin, Math.floor(ex * cp / 100));
+      $('grPokerFair').innerHTML = `<li>Keno and poker wins together count on the points board up to <b>${cp}%</b> of the points you earned this month. Losses always count.</li><li>To win a board prize you need at least <b>${mn}</b> earned points this month.</li><li>Your buy-in comes off your balance when you sit. Your chips come back as points when you stand up.</li>`;
       $('grFair').innerHTML = `<li>Keno wins count on the points board up to <b>${cp}%</b> of the points you <b>earned</b> this month (watching, tasks, Discord, giveaways).</li><li>Keno losses always count.</li><li>To win a board prize you need at least <b>${mn}</b> earned points this month.</li><li>Example: earn ${fmtN(ex)} and win ${fmtN(exWin)} on Keno, and your board points are ${fmtN(exScore)}. You can still bet the full balance.</li>`;
       if (m.games && m.games.maxWin) { const mw = document.querySelector('#grKnow li:nth-child(4) b'); if (mw) mw.textContent = fmtN(m.games.maxWin); }
       if (m.open) { const li = document.querySelector('#grKnow li:nth-child(2)'); if (li) li.innerHTML = '<b>TZBETZ points</b> mode is open. Log in, then switch with the toggle above the game.'; }

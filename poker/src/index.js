@@ -1,0 +1,198 @@
+// tzbetz-poker: the live Hold'em table. One Durable Object = one table ("main").
+// The tzbetz.net site checks who you are, then passes your connection here (x-tz-user header). This worker has no public address.
+import { DurableObject } from 'cloudflare:workers';
+import * as E from './engine.js';
+
+const TZ = 'America/Vancouver';
+const POINTS_START = [2027, 1, 1]; // real points open for everyone at 12:00 AM Vancouver time
+const MIN_BUY = 100;
+
+function zonedMidnight(y, m, d, tz) {
+  const guess = Date.UTC(y, m, d);
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess));
+  const g = (t) => Number(parts.find((x) => x.type === t).value);
+  const asUtc = Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'));
+  return new Date(guess - (asUtc - guess));
+}
+function monthWindow(now) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric' }).formatToParts(new Date(now));
+  const y = Number(parts.find((x) => x.type === 'year').value), m = Number(parts.find((x) => x.type === 'month').value) - 1;
+  return { start: zonedMidnight(y, m, 1, TZ).getTime(), end: zonedMidnight(y, m + 1, 1, TZ).getTime() };
+}
+const pointsOpen = (now) => now >= zonedMidnight(POINTS_START[0], POINTS_START[1] - 1, POINTS_START[2], TZ).getTime();
+function rid(n = 9) { const a = new Uint8Array(n); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/[+/=]/g, (c) => ({ '+': '-', '/': '_', '=': '' }[c])); }
+function rand(n) { const a = new Uint32Array(1); const lim = Math.floor(0x100000000 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; }
+const int = (v) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) : NaN);
+
+export class PokerTable extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.st = null;
+    ctx.blockConcurrencyWhile(async () => { this.st = (await ctx.storage.get('st')) || E.freshState(); });
+    try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch (e) {}
+  }
+
+  async fetch(request) {
+    if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a websocket', { status: 426 });
+    let user = null;
+    try { user = JSON.parse(request.headers.get('x-tz-user') || 'null'); } catch (e) {}
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment(user && user.uid ? { uid: String(user.uid), name: String(user.name || 'Player').slice(0, 24), avatar: user.avatar || null, admin: Boolean(user.admin) } : null);
+    this.send(server);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  who(ws) { try { return ws.deserializeAttachment(); } catch (e) { return null; } }
+
+  send(ws, extra) {
+    const u = this.who(ws);
+    try {
+      const v = E.view(this.st, u && u.uid, Date.now());
+      v.you = u ? { uid: u.uid, name: u.name, admin: u.admin } : null;
+      v.watchers = this.ctx.getWebSockets().length;
+      v.pointsOpen = pointsOpen(Date.now());
+      ws.send(JSON.stringify(v));
+      if (extra) ws.send(JSON.stringify(extra));
+    } catch (e) {}
+  }
+  broadcast() { for (const ws of this.ctx.getWebSockets()) this.send(ws); }
+
+  async webSocketMessage(ws, raw) {
+    if (raw === 'ping') return;
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    const u = this.who(ws);
+    const now = Date.now();
+    const st = this.st;
+    let err = null, ok = null;
+    const needUser = () => { if (!u) { err = 'Log in on tzbetz.net to play'; return false; } return true; };
+    const host = () => { if (!u || !u.admin) { err = 'Only the host can do that'; return false; } return true; };
+    E.tick(st, now, rand);
+    switch (m.t) {
+      case 'sit': {
+        if (!needUser()) break;
+        const seat = int(m.seat), amount = int(m.amount);
+        if (!st.cfg.open) { err = 'The table is closed. Wait for the host to open it.'; break; }
+        if (!(amount >= st.cfg.minBuy && amount <= st.cfg.maxBuy)) { err = `Buy in between ${st.cfg.minBuy.toLocaleString('en-US')} and ${st.cfg.maxBuy.toLocaleString('en-US')}`; break; }
+        if (st.seats[seat] || E.seatOf(st, u.uid) !== -1) { err = st.seats[seat] ? 'That seat is taken' : 'You already have a seat'; break; }
+        let month = 0;
+        if (st.cfg.mode === 'points') {
+          if (!pointsOpen(now) && !u.admin) { err = 'TZBETZ points games open Jan 1. The host can open a free chips table until then.'; break; }
+          const r = await this.charge(u, amount, now);
+          if (r.err) { err = r.err; break; }
+          month = r.month;
+          // things may have changed while we talked to the database
+          if (!st.cfg.open || st.cfg.mode !== 'points' || st.seats[seat] || E.seatOf(st, u.uid) !== -1) { await this.pay({ uid: u.uid, amount, month, note: 'Poker buy-in returned' }, Date.now()); err = 'Seat was taken, your points are back'; break; }
+        }
+        err = E.sit(st, seat, { uid: u.uid, name: u.name, avatar: u.avatar, month }, amount, Date.now());
+        if (err && st.cfg.mode === 'points') await this.pay({ uid: u.uid, amount, month, note: 'Poker buy-in returned' }, Date.now());
+        if (!err) ok = { t: 'ok', what: 'sat' };
+        break;
+      }
+      case 'add': {
+        if (!needUser()) break;
+        const amount = int(m.amount), s = E.seatOf(st, u.uid);
+        if (s === -1) { err = 'You are not seated'; break; }
+        if (!(amount >= 1)) { err = 'Type how many chips to add'; break; }
+        if (st.hand && st.hand.p[s] && st.hand.stage !== 'done') { err = 'Add chips after this hand'; break; }
+        if (st.seats[s].stack + amount > st.cfg.maxBuy) { err = `Max ${st.cfg.maxBuy.toLocaleString('en-US')} at the table`; break; }
+        if (st.cfg.mode === 'points') {
+          const r = await this.charge(u, amount, now);
+          if (r.err) { err = r.err; break; }
+          const e2 = E.addChips(st, u.uid, amount, Date.now());
+          if (e2) { await this.pay({ uid: u.uid, amount, month: r.month, note: 'Poker add-on returned' }, Date.now()); err = e2; }
+        } else err = E.addChips(st, u.uid, amount, now);
+        if (!err) ok = { t: 'ok', what: 'added' };
+        break;
+      }
+      case 'stand': if (needUser()) err = E.stand(st, u.uid, now); break;
+      case 'sitout': if (needUser()) err = E.setSitOut(st, u.uid, Boolean(m.out), now); break;
+      case 'act': if (needUser()) err = E.act(st, u.uid, String(m.action || ''), int(m.to), now); break;
+      case 'open': {
+        if (!host()) break;
+        const c = m.cfg || {};
+        const bb = int(c.bb), sb = int(c.sb ?? Math.floor(bb / 2)), minBuy = int(c.minBuy), maxBuy = int(c.maxBuy), actionSec = int(c.actionSec || 20);
+        if (!(bb >= 2 && bb <= 100000 && sb >= 1 && sb <= bb)) { err = 'Check the blinds'; break; }
+        if (!(minBuy >= MIN_BUY && maxBuy >= minBuy && maxBuy <= 1000000)) { err = `Buy-in must be at least ${MIN_BUY} and max can't be below min`; break; }
+        if (!(actionSec >= 10 && actionSec <= 90)) { err = 'Timer must be 10 to 90 seconds'; break; }
+        err = E.openTable(st, { mode: c.mode, sb, bb, minBuy, maxBuy, actionSec }, now);
+        if (!err) st.cfg.month = monthWindow(now).start;
+        break;
+      }
+      case 'close': if (host()) err = E.closeTable(st, now); break;
+      case 'pause': if (host()) err = E.setPaused(st, Boolean(m.paused), now); break;
+      case 'blinds': {
+        if (!host()) break;
+        const bb = int(m.bb), sb = int(m.sb ?? Math.floor(bb / 2));
+        if (!(bb >= 2 && bb <= 100000 && sb >= 1 && sb <= bb)) { err = 'Check the blinds'; break; }
+        err = E.setBlinds(st, sb, bb);
+        break;
+      }
+      case 'kick': if (host()) err = E.kick(st, int(m.seat), now); break;
+      default: return;
+    }
+    E.tick(st, Date.now(), rand);
+    await this.settle();
+    if (err) this.send(ws, { t: 'err', msg: err });
+    else if (ok) this.send(ws, ok);
+    this.broadcast();
+  }
+
+  async webSocketClose(ws, code) { try { ws.close(code, 'bye'); } catch (e) {} }
+  async webSocketError() {}
+
+  async alarm() {
+    const st = this.st, now = Date.now();
+    // points tables close themselves when a new month starts (the board resets)
+    if (st.cfg.open && st.cfg.mode === 'points' && st.cfg.month && monthWindow(now).start !== st.cfg.month && !st.cfg.closing) E.closeTable(st, now);
+    E.tick(st, now, rand);
+    await this.settle();
+    this.broadcast();
+  }
+
+  // Take points for a buy-in (only if this month's balance covers it).
+  async charge(u, amount, now) {
+    if (!this.env.DB) return { err: 'Points are not connected yet' };
+    const m = monthWindow(now);
+    try {
+      const r = await this.env.DB.prepare("INSERT INTO points (user_id, amount, source, note, ref, created_at) SELECT ?, ?, 'poker', 'Poker buy-in', ?, ? WHERE (SELECT COALESCE(SUM(amount), 0) FROM points WHERE user_id = ? AND created_at >= ? AND created_at < ?) >= ?")
+        .bind(u.uid, -amount, 'poker-in:' + rid(), now, u.uid, m.start, m.end, amount).run();
+      if (!r.meta || !r.meta.changes) return { err: 'Not enough TZBETZ points for that buy-in' };
+      return { month: m.start };
+    } catch (e) { return { err: 'Could not reach your points, try again' }; }
+  }
+
+  // Pay chips back as points. Cash-outs from last month's session are dated in that month.
+  async pay(c, now) {
+    if (!this.env.DB) throw new Error('no DB');
+    const m = monthWindow(c.month || now);
+    const at = now < m.end ? now : m.end - 1;
+    const ref = c.ref || 'poker-out:' + rid();
+    const seen = c.ref ? await this.env.DB.prepare('SELECT 1 AS x FROM points WHERE ref = ?').bind(ref).first() : null;
+    if (!seen) await this.env.DB.prepare("INSERT INTO points (user_id, amount, source, note, ref, created_at) VALUES (?, ?, 'poker', ?, ?, ?)").bind(c.uid, c.amount, c.note || 'Poker cash-out', ref, at).run();
+  }
+
+  // Pay out anyone who left, save, and set the next wake-up.
+  async settle() {
+    const st = this.st, now = Date.now();
+    let retry = false;
+    const keep = [];
+    for (const c of st.cashouts) {
+      if (c.mode !== 'points' || c.amount <= 0) continue;
+      if (!c.ref) c.ref = 'poker-out:' + rid();
+      try { await this.pay({ ...c, note: `Poker cash-out (bought ${Number(c.bought || 0).toLocaleString('en-US')})` }, now); } catch (e) { keep.push(c); retry = true; }
+    }
+    st.cashouts = keep;
+    await this.ctx.storage.put('st', st);
+    let wake = E.nextWake(st);
+    if (retry) wake = wake ? Math.min(wake, now + 10000) : now + 10000;
+    if (st.cfg.open && st.cfg.mode === 'points') { const end = monthWindow(now).end; wake = wake ? Math.min(wake, end + 1000) : end + 1000; }
+    if (wake) await this.ctx.storage.setAlarm(Math.max(wake, now + 50));
+    else await this.ctx.storage.deleteAlarm();
+  }
+}
+
+export default {
+  async fetch() { return new Response('Not found', { status: 404 }); },
+};
