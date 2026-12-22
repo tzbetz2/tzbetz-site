@@ -22,13 +22,15 @@ function monthWindow(now) {
 const pointsOpen = (now) => now >= zonedMidnight(POINTS_START[0], POINTS_START[1] - 1, POINTS_START[2], TZ).getTime();
 function rid(n = 9) { const a = new Uint8Array(n); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/[+/=]/g, (c) => ({ '+': '-', '/': '_', '=': '' }[c])); }
 function rand(n) { const a = new Uint32Array(1); const lim = Math.floor(0x100000000 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; }
+const REACTIONS = ['\u{1F602}', '\u{1F525}', '\u{1F60E}', '\u{1F62D}', '\u{1F480}', '\u{1F44F}', '\u{1F911}', '\u{1F64F}'];
 const int = (v) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) : NaN);
 
 export class PokerTable extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.st = null;
+    this.st = null; this.chat = []; this.muted = []; this.gap = new Map();
     ctx.blockConcurrencyWhile(async () => { this.st = (await ctx.storage.get('st')) || E.freshState();
+      const cs = await ctx.storage.get('chat'); if (cs && Array.isArray(cs.msgs)) { this.chat = cs.msgs.slice(-40); this.muted = Array.isArray(cs.muted) ? cs.muted : []; }
       if (E.fixSeats(this.st, Date.now())) {
         for (const c of this.st.cashouts) if (!c.ref) c.ref = 'poker-out:' + rid();
         await ctx.storage.put('st', this.st);
@@ -46,7 +48,7 @@ export class PokerTable extends DurableObject {
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(user && user.uid ? { uid: String(user.uid), name: String(user.name || 'Player').slice(0, 24), avatar: user.avatar || null, admin: Boolean(user.admin) } : null);
-    this.send(server);
+    this.send(server, { t: 'chatlog', msgs: this.chat, muted: this.isMuted(user && user.uid) });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -74,6 +76,7 @@ export class PokerTable extends DurableObject {
     let err = null, ok = null;
     const needUser = () => { if (!u) { err = 'Log in on tzbetz.net to play'; return false; } return true; };
     const host = () => { if (!u || !u.admin) { err = 'Only the host can do that'; return false; } return true; };
+    if (m.t === 'chat' || m.t === 'emoji' || m.t === 'mute') { await this.social(ws, u, m, now); return; }
     E.tick(st, now, rand);
     switch (m.t) {
       case 'sit': {
@@ -123,7 +126,7 @@ export class PokerTable extends DurableObject {
         if (!(minBuy >= MIN_BUY && maxBuy >= minBuy && maxBuy <= 1000000)) { err = `Buy-in must be at least ${MIN_BUY} and max can't be below min`; break; }
         if (!(actionSec >= 10 && actionSec <= 90)) { err = 'Timer must be 10 to 90 seconds'; break; }
         err = E.openTable(st, { mode: c.mode, sb, bb, minBuy, maxBuy, actionSec }, now);
-        if (!err) st.cfg.month = monthWindow(now).start;
+        if (!err) { st.cfg.month = monthWindow(now).start; this.chat = []; this.muted = []; await this.saveChat(); this.sendAll({ t: 'chatlog', msgs: [] }); }
         break;
       }
       case 'close': if (host()) err = E.closeTable(st, now); break;
@@ -136,6 +139,7 @@ export class PokerTable extends DurableObject {
         err = E.setBlinds(st, sb, bb);
         break;
       }
+      case 'show': if (needUser()) err = E.showCards(st, u.uid, m.which === 'both' ? 'both' : int(m.which)); break;
       case 'kick': if (host()) err = E.kick(st, int(m.seat), now); break;
       case 'bot': {
         if (!host()) break;
@@ -154,6 +158,50 @@ export class PokerTable extends DurableObject {
     if (err) this.send(ws, { t: 'err', msg: err });
     else if (ok) this.send(ws, ok);
     this.broadcast();
+  }
+
+  // ---------- table chat and reactions (kept light: no table save, no full state push) ----------
+  isMuted(uid) { return Boolean(uid) && this.muted.includes(String(uid)); }
+  async saveChat() { try { await this.ctx.storage.put('chat', { msgs: this.chat.slice(-40), muted: this.muted.slice(-200) }); } catch (e) {} }
+  sendAll(obj) { const s = JSON.stringify(obj); for (const w of this.ctx.getWebSockets()) { try { w.send(s); } catch (e) {} } }
+  tooFast(uid, kind, ms, now) { const k = uid + ':' + kind, last = this.gap.get(k) || 0; if (now - last < ms) return true; this.gap.set(k, now); if (this.gap.size > 500) this.gap.clear(); return false; }
+
+  async social(ws, u, m, now) {
+    const fail = (msg) => { try { ws.send(JSON.stringify({ t: 'err', msg })); } catch (e) {} };
+    if (!u) return fail('Log in on tzbetz.net to chat');
+    if (m.t === 'mute') {
+      if (!u.admin) return fail('Only the host can do that');
+      const target = String(m.uid || '').slice(0, 64);
+      if (!target || target === u.uid) return;
+      const on = Boolean(m.on);
+      this.muted = this.muted.filter((x) => x !== target);
+      if (on) this.muted.push(target);
+      await this.saveChat();
+      for (const w of this.ctx.getWebSockets()) { const x = this.who(w); if (x && x.uid === target) { try { w.send(JSON.stringify({ t: 'muted', on })); } catch (e) {} } }
+      try { ws.send(JSON.stringify({ t: 'ok', what: on ? 'muted' : 'unmuted' })); } catch (e) {}
+      return;
+    }
+    if (m.t === 'chat') {
+      if (this.isMuted(u.uid)) return fail('The host has muted you in chat');
+      let text = String(m.text == null ? '' : m.text).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+      if (!text) return;
+      if (/https?:|www\.|[a-z0-9-]{2,}\.(com|net|org|gg|tv|io|ly|co|me|xyz|bet|casino|cc)\b/i.test(text)) return fail('Links are not allowed in table chat');
+      if (this.tooFast(u.uid, 'chat', 1200, now)) return fail('Slow down a little');
+      const msg = { id: now.toString(36) + rid(3), uid: u.uid, name: u.name, avatar: u.avatar || null, host: Boolean(u.admin), text, at: now, seat: E.seatOf(this.st, u.uid) };
+      this.chat.push(msg); if (this.chat.length > 40) this.chat.splice(0, this.chat.length - 40);
+      await this.saveChat();
+      this.sendAll({ t: 'chat', m: msg });
+      return;
+    }
+    if (m.t === 'emoji') {
+      const e = String(m.e || '');
+      if (!REACTIONS.includes(e)) return;
+      const seat = E.seatOf(this.st, u.uid);
+      if (seat === -1) return fail('Take a seat to send reactions');
+      if (this.isMuted(u.uid)) return;
+      if (this.tooFast(u.uid, 'emoji', 900, now)) return;
+      this.sendAll({ t: 'react', seat, uid: u.uid, e, at: now });
+    }
   }
 
   async webSocketClose(ws, code) { try { ws.close(code, 'bye'); } catch (e) {} }

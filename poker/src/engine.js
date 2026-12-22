@@ -7,7 +7,7 @@ const SUITS = 'shdc';
 const RANK_NAME = { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
 const PLURAL = (v) => (v === 6 ? 'Sixes' : RANK_NAME[v] + 's');
 const BUST_MS = 3 * 60000; // out of chips and no add-on for 3 minutes = stood up
-const PAUSE = { street: 900, runout: 1300, showdown: 5500, uncontested: 2500, between: 3000, firstStart: 5000 };
+const PAUSE = { street: 900, runout: 1300, showdown: 5500, uncontested: 4000, between: 3000, firstStart: 5000 };
 
 // ---------- cards ----------
 export function newDeck(rand) {
@@ -128,6 +128,27 @@ export function stand(st, uid, now) {
     return null;
   }
   cashOut(st, s);
+  return null;
+}
+
+const SUIT_SYM = { s: '\u2660', h: '\u2665', d: '\u2666', c: '\u2663' };
+const cardTxt = (c) => (c[0] === 'T' ? '10' : c[0]) + SUIT_SYM[c[1]];
+
+// After a hand is over, anyone who was dealt in can turn one or both of their cards face up for the table.
+export function showCards(st, uid, which) {
+  const s = seatOf(st, uid), h = st.hand;
+  if (s === -1) return 'You are not seated';
+  if (!h || h.stage !== 'done' || !h.p[s]) return 'You can show your cards once the hand is over';
+  if (h.shown && h.shown[s]) return null; // already face up at the showdown
+  const idx = which === 'both' ? [0, 1] : (which === 0 || which === 1) ? [which] : null;
+  if (!idx) return 'Pick which card to show';
+  if (!h.reveal) h.reveal = {};
+  const cur = h.reveal[s] || [false, false];
+  const fresh = idx.filter((i) => !cur[i]);
+  if (!fresh.length) return null;
+  fresh.forEach((i) => { cur[i] = true; });
+  h.reveal[s] = cur;
+  say(st, `${st.seats[s].name} shows ${fresh.map((i) => cardTxt(h.p[s].cards[i])).join(' ')}`);
   return null;
 }
 
@@ -532,7 +553,7 @@ export function view(st, uid, now) {
     return {
       name: x.name, avatar: x.avatar, bot: Boolean(x.bot), stack: x.stack, sitOut: x.sitOut, leaving: x.leaving, bustAt: x.stack === 0 && x.bustedAt ? x.bustedAt + BUST_MS : 0,
       inHand: Boolean(pl), folded: Boolean(pl && pl.folded), allin: Boolean(pl && pl.allin), bet: pl ? pl.bet : 0,
-      cards: pl ? (showCards ? pl.cards : pl.cards.map(() => null)) : [],
+      cards: pl ? pl.cards.map((c, i) => (showCards || (h.reveal && h.reveal[s] && h.reveal[s][i]) ? c : null)) : [],
     };
   });
   const L = me !== -1 ? legal(st, me) : null;
@@ -543,6 +564,8 @@ export function view(st, uid, now) {
     seats, me, button: st.button, handNo: st.handNo,
     hand: h ? { id: h.id, board: h.board, stage: h.stage, toAct: h.toAct, deadline: h.deadline, pot: potTotal(st) - Object.values(h.p).reduce((t, p) => t + p.bet, 0), total: potTotal(st), sb: h.sbSeat, bb: h.bbSeat } : null,
     legal: L, best,
+    canShow: Boolean(me !== -1 && h && h.stage === 'done' && h.p[me] && !(h.shown && h.shown[me])),
+    revealed: me !== -1 && h && h.reveal && h.reveal[me] ? h.reveal[me] : [false, false],
     nextHandAt: st.nextHandAt,
     last: st.last && (!h || h.stage === 'done') ? st.last : null,
     log: st.log.slice(-14),

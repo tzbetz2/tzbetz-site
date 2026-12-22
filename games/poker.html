@@ -44,6 +44,42 @@ html.embed .logo{display:none}
 .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-8px);z-index:50;max-width:min(92vw,460px);padding:10px 16px;border-radius:12px;background:#2A1520;border:1px solid var(--red);color:#fff;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast.good{background:#14261A;border-color:var(--green)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.snd{position:relative}
+.badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:800 11px/18px var(--mono);font-style:normal;text-align:center}
+#bubbles{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
+.bub{position:absolute;max-width:170px;padding:6px 10px;border-radius:12px;background:#fff;color:#14111C;font-size:12px;font-weight:700;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.45);animation:bubin .22s ease-out,bubout .4s ease-in 4.6s forwards;word-break:break-word}
+.bub::after{content:'';position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.bub.below::after{bottom:auto;top:-5px}
+.bub.hostb{background:var(--gold)}.bub.hostb::after{background:var(--gold)}
+.emo{position:absolute;font-size:34px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));animation:emofloat 2.3s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes bubin{from{opacity:0;margin-top:8px}to{opacity:1;margin-top:0}}
+@keyframes bubout{to{opacity:0}}
+@keyframes emofloat{0%{opacity:0;transform:translate(-50%,0) scale(.4)}12%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}25%{transform:translate(-50%,-22px) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-96px) scale(1)}}
+.chatp{position:absolute;left:6px;bottom:6px;z-index:30;width:min(330px,calc(100% - 12px));height:min(300px,72%);display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:14px;background:rgba(18,16,26,.97);box-shadow:0 14px 40px rgba(0,0,0,.6);overflow:hidden}
+.chatp[hidden]{display:none}
+.chath{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.chx{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:16px}
+.chatl{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.35;overscroll-behavior:contain}
+.cm{word-break:break-word}.cm .cn{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--lav)}.cm.me .cn{color:var(--gold)}
+.cm .hb{display:inline-block;margin-right:5px;padding:0 5px;border-radius:5px;background:var(--gold);color:#16120A;font-size:10px;font-weight:900;vertical-align:1px}
+.chate{margin:auto;color:var(--dim);font-size:13px;text-align:center}
+.chatf{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chatf input{flex:1;min-width:0;min-height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);font-size:16px}
+.chatf .btn{min-height:42px;padding:0 14px}
+.emot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:30;display:flex;gap:2px;padding:6px 8px;border:1px solid var(--line2);border-radius:999px;background:rgba(18,16,26,.97);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.emot[hidden]{display:none}
+.emot button{width:clamp(34px,10.4vw,44px);height:clamp(34px,10.4vw,44px);border:0;border-radius:50%;background:transparent;font-size:clamp(20px,6vw,26px);line-height:1}
+.emot button:hover,.emot button:active{background:var(--s3)}
+.showrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.showrow button{min-height:40px;padding:0 12px;border:1px solid var(--gold);border-radius:10px;background:transparent;color:var(--gold);font-size:13px;font-weight:800}
+.showrow button:hover{background:rgba(255,200,61,.12)}
+html.land .chatp{top:6px;height:auto;width:min(300px,50%)}
+html.land .chath{padding:2px 6px 2px 10px}html.land .chx{width:30px;height:30px}
+html.land .chatl{padding:5px 8px;font-size:12px;gap:3px}
+html.land .chatf{padding:5px;gap:5px}html.land .chatf input{min-height:36px}html.land .chatf .btn{min-height:36px;padding:0 12px}
+html.land #aWait.pa #waitTxt,html.land #aWait.pa .besthand,html.land #aWait.pa .showrow .wait{display:none}
+html.land #aWait.pa{flex:0 0 auto}
+html.land .showrow button{min-height:40px;font-size:14px}
 </style>
 <div class="bar">
   <div class="logo">TZ<span>BETZ</span> Hold'em</div>
@@ -52,6 +88,8 @@ html.embed .logo{display:none}
   <span class="sp"></span>
   <span class="chip balchip" id="balChip" hidden>Points <b id="balTxt">0</b></span>
   <span class="chip" id="watchChip" title="People here">👁 <b id="watchN">0</b></span>
+  <button class="ghost snd" id="chatBtn" type="button" aria-label="Table chat" aria-expanded="false"><span aria-hidden="true">💬</span><i class="badge" id="chatBadge" hidden>0</i></button>
+  <button class="ghost snd" id="emoBtn" type="button" aria-label="Send a reaction" aria-expanded="false"><span aria-hidden="true">😀</span></button>
   <button class="ghost snd" id="snd" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndOff" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></button>
   <button class="ghost" id="hostBtn" type="button" hidden aria-expanded="false" aria-controls="hostPanel">Host controls</button>
 </div>
@@ -185,6 +223,13 @@ html.embed .logo{display:none}
     <div class="msg" id="tmsg" hidden></div>
   </div>
   <div id="seats"></div>
+  <div id="bubbles" aria-hidden="true"></div>
+  <section class="chatp" id="chatP" hidden aria-label="Table chat">
+    <div class="chath"><b>Table chat</b><span class="sp"></span><button class="chx" id="chatX" type="button" aria-label="Close chat">✕</button></div>
+    <div class="chatl" id="chatL" aria-live="polite"></div>
+    <form class="chatf" id="chatF" autocomplete="off"><input id="chatI" maxlength="140" placeholder="Say something…" enterkeyhint="send" aria-label="Chat message"><button class="btn gold" type="submit">Send</button></form>
+  </section>
+  <div class="emot" id="emoT" hidden role="group" aria-label="Reactions"></div>
   <div class="cd" id="cd" hidden aria-live="polite"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="prog" id="cdProg" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg><div class="in"><span class="num" id="cdNum">5</span><span class="lbl" id="cdLbl">Game starting</span></div></div>
 </div>
 
@@ -215,7 +260,7 @@ html.land .preact button{min-height:40px;font-size:14px}
 @media (max-width:385px){.tablewrap{aspect-ratio:1/1.05}.felt{inset:12% 17%}.raisebox input[type=number]{width:90px;min-height:40px}.pre button{min-height:34px;padding:0 8px;font-size:12px}.abtn{min-height:46px;font-size:15px}}
 </style>
 <section class="act" id="act" hidden aria-label="Your actions">
-  <div class="arow" id="aWait"><span class="wait" id="waitTxt"></span><span class="sp"></span><span class="preact" id="preAct" hidden><button type="button" data-pa="cf" aria-pressed="false">Check / Fold</button><button type="button" data-pa="any" aria-pressed="false">Call any</button></span><span class="besthand" id="bestTxt"></span></div>
+  <div class="arow" id="aWait"><span class="wait" id="waitTxt"></span><span class="sp"></span><span class="showrow" id="showRow" hidden><span class="wait">Show:</span><button type="button" data-show="0">1st card</button><button type="button" data-show="1">2nd card</button><button type="button" data-show="both">Both</button></span><span class="preact" id="preAct" hidden><button type="button" data-pa="cf" aria-pressed="false">Check / Fold</button><button type="button" data-pa="any" aria-pressed="false">Call any</button></span><span class="besthand" id="bestTxt"></span></div>
   <div id="aTurn" hidden>
     <div class="raisebox" id="raiseBox">
       <div class="pre" id="pre"></div>
@@ -399,7 +444,11 @@ function connect() {
     let m; try { m = JSON.parse(e.data); } catch (x) { return; }
     if (m.t === 'state') { offset = m.now - Date.now(); const prev = S; S = m; render(prev); }
     else if (m.t === 'err') toast(m.msg);
-    else if (m.t === 'ok') { if (m.what === 'sat') { toast('You\'re seated. Good luck!', true); refreshMeSoon(); } if (m.what === 'added') { toast('Chips added', true); refreshMeSoon(); } }
+    else if (m.t === 'chatlog') { chat = (m.msgs || []).slice(-40); iMuted = Boolean(m.muted); unread = 0; paintChat(); }
+    else if (m.t === 'chat') chatIn(m.m);
+    else if (m.t === 'react') reactIn(m);
+    else if (m.t === 'muted') { iMuted = Boolean(m.on); paintChat(); toast(m.on ? 'The host muted you in chat' : 'You can chat again', !m.on); }
+    else if (m.t === 'ok') { if (m.what === 'sat') { toast('You\'re seated. Good luck!', true); refreshMeSoon(); } if (m.what === 'added') { toast('Chips added', true); refreshMeSoon(); } if (m.what === 'muted') toast('Muted until the table closes', true); if (m.what === 'unmuted') toast('Unmuted', true); }
   };
   ws.onclose = () => {
     clearInterval(pingT); $('tStatus').classList.remove('on');
@@ -512,7 +561,7 @@ function render(prev) {
     const turn = h && h.toAct === i;
     const cls = ['seat', p.ny < -0.5 ? 'up' : '', turn ? 'turn' : '', x.folded ? 'folded' : '', x.sitOut || x.stack === 0 && !x.inHand ? 'out' : '', i === me ? 'me' : '', winners[i] ? 'winner' : ''].join(' ');
     const showCards = x.inHand && x.cards.length;
-    const cards = showCards ? x.cards.map((c, ci) => cardHtml(c, (dealing(i, ci) ? 'wait ' : '') + ((winCards.size && c && !winCards.has(c) && winners[i]) ? 'dimc' : (c && winCards.has(c) && winners[i] ? 'win' : '')))).join('') : '';
+    const cards = showCards ? x.cards.map((c, ci) => cardHtml(c, (dealing(i, ci) ? 'wait ' : '') + (c && prev && prev.hand && h && prev.hand.id === h.id && prev.seats[i] && prev.seats[i].cards[ci] === null && i !== me ? 'new ' : '') + ((winCards.size && c && !winCards.has(c) && winners[i]) ? 'dimc' : (c && winCards.has(c) && winners[i] ? 'win' : '')))).join('') : '';
     const tag = winners[i] ? `<span class="tag win">+${fmt(winners[i].amount)}</span>` : x.allin ? '<span class="tag allin">ALL IN</span>' : x.folded ? '<span class="tag">FOLD</span>' : x.sitOut ? '<span class="tag">AWAY</span>' : x.leaving ? '<span class="tag">LEAVING</span>' : (x.stack === 0 && !x.inHand) ? '<span class="tag">BUSTED</span>' : '';
     const av = x.avatar ? `<img src="${esc(x.avatar)}" alt="" referrerpolicy="no-referrer">` : esc((x.name || '?').slice(0, 1).toUpperCase());
     const handName = winners[i] && winners[i].hand ? `<span class="hand-label">${esc(winners[i].hand)}</span>` : '';
@@ -549,6 +598,7 @@ function render(prev) {
   $('logList').scrollTop = 1e6;
 
   renderActions();
+  if (!prev || Boolean(prev.you) !== Boolean(s.you)) paintChat();
   startDeal(prev);
   chipFx(prev, oldBets);
   sounds(prev);
@@ -687,10 +737,16 @@ function renderActions() {
   const inThisHand = h && x.inHand && h.stage !== 'done';
   $('bAdd').hidden = inThisHand || x.stack >= s.cfg.maxBuy;
   $('bSitOut').textContent = x.sitOut ? 'I\'m back' : 'Sit out next hand';
+  // show your cards once the hand is over
+  const rv = s.revealed || [false, false];
+  $('showRow').hidden = !(s.canShow && !(rv[0] && rv[1]));
+  $('showRow').querySelectorAll('button').forEach((b) => { const w = b.dataset.show; b.hidden = (w === '0' && rv[0]) || (w === '1' && rv[1]) || (w === 'both' && (rv[0] || rv[1])); });
+  $('aWait').classList.toggle('pa', !$('showRow').hidden);
   // pre-action: tick Check/Fold or Call any while someone else is acting; it fires the moment it's your turn
   const canPre = Boolean(!L && h && x.inHand && !x.folded && !x.allin && h.stage !== 'done' && h.toAct >= 0 && h.toAct !== me);
   if (preHand !== (h ? h.id : 0) || (!canPre && !L)) { preAct = null; preHand = h ? h.id : 0; }
   $('preAct').hidden = !canPre;
+  $('aWait').classList.toggle('pa', !$('showRow').hidden || canPre);
   document.querySelectorAll('#preAct button').forEach((b) => { const on = b.dataset.pa === preAct; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   if (L && preAct && h) {
     const mode = preAct; preAct = null;
@@ -730,6 +786,7 @@ function stepRaise(dir) { const L = S && S.legal; if (!L) return; const st = Mat
 $('rMinus').addEventListener('click', () => stepRaise(-1));
 $('rPlus').addEventListener('click', () => stepRaise(1));
 $('pre').addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const L = S.legal; raiseTo = Math.max(L.minTo, Math.min(L.maxTo, Number(b.dataset.to))); $('rSlider').value = raiseTo; $('rAmt').value = raiseTo; paintRaise(); });
+$('showRow').addEventListener('click', (e) => { const b = e.target.closest('[data-show]'); if (!b) return; SND.unlock(); const w = b.dataset.show; send({ t: 'show', which: w === 'both' ? 'both' : Number(w) }); });
 $('preAct').addEventListener('click', (e) => { const b = e.target.closest('[data-pa]'); if (!b) return; SND.unlock(); preAct = preAct === b.dataset.pa ? null : b.dataset.pa; renderActions(); });
 const doAct = (action, to) => { SND.unlock(); send({ t: 'act', action, to }); };
 $('bFold').addEventListener('click', () => { const L = S && S.legal; if (L && L.canCheck && !confirmFold) { confirmFold = true; $('bFold').textContent = 'Fold? Tap again'; setTimeout(() => { confirmFold = false; $('bFold').textContent = 'Fold'; }, 2500); return; } confirmFold = false; $('bFold').textContent = 'Fold'; doAct('fold'); });
@@ -745,6 +802,63 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'f') $('bFold').click(); else if (k === 'c') $('bCall').click(); else if (k === 'r' && S.legal.canRaise) $('bRaise').click();
 });
+
+// ---------- table chat, reactions and speech bubbles ----------
+const EMOJIS = ['\u{1F602}', '\u{1F525}', '\u{1F60E}', '\u{1F62D}', '\u{1F480}', '\u{1F44F}', '\u{1F911}', '\u{1F64F}'];
+let chat = [], unread = 0, iMuted = false, muteSure = '';
+$('emoT').innerHTML = EMOJIS.map((e) => `<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('');
+const chatOpen = () => !$('chatP').hidden;
+function paintChat() {
+  const L = $('chatL'), stick = L.scrollTop + L.clientHeight >= L.scrollHeight - 30;
+  const admin = Boolean(S && S.you && S.you.admin), mine = S && S.you ? S.you.uid : '';
+  L.innerHTML = chat.length ? chat.map((c) => `<div class="cm${c.uid === mine ? ' me' : ''}">${c.host ? '<span class="hb">HOST</span>' : ''}${admin && c.uid !== mine ? `<button class="cn" type="button" data-mute="${esc(c.uid)}" data-nm="${esc(c.name)}">${esc(c.name)}</button>` : `<b class="cn" style="font-weight:800">${esc(c.name)}</b>`} ${esc(c.text)}</div>`).join('') : '<div class="chate">No messages yet. Say hi!</div>';
+  if (stick || chatOpen() === false) L.scrollTop = L.scrollHeight;
+  const logged = Boolean(S && S.you);
+  $('chatI').disabled = !logged || iMuted;
+  $('chatI').placeholder = !logged ? 'Log in to chat' : iMuted ? 'The host muted you' : 'Say something…';
+  $('chatF').querySelector('button').disabled = !logged || iMuted;
+  $('chatBadge').hidden = !unread; $('chatBadge').textContent = unread > 9 ? '9+' : String(unread);
+}
+function setChat(open) {
+  $('chatP').hidden = !open; $('chatBtn').setAttribute('aria-expanded', String(open));
+  if (open) { unread = 0; $('emoT').hidden = true; $('emoBtn').setAttribute('aria-expanded', 'false'); paintChat(); $('chatL').scrollTop = $('chatL').scrollHeight; if (!matchMedia('(pointer:coarse)').matches) $('chatI').focus(); }
+  else paintChat();
+}
+$('chatBtn').addEventListener('click', () => setChat(!chatOpen()));
+$('chatX').addEventListener('click', () => setChat(false));
+$('chatF').addEventListener('submit', (e) => { e.preventDefault(); const v = $('chatI').value.trim(); if (!v) return; send({ t: 'chat', text: v }); $('chatI').value = ''; });
+$('chatL').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mute]'); if (!b) return; const u = b.dataset.mute;
+  if (muteSure !== u) { muteSure = u; toast(`Tap ${b.dataset.nm} again to mute them in chat`); setTimeout(() => { if (muteSure === u) muteSure = ''; }, 3000); return; }
+  muteSure = ''; send({ t: 'mute', uid: u, on: true });
+});
+$('emoBtn').addEventListener('click', () => { if (!S || S.me < 0) { toast('Take a seat to send reactions'); return; } const open = $('emoT').hidden; $('emoT').hidden = !open; $('emoBtn').setAttribute('aria-expanded', String(open)); if (open) setChat(false); });
+$('emoT').addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if (!b) return; send({ t: 'emoji', e: b.dataset.e }); $('emoT').hidden = true; $('emoBtn').setAttribute('aria-expanded', 'false'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setChat(false); $('emoT').hidden = true; } });
+function chatIn(m) {
+  if (!m) return;
+  chat.push(m); if (chat.length > 40) chat.shift();
+  const mine = S && S.you && S.you.uid === m.uid;
+  if (!chatOpen() && !mine) unread++;
+  paintChat();
+  if (m.seat >= 0 && S && S.seats[m.seat] && S.seats[m.seat].name === m.name) bubbleAt(m.seat, m.text.length > 70 ? m.text.slice(0, 68) + '…' : m.text, false, m.host);
+}
+function reactIn(m) { if (m.seat >= 0 && S && S.seats[m.seat]) bubbleAt(m.seat, m.e, true); }
+// bubbles hang above the player's cards (below their name tag for seats at the top of the table)
+function bubbleAt(seat, text, isEmoji, host) {
+  const tw = $('tablewrap'), el = document.querySelector(`[data-seat="${seat}"]`); if (!el || document.hidden) return;
+  const tr = tw.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const cx = Math.max(70, Math.min(tr.width - 70, r.left - tr.left + r.width / 2)), top = r.top - tr.top, below = top < 56;
+  const b = document.createElement('div');
+  if (isEmoji) { b.className = 'emo'; b.textContent = text; b.style.setProperty('--dx', (Math.random() * 30 - 15).toFixed(0) + 'px'); b.style.left = cx + 'px'; b.style.top = (below ? r.bottom - tr.top + 24 : top - 6) + 'px'; b.style.transform = 'translate(-50%,0)'; setTimeout(() => b.remove(), 2500); }
+  else {
+    b.className = 'bub' + (host ? ' hostb' : '') + (below ? ' below' : ''); b.textContent = text; b.style.left = cx + 'px';
+    if (below) { b.style.top = (r.bottom - tr.top + 8) + 'px'; b.style.transform = 'translate(-50%,0)'; } else { b.style.top = (top - 6) + 'px'; b.style.transform = 'translate(-50%,-100%)'; }
+    document.querySelectorAll('#bubbles .bub').forEach((o) => { if (o.dataset.seat === String(seat)) o.remove(); });
+    b.dataset.seat = String(seat); setTimeout(() => b.remove(), 5100);
+  }
+  $('bubbles').appendChild(b);
+}
 
 // ---------- sit / buy-in ----------
 let buySeat = -1, buyMode = 'sit';
