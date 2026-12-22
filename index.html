@@ -473,6 +473,60 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 }
 @media (prefers-reduced-motion:reduce){.pod,.poddots i{transition:none}}
 @media (min-width:821px){ .navright .pill.live-m{display:none} }
+
+/* ---- motion: hero, buttons, podium (all CSS; switched off for people who prefer reduced motion) ---- */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.herowrap::before,.herowrap::after{content:'';position:absolute;z-index:0;border-radius:50%;pointer-events:none}
+.herowrap::before{width:760px;height:760px;left:-240px;top:-280px;background:radial-gradient(circle,rgba(124,92,255,.30),rgba(124,92,255,0) 64%);animation:aur1 17s ease-in-out infinite alternate}
+.herowrap::after{width:680px;height:680px;right:6%;bottom:-340px;background:radial-gradient(circle,rgba(255,201,60,.17),rgba(255,201,60,0) 64%);animation:aur2 21s ease-in-out infinite alternate}
+@keyframes aur1{to{transform:translate(180px,80px) scale(1.18)}}
+@keyframes aur2{to{transform:translate(-220px,-60px) scale(1.22)}}
+.herologo{animation:logobreath 10s ease-in-out infinite}
+@keyframes logobreath{50%{opacity:.2;transform:scale(1.04) rotate(2.5deg)}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hero h1 span{background:linear-gradient(100deg,#FFC93C 0%,#FFC93C 42%,#FFF4C4 50%,#FFC93C 58%,#FFC93C 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 22px rgba(255,201,60,.32));animation:paidshine 5s linear infinite}
+}
+@keyframes paidshine{from{background-position:130% 0}to{background-position:-30% 0}}
+.coins{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.coins i{position:absolute;bottom:-40px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#FFF4C4 0 20%,#FFC93C 21% 58%,#B8860B 59%);box-shadow:0 0 14px rgba(255,201,60,.55);opacity:0;animation:coinrise var(--d) linear var(--l) infinite}
+@keyframes coinrise{0%{transform:translate3d(0,0,0) rotateY(0);opacity:0}10%{opacity:.85}85%{opacity:.5}100%{transform:translate3d(var(--dx,30px),-700px,0) rotateY(900deg);opacity:0}}
+.btn-signup{position:relative;overflow:hidden;box-shadow:0 10px 34px rgba(124,92,255,.38);animation:ctaring 2.8s ease-out infinite}
+.btn-signup::after,.hbtn:not(.in)::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:shine 4.6s ease-in-out infinite;pointer-events:none}
+.hbtn{position:relative;overflow:hidden}
+.hbtn:not(.in)::after{animation-duration:7s;animation-delay:1.5s}
+.btn-signup span{display:inline-block;animation:nudge 1.7s ease-in-out infinite}
+@keyframes ctaring{0%{box-shadow:0 10px 34px rgba(124,92,255,.38),0 0 0 0 rgba(124,92,255,.6)}70%,100%{box-shadow:0 10px 34px rgba(124,92,255,.38),0 0 0 20px rgba(124,92,255,0)}}
+@keyframes shine{0%,55%{left:-60%}100%{left:140%}}
+@keyframes nudge{50%{transform:translateX(5px)}}
+.pod .spk{display:none}
+@media (min-width:821px){
+  .pod{position:relative;transition:transform .28s ease,box-shadow .28s ease}
+  .pod:hover{transform:translateY(-7px)}
+}
+.pod.first{animation:goldglow 3.4s ease-in-out infinite}
+.pod.second{animation:silverglow 4.8s ease-in-out infinite}
+.pod.third{animation:bronzeglow 4.8s ease-in-out infinite .6s}
+@keyframes goldglow{0%,100%{box-shadow:0 0 0 1px rgba(255,201,60,.25),0 16px 48px rgba(255,201,60,.2)}50%{box-shadow:0 0 0 1px rgba(255,201,60,.6),0 18px 78px rgba(255,201,60,.42)}}
+@keyframes silverglow{0%,100%{box-shadow:0 12px 32px rgba(217,214,227,.08)}50%{box-shadow:0 12px 44px rgba(217,214,227,.22)}}
+@keyframes bronzeglow{0%,100%{box-shadow:0 12px 32px rgba(217,154,91,.12)}50%{box-shadow:0 12px 46px rgba(217,154,91,.3)}}
+.pod.first::before{content:'';position:absolute;inset:-1px;border-radius:19px;padding:2px;background:conic-gradient(from var(--ang),transparent 0 68%,rgba(255,232,150,.95) 86%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:angspin 5s linear infinite;pointer-events:none}
+@keyframes angspin{to{--ang:360deg}}
+.pod.first .crown{animation:crownfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 0 9px rgba(255,201,60,.8))}
+@keyframes crownfloat{50%{transform:translateY(-5px)}}
+.pod.first .spk{display:block;position:absolute;color:#FFE9A0;font-size:18px;line-height:1;text-shadow:0 0 8px rgba(255,201,60,.9);opacity:0;animation:twinkle 2.8s ease-in-out infinite;pointer-events:none}
+.pod.first .spk.s1{top:14%;left:30%}.pod.first .spk.s2{top:10%;right:28%;animation-delay:.9s;font-size:14px}.pod.first .spk.s3{top:30%;left:16%;animation-delay:1.7s;font-size:13px}.pod.first .spk.s4{top:26%;right:15%;animation-delay:2.2s}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.15) rotate(40deg)}70%{opacity:.2;transform:scale(.6) rotate(80deg)}}
+@media (max-width:820px){
+  .herowrap::before{width:520px;height:520px;left:-200px;top:-200px}
+  .herowrap::after{width:460px;height:460px}
+  .coins i:nth-child(n+6){display:none}
+  .btn-signup{animation-duration:3.2s}
+}
+@media (prefers-reduced-motion:reduce){
+  .herowrap::before,.herowrap::after,.herologo,.hero h1 span,.btn-signup,.btn-signup::after,.hbtn::after,.btn-signup span,.pod,.pod.first::before,.pod.first .crown,.pod.first .spk{animation:none!important}
+  .coins{display:none}.pod.first .spk{display:none!important}.btn-signup::after,.hbtn::after{display:none}
+  .pod:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -515,6 +569,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 <main id="top">
   <div class="herowrap">
     <img class="herologo" src="roobet-logo.png" alt="" aria-hidden="true">
+    <div class="coins" aria-hidden="true"><i style="--x:8%;--s:14px;--d:13s;--l:0s;--dx:30px"></i><i style="--x:19%;--s:10px;--d:16s;--l:3s;--dx:-24px"></i><i style="--x:33%;--s:16px;--d:14s;--l:6s;--dx:36px"></i><i style="--x:46%;--s:11px;--d:17s;--l:1.5s;--dx:-30px"></i><i style="--x:58%;--s:13px;--d:15s;--l:8s;--dx:26px"></i><i style="--x:69%;--s:18px;--d:12s;--l:4.5s;--dx:-36px"></i><i style="--x:80%;--s:10px;--d:18s;--l:10s;--dx:22px"></i><i style="--x:90%;--s:15px;--d:14s;--l:2.5s;--dx:-28px"></i></div>
     <section class="wrap hero">
       <h1>Bet big. Get <span>paid.</span></h1>
       <p class="lede">Play on Roobet with code TZBETZ, climb the board and cash out every month.</p>
@@ -1014,7 +1069,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const pod = [['second', 1, '2ND PLACE', '#D9D6E3'], ['first', 0, '1ST PLACE', '#FFC93C'], ['third', 2, '3RD PLACE', '#D99A5B']].map(([cls, i, label, color]) => {
       const p = slot(i);
       const crown = i === 0 ? '<svg class="crown" viewBox="0 0 34 26" aria-hidden="true"><path d="M3 21 L1 6 L10 12.5 L17 2 L24 12.5 L33 6 L31 21 Z" fill="#FFC93C"/><rect x="3" y="22" width="28" height="3.5" rx="1.75" fill="#FFC93C"/></svg>' : '';
-      return `<div class="pod ${cls}">${crown}${medal(color, i + 1)}<div class="place">${label}</div>
+      const spk = i === 0 ? '<span class="spk s1" aria-hidden="true">✦</span><span class="spk s2" aria-hidden="true">✦</span><span class="spk s3" aria-hidden="true">✦</span><span class="spk s4" aria-hidden="true">✦</span>' : '';
+      return `<div class="pod ${cls}">${spk}${crown}${medal(color, i + 1)}<div class="place">${label}</div>
         <div class="nm">${p ? esc(p.name) : 'Open spot'}</div><div class="wg">${p ? usd(p.weighted) + ' weighted' : 'Be the first'}</div>
         ${i > 0 && p && top[0] ? `<div class="behind">${usd(top[0].weighted - p.weighted)} behind #1</div>` : ''}
         <div class="pz">${usd(ROOBET_PRIZES[i])}</div></div>`;
