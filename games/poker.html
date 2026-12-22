@@ -146,6 +146,7 @@ html.embed .logo{display:none}
 .sitbtn:hover{background:rgba(124,92,255,.3)}
 .empty{width:46px;height:46px;border-radius:50%;border:1px dashed var(--line2);opacity:.5}
 /* dealing */
+.flychip{position:absolute;left:0;top:0;z-index:6;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,var(--gold) 26% 60%,#B8860B 61%);box-shadow:0 1px 3px rgba(0,0,0,.6);will-change:transform,opacity}
 .flycard{position:absolute;left:0;top:0;z-index:6;pointer-events:none;will-change:transform}
 .seat .cards .card.wait{visibility:hidden}
 /* glass countdown */
@@ -200,6 +201,10 @@ html.embed .logo{display:none}
 .pre{display:flex;gap:6px;flex-wrap:wrap}
 .step{flex:none;width:40px;min-height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);font-size:20px;font-weight:800;line-height:1}
 .pre button{min-height:38px;padding:0 10px;border:1px solid var(--line2);border-radius:9px;background:var(--s2);font-size:13px;font-weight:700}
+.preact{display:flex;gap:6px;flex-wrap:wrap}
+.preact button{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);font-size:13px;font-weight:800;color:var(--ink)}
+.preact button.on{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 0 0 2px rgba(150,120,255,.35)}
+html.land .preact button{min-height:40px;font-size:14px}
 .wait{font-size:14px;color:var(--muted)}
 .wait b{color:var(--ink)}
 .mini{min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:transparent;font-size:13px;font-weight:700;color:var(--muted)}
@@ -210,7 +215,7 @@ html.embed .logo{display:none}
 @media (max-width:385px){.tablewrap{aspect-ratio:1/1.05}.felt{inset:12% 17%}.raisebox input[type=number]{width:90px;min-height:40px}.pre button{min-height:34px;padding:0 8px;font-size:12px}.abtn{min-height:46px;font-size:15px}}
 </style>
 <section class="act" id="act" hidden aria-label="Your actions">
-  <div class="arow" id="aWait"><span class="wait" id="waitTxt"></span><span class="sp"></span><span class="besthand" id="bestTxt"></span></div>
+  <div class="arow" id="aWait"><span class="wait" id="waitTxt"></span><span class="sp"></span><span class="preact" id="preAct" hidden><button type="button" data-pa="cf" aria-pressed="false">Check / Fold</button><button type="button" data-pa="any" aria-pressed="false">Call any</button></span><span class="besthand" id="bestTxt"></span></div>
   <div id="aTurn" hidden>
     <div class="raisebox" id="raiseBox">
       <div class="pre" id="pre"></div>
@@ -515,9 +520,10 @@ function render(prev) {
       <div class="cards">${cards}</div>
       <div class="plate">${tag}<div class="av">${av}</div><div class="pinfo"><span class="pname">${x.bot ? '🤖 ' : ''}${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
     </div>`;
-    if (x.bet > 0) { const b = isLand ? landSpots(p).bet : tallSide(p) ? pct(p.px - p.nx * 20, p.py + 34) : inward(p, m * 0.2 + 22); html += `<div class="bet" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
+    if (x.bet > 0) { const b = isLand ? landSpots(p).bet : tallSide(p) ? pct(p.px - p.nx * 20, p.py + 34) : inward(p, m * 0.2 + 22); html += `<div class="bet" data-bseat="${i}" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
   }
   if (s.button >= 0 && s.seats[s.button] && s.cfg.open) { const p = seatPos(s.button, rot); const d = isLand ? landSpots(p).dealer : tallSide(p) ? pct(p.px + p.nx * 22, p.py + 34) : inward(p, m * 0.11 + 18, Math.max(34, m * 0.14)); html += `<div class="dealer" style="left:${d.x}%;top:${d.y}%">D</div>`; }
+  const oldBets = captureBets();
   $('seats').innerHTML = html;
 
   // board + pot + messages
@@ -544,6 +550,7 @@ function render(prev) {
 
   renderActions();
   startDeal(prev);
+  chipFx(prev, oldBets);
   sounds(prev);
   tellHeight();
 }
@@ -596,6 +603,61 @@ function startDeal(prev) {
   });
 }
 
+// ---------- chip animations ----------
+// Bets slide from the player to their bet spot, bets sweep into the pot when a round ends, and the pot flies to the winner.
+function captureBets() {
+  const tw = $('tablewrap'); if (!tw) return {};
+  const tr = tw.getBoundingClientRect(), o = {};
+  document.querySelectorAll('#seats .bet[data-bseat]').forEach((el) => { const r = el.getBoundingClientRect(); o[el.dataset.bseat] = { x: r.left - tr.left + r.width / 2, y: r.top - tr.top + r.height / 2 }; });
+  return o;
+}
+function centerOf(el) { const tr = $('tablewrap').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - tr.left + r.width / 2, y: r.top - tr.top + r.height / 2 }; }
+function flyChip(from, to, delay, dur) {
+  const tw = $('tablewrap'), el = document.createElement('div');
+  const sz = tw.classList.contains('tiny') ? 11 : 14;
+  el.className = 'flychip'; el.style.width = el.style.height = sz + 'px';
+  tw.appendChild(el);
+  const a = el.animate([
+    { transform: `translate(${from.x - sz / 2}px, ${from.y - sz / 2}px) scale(1)`, opacity: 0 },
+    { opacity: 1, offset: 0.12 },
+    { transform: `translate(${to.x - sz / 2}px, ${to.y - sz / 2}px) scale(.95)`, opacity: 1, offset: 0.9 },
+    { transform: `translate(${to.x - sz / 2}px, ${to.y - sz / 2}px) scale(.5)`, opacity: 0 },
+  ], { duration: dur, delay, easing: 'cubic-bezier(.25,.7,.3,1)', fill: 'both' });
+  a.onfinish = () => el.remove();
+  setTimeout(() => el.remove(), dur + delay + 1500);
+}
+function chipFx(prev, oldBets) {
+  if (reduceMotion || !prev || document.hidden) return;
+  const s = S, h = s.hand, ph = prev.hand;
+  const potC = centerOf(h && !$('pot').hidden ? $('pot') : $('board'));
+  const sameHand = Boolean(ph && h && ph.id === h.id);
+  // a player puts chips in
+  s.seats.forEach((x, i) => {
+    if (!x || !x.bet) return;
+    const before = sameHand && prev.seats[i] ? prev.seats[i].bet : 0;
+    if (x.bet <= before) return;
+    const pl = document.querySelector(`[data-seat="${i}"] .plate`), bt = document.querySelector(`.bet[data-bseat="${i}"]`);
+    if (!pl || !bt) return;
+    const from = centerOf(pl), to = centerOf(bt), n = (x.bet - before) >= s.cfg.bb * 6 ? 3 : (x.bet - before) >= s.cfg.bb * 2 ? 2 : 1;
+    for (let k = 0; k < n; k++) flyChip(from, to, k * 70, 380);
+  });
+  // a round ends: bets sweep into the pot
+  if (ph && (!h || h.id === ph.id)) {
+    Object.keys(oldBets).forEach((i) => {
+      const was = prev.seats[i] ? prev.seats[i].bet : 0, now = s.seats[i] ? s.seats[i].bet : 0;
+      if (was > 0 && now < was) { const n = was >= s.cfg.bb * 6 ? 3 : was >= s.cfg.bb * 2 ? 2 : 1; for (let k = 0; k < n; k++) flyChip(oldBets[i], potC, k * 60, 520); }
+    });
+  }
+  // the pot goes to the winner
+  if (s.last && s.last.winners.length && (!prev.last || prev.last.hand !== s.last.hand)) {
+    s.last.winners.forEach((w, wi) => {
+      const pl = document.querySelector(`[data-seat="${w.seat}"] .plate`); if (!pl) return;
+      const to = centerOf(pl);
+      for (let k = 0; k < 8; k++) flyChip(potC, to, 550 + wi * 160 + k * 55, 650);
+    });
+  }
+}
+
 // ---------- center countdown ----------
 let cdLast = -1;
 function paintCountdown() {
@@ -613,7 +675,7 @@ function paintCountdown() {
 }
 
 // ---------- actions ----------
-let raiseTo = 0;
+let raiseTo = 0, preAct = null, preHand = 0;
 function renderActions() {
   const s = S, me = s.me;
   $('act').hidden = me < 0;
@@ -625,6 +687,16 @@ function renderActions() {
   const inThisHand = h && x.inHand && h.stage !== 'done';
   $('bAdd').hidden = inThisHand || x.stack >= s.cfg.maxBuy;
   $('bSitOut').textContent = x.sitOut ? 'I\'m back' : 'Sit out next hand';
+  // pre-action: tick Check/Fold or Call any while someone else is acting; it fires the moment it's your turn
+  const canPre = Boolean(!L && h && x.inHand && !x.folded && !x.allin && h.stage !== 'done' && h.toAct >= 0 && h.toAct !== me);
+  if (preHand !== (h ? h.id : 0) || (!canPre && !L)) { preAct = null; preHand = h ? h.id : 0; }
+  $('preAct').hidden = !canPre;
+  document.querySelectorAll('#preAct button').forEach((b) => { const on = b.dataset.pa === preAct; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  if (L && preAct && h) {
+    const mode = preAct; preAct = null;
+    const hid = h.id, stg = h.stage;
+    setTimeout(() => { const L2 = S && S.legal; if (!L2 || !S.hand || S.hand.id !== hid || S.hand.stage !== stg) return; doAct(mode === 'cf' ? (L2.canCheck ? 'check' : 'fold') : (L2.canCheck ? 'check' : 'call')); }, 300);
+  }
   if (!L) {
     let t = '';
     if (x.stack === 0 && !x.inHand) t = x.bustAt ? `Out of chips. Add chips or you'll stand up in ${Math.max(0, Math.ceil((x.bustAt - now()) / 1000))}s.` : 'Out of chips. Add chips to keep playing.';
@@ -658,6 +730,7 @@ function stepRaise(dir) { const L = S && S.legal; if (!L) return; const st = Mat
 $('rMinus').addEventListener('click', () => stepRaise(-1));
 $('rPlus').addEventListener('click', () => stepRaise(1));
 $('pre').addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (!b) return; const L = S.legal; raiseTo = Math.max(L.minTo, Math.min(L.maxTo, Number(b.dataset.to))); $('rSlider').value = raiseTo; $('rAmt').value = raiseTo; paintRaise(); });
+$('preAct').addEventListener('click', (e) => { const b = e.target.closest('[data-pa]'); if (!b) return; SND.unlock(); preAct = preAct === b.dataset.pa ? null : b.dataset.pa; renderActions(); });
 const doAct = (action, to) => { SND.unlock(); send({ t: 'act', action, to }); };
 $('bFold').addEventListener('click', () => { const L = S && S.legal; if (L && L.canCheck && !confirmFold) { confirmFold = true; $('bFold').textContent = 'Fold? Tap again'; setTimeout(() => { confirmFold = false; $('bFold').textContent = 'Fold'; }, 2500); return; } confirmFold = false; $('bFold').textContent = 'Fold'; doAct('fold'); });
 let confirmFold = false;
