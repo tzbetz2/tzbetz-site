@@ -527,6 +527,24 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .coins{display:none}.pod.first .spk{display:none!important}.btn-signup::after,.hbtn::after{display:none}
   .pod:hover{transform:none}
 }
+
+/* ---- motion 2: countdown digits and leaderboard rows ---- */
+.timer div{perspective:380px}
+.timer b.flip{animation:tflip .42s cubic-bezier(.2,.8,.3,1)}
+@keyframes tflip{0%{transform:translateY(-30%) rotateX(75deg);opacity:0}100%{transform:none;opacity:1}}
+.timer.urgent div{border-color:rgba(255,201,60,.5);box-shadow:0 0 16px rgba(255,201,60,.14)}
+.timer.urgent b{color:var(--gold);text-shadow:0 0 14px rgba(255,201,60,.45)}
+.timer.urgent div:last-child{animation:secpulse 1s ease-in-out infinite}
+.timer.final div{border-color:rgba(255,92,92,.55);box-shadow:0 0 18px rgba(255,92,92,.2)}
+.timer.final b{color:#FF7A7A;text-shadow:0 0 14px rgba(255,92,92,.5)}
+.timer.final div:last-child{animation-name:secpulsered}
+@keyframes secpulse{50%{box-shadow:0 0 26px rgba(255,201,60,.34)}}
+@keyframes secpulsered{50%{box-shadow:0 0 28px rgba(255,92,92,.42)}}
+.row{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),background .2s}
+.row.pre{opacity:0;transform:translateY(18px)}
+.row.pre .bar i{width:0!important}
+.bar i{transition:width 1s cubic-bezier(.2,.8,.2,1) .2s}
+@media (prefers-reduced-motion:reduce){.timer b.flip,.timer.urgent div:last-child,.timer.final div:last-child{animation:none!important}.row,.bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -963,6 +981,22 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('burgerIcon').setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
   });
 
+  // ---- motion switches (off for visitors who ask their device for less motion) ----
+  const FXON = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const flipSet = (el, v) => { if (el.textContent === v) return; el.textContent = v; if (!FXON) return; el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); };
+  // leaderboard rows slide in (and their bars fill) the first time they scroll into view
+  const fxSeen = new Set();
+  const rowIO = (FXON && 'IntersectionObserver' in window) ? new IntersectionObserver((ents) => {
+    let k = 0;
+    ents.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((e) => {
+      const r = e.target; rowIO.unobserve(r); if (r.dataset.fx) fxSeen.add(r.dataset.fx);
+      r.style.transitionDelay = (k++ * 55) + 'ms'; r.classList.remove('pre'); setTimeout(() => { r.style.transitionDelay = ''; }, 1700);
+    });
+  }, { threshold: 0.12 }) : null;
+  function fxRows(box, key) {
+    if (!rowIO || !box) return;
+    [...box.querySelectorAll('.row')].forEach((r, i) => { const id = key + ':' + i; if (fxSeen.has(id)) return; r.dataset.fx = id; r.classList.add('pre'); rowIO.observe(r); });
+  }
   // ---- countdowns (monthly race on Vancouver time / Monday week) ----
   const RACE_TZ = 'America/Vancouver';
   function tzOffsetMinutes(ts) {
@@ -1007,8 +1041,9 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   function tick() {
     const now = new Date();
     const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
-    $('tD').textContent = p2(Math.floor(t / 86400)); $('tH').textContent = p2(Math.floor(t / 3600) % 24);
-    $('tM').textContent = p2(Math.floor(t / 60) % 60); $('tS').textContent = p2(t % 60);
+    flipSet($('tD'), p2(Math.floor(t / 86400))); flipSet($('tH'), p2(Math.floor(t / 3600) % 24));
+    flipSet($('tM'), p2(Math.floor(t / 60) % 60)); flipSet($('tS'), p2(t % 60));
+    const tbox = $('tD').closest('.timer'); tbox.classList.toggle('urgent', t > 0 && t < 86400); tbox.classList.toggle('final', t > 0 && t < 3600);
     $('periodLabel').textContent = periodText(now);
     $('periodChip').textContent = periodText(now);
     const wk = raffleWeek(now);
@@ -1089,6 +1124,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <span class="r gap">${gap || '—'}</span><span class="r num wg">${p ? usd(p.weighted) : '—'}</span><span class="r pz">${usd(ROOBET_PRIZES[i])}</span></div>`;
     }
     $('lbRows').innerHTML = rows;
+    fxRows($('lbRows'), 'lb');
     if (typeof applySlots === 'function') applySlots();
   }
   function renderPoints(el, list, prizes, prefix, unit) {
@@ -1100,6 +1136,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <span class="r num">${p ? Number(p.points).toLocaleString('en-US') + ' ' + unit : '—'}</span><span class="r pz">${prefix}${prizes[i]}</span></div>`;
     }
     $(el).innerHTML = rows;
+    fxRows($(el), el);
   }
   function renderTickets() {
     const r = data && data.raffle;
