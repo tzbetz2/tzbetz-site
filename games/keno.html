@@ -195,7 +195,7 @@ header{flex-wrap:wrap}
   .fm{display:none}
   @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-3}#betField{order:-2}#rp{order:-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);align-items:end}#riskField{grid-column:auto;margin:0}#riskField label{display:none}.rp .sm{font-size:13px;padding:0 4px}.rsel{font-size:14px;padding-left:10px;padding-right:28px;background-position:right 8px center}#betField label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#betField .inp{padding-left:12px}.game{gap:8px}.panel{padding:12px;gap:8px}.big{min-height:50px}.boardwrap{gap:10px}.pay{gap:4px}.pc{padding:7px 2px 5px}}
   @media (max-width:560px){.payrow{gap:3px}.pc{padding:7px 0 5px;border-radius:7px}.pc b{font-size:10px;letter-spacing:-.6px}.pc .xl{display:none}.pc .xs{display:inline}.pc .hl{font-size:10px}.pc .hl em{display:none}.tile.hit::after{display:none}.logo small{display:none}.hist{display:none}.pw{display:none}.picks{font-size:13px}.top{flex-wrap:nowrap;gap:6px}.balbox{padding:0 10px;gap:6px}.refill{padding:0 10px;font-size:13px}.picks{white-space:nowrap}}
-  @media (max-width:560px){.board{width:84%}}
+  @media (max-width:560px){.boardwrap{padding:12px}.board{width:100%;gap:6px}.tile{aspect-ratio:1/.8;border-radius:9px}}
   @media (max-width:420px){.board{gap:5px}.payrow{gap:2px}}
   @media (max-width:385px){.pc .xs i{display:none}}
   </style>
@@ -246,7 +246,8 @@ const SND = (() => {
   return {
     get on() { return on; },
     set(v) { on = v; try { localStorage.setItem('tzbetz-keno-sound', v ? 'on' : 'off'); } catch (e) {} if (v) { ac(); tone(880, 0.07, 'triangle', 0.18, 0, 1.3); } },
-    pick(k = 0) { tone(900 * Math.pow(2, k * 1.2 / 12), 0.06, 'triangle', 0.2, 0, 1.35); },
+    pick() { tone(900, 0.06, 'triangle', 0.2, 0, 1.35); },
+    tick() { tone(1000, 0.035, 'square', 0.07); },
     unpick() { tone(620, 0.06, 'triangle', 0.15, 0, 0.7); },
     bet() { tone(180, 0.09, 'square', 0.06, 0, 2.2); tone(1200, 0.03, 'triangle', 0.06, 0.01); },
     miss() { tone(380, 0.045, 'triangle', 0.09); },
@@ -338,7 +339,7 @@ async function autoPick() {
   const quick = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (let k = 0; k < fin.length; k++) {
     if (!quick) await wait(75 + (k % 2) * 8);
-    S.picks.push(fin[k]); SND.pick(k);
+    S.picks.push(fin[k]); SND.tick();
     const t = tiles[fin[k] - 1]; t.classList.add('sel'); $('nPicked').textContent = S.picks.length;
   }
   picking = false; save(); paint();
