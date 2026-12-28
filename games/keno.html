@@ -195,6 +195,7 @@ header{flex-wrap:wrap}
   .fm{display:none}
   @media (max-width:860px){.game{grid-template-columns:1fr;gap:10px}.boardwrap{order:-1;padding:12px;gap:12px}.board{gap:6px}.tile{border-radius:10px}.res{min-width:180px}.res b{font-size:32px}.boardwrap .fair{display:none}.fm{display:block}.panel{padding:14px;gap:12px}#play{order:-3}#betField{order:-2}#rp{order:-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);align-items:end}#riskField{grid-column:auto;margin:0}#riskField label{display:none}.rp .sm{font-size:13px;padding:0 4px}.rsel{font-size:14px;padding-left:10px;padding-right:28px;background-position:right 8px center}#betField label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#betField .inp{padding-left:12px}.game{gap:8px}.panel{padding:12px;gap:8px}.big{min-height:50px}.boardwrap{gap:10px}.pay{gap:4px}.pc{padding:7px 2px 5px}}
   @media (max-width:560px){.payrow{gap:3px}.pc{padding:7px 0 5px;border-radius:7px}.pc b{font-size:10px;letter-spacing:-.6px}.pc .xl{display:none}.pc .xs{display:inline}.pc .hl{font-size:10px}.pc .hl em{display:none}.tile.hit::after{display:none}.logo small{display:none}.hist{display:none}.pw{display:none}.picks{font-size:13px}.top{flex-wrap:nowrap;gap:6px}.balbox{padding:0 10px;gap:6px}.refill{padding:0 10px;font-size:13px}.picks{white-space:nowrap}}
+  @media (max-width:560px){.board{width:84%}}
   @media (max-width:420px){.board{gap:5px}.payrow{gap:2px}}
   @media (max-width:385px){.pc .xs i{display:none}}
   </style>
@@ -245,7 +246,7 @@ const SND = (() => {
   return {
     get on() { return on; },
     set(v) { on = v; try { localStorage.setItem('tzbetz-keno-sound', v ? 'on' : 'off'); } catch (e) {} if (v) { ac(); tone(880, 0.07, 'triangle', 0.18, 0, 1.3); } },
-    pick() { tone(900, 0.06, 'triangle', 0.2, 0, 1.35); },
+    pick(k = 0) { tone(900 * Math.pow(2, k * 1.2 / 12), 0.06, 'triangle', 0.2, 0, 1.35); },
     unpick() { tone(620, 0.06, 'triangle', 0.15, 0, 0.7); },
     bet() { tone(180, 0.09, 'square', 0.06, 0, 2.2); tone(1200, 0.03, 'triangle', 0.06, 0.01); },
     miss() { tone(380, 0.045, 'triangle', 0.09); },
@@ -260,7 +261,7 @@ const SND = (() => {
 })();
 
 let S = { bal: START, risk: 'classic', picks: [], profit: 0, bets: 0, hist: [] };
-let drawn = [], busy = false, autoOn = false, baseBet = 100, mode = 'manual';
+let picking = false, drawn = [], busy = false, autoOn = false, baseBet = 100, mode = 'manual';
 let real = false, ME = null, realBal = 0, maxWin = 10000;
 const R = { profit: 0, bets: 0, hist: [] }; // this visit's stats with real TZBETZ points
 const st = () => (real ? R : S);
@@ -304,10 +305,10 @@ function paint() {
   $('hist').innerHTML = c.hist.slice(0, 10).map((m) => `<span class="${m > 0 ? 'w' : ''}">${fmtX(m)}</span>`).join('');
   paintPay();
   const bet = betValue();
-  $('play').disabled = !autoOn && (busy || !S.picks.length || bet < 1 || bet > curBal());
+  $('play').disabled = !autoOn && (busy || picking || !S.picks.length || bet < 1 || bet > curBal());
   $('play').textContent = autoOn ? 'STOP AUTOBET' : mode === 'auto' ? 'START AUTOBET' : 'BET';
   $('play').classList.toggle('stop', autoOn);
-  ['bet', 'half', 'dbl', 'autoPick', 'clear', 'nBets', 'winPct', 'lossPct', 'stopWin', 'stopLoss'].forEach((id) => { $(id).disabled = autoOn || busy; });
+  ['bet', 'half', 'dbl', 'autoPick', 'clear', 'nBets', 'winPct', 'lossPct', 'stopWin', 'stopLoss'].forEach((id) => { $(id).disabled = autoOn || busy || picking; });
   $('risk').disabled = autoOn || busy;
   document.querySelectorAll('#winMode button,#lossMode button').forEach((b) => { b.disabled = autoOn || busy; });
 }
@@ -321,15 +322,28 @@ function betValue() { return Math.floor(Number($('bet').value) || 0); }
 function setBet(v) { $('bet').value = Math.max(1, Math.floor(v)); paint(); }
 
 $('board').addEventListener('click', (e) => {
-  const t = e.target.closest('.tile'); if (!t || busy || autoOn) return;
+  const t = e.target.closest('.tile'); if (!t || busy || autoOn || picking) return;
   const n = +t.dataset.n;
   if (drawn.length) { drawn = []; hideRes(); }
   if (S.picks.includes(n)) { S.picks = S.picks.filter((x) => x !== n); SND.unpick(); }
   else if (S.picks.length < MAXPICK) { S.picks.push(n); SND.pick(); }
   save(); paint();
 });
-function autoPick() { const want = S.picks.length || MAXPICK; const pool = Array.from({ length: SIZE }, (_, i) => i + 1); for (let i = pool.length - 1; i > 0; i--) { const j = rand(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; } S.picks = pool.slice(0, want); drawn = []; hideRes(); save(); paint(); SND.pick(); }
-function clearTable() { S.picks = []; drawn = []; hideRes(); save(); paint(); SND.unpick(); }
+async function autoPick() {
+  if (picking || busy || autoOn) return;
+  const want = S.picks.length || MAXPICK; const pool = Array.from({ length: SIZE }, (_, i) => i + 1);
+  for (let i = pool.length - 1; i > 0; i--) { const j = rand(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const fin = pool.slice(0, want);
+  picking = true; S.picks = []; drawn = []; hideRes(); paint();
+  const quick = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let k = 0; k < fin.length; k++) {
+    if (!quick) await wait(75 + (k % 2) * 8);
+    S.picks.push(fin[k]); SND.pick(k);
+    const t = tiles[fin[k] - 1]; t.classList.add('sel'); $('nPicked').textContent = S.picks.length;
+  }
+  picking = false; save(); paint();
+}
+function clearTable() { if (picking) return; S.picks = []; drawn = []; hideRes(); save(); paint(); SND.unpick(); }
 function paintSnd() { $('snd').setAttribute('aria-pressed', String(SND.on)); $('snd').setAttribute('aria-label', SND.on ? 'Sound on' : 'Sound off'); $('sndWave').style.display = SND.on ? '' : 'none'; $('sndOff').style.display = SND.on ? 'none' : ''; }
 $('snd').addEventListener('click', () => { SND.set(!SND.on); paintSnd(); });
 paintSnd();
@@ -401,7 +415,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function round() {
   const bet = betValue(), n = S.picks.length, isReal = real, c = st();
-  if (!n || bet < 1 || bet > curBal()) return null;
+  if (picking || !n || bet < 1 || bet > curBal()) return null;
   busy = true; drawn = []; hideRes();
   if (isReal) realBal -= bet; else S.bal -= bet;
   paint(); SND.bet();
