@@ -1116,8 +1116,9 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     return [get('year'), get('month') - 1, get('day')];
   }
   function raffleWeek(now) {
-    if (data && data.week && now < new Date(data.week.end) && now >= new Date(data.week.start)) return { start: new Date(data.week.start), end: new Date(data.week.end), number: data.week.number, paused: data.week.paused };
+    if (data && data.week && now < new Date(data.week.end) && now >= new Date(data.week.start)) return { start: new Date(data.week.start), end: new Date(data.week.end), number: data.week.number, paused: data.week.paused, ended: !!data.week.ended };
     const rs = zonedMidnight(2026, 11, 29);
+    if (now >= zonedMidnight(2027, 1, 1)) return { start: zonedMidnight(2027, 1, 1), end: new Date(zonedMidnight(2027, 1, 1).getTime() + 3650 * 86400000), number: 0, paused: true, ended: true };
     if (now >= rs && now < zonedMidnight(2027, 1, 1)) { const k = Math.floor((now - rs) / 604800000); return { start: zonedMidnight(2026, 11, 29 + 7 * k), end: new Date(Math.min(zonedMidnight(2026, 11, 36 + 7 * k).getTime(), zonedMidnight(2027, 1, 1).getTime())), number: 5 + k, paused: false }; }
     const [y, m, d] = raceYMD(now);
     if (d > 28) return { start: zonedMidnight(y, m, 29), end: zonedMidnight(y, m + 1, 1), number: 0, paused: true };
@@ -1139,8 +1140,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('periodChip').textContent = periodText(now);
     const wk = raffleWeek(now);
     if (wk.paused) {
-      $('weekLeft').textContent = 'Back soon';
-      $('weekNote').textContent = 'No raffle running right now. The next one gets announced on stream.';
+      $('weekLeft').textContent = wk.ended ? 'Ended' : 'Back soon';
+      $('weekNote').textContent = wk.ended ? 'The raffle has ended. Thanks for playing, and congrats to every winner!' : 'No raffle running right now. The next one gets announced on stream.';
     } else {
       const w = Math.max(0, Math.floor((wk.end - now) / 1000));
       $('weekLeft').textContent = Math.floor(w / 86400) + 'd ' + p2(Math.floor(w / 3600) % 24) + ':' + p2(Math.floor(w / 60) % 60) + ':' + p2(w % 60);
@@ -1322,7 +1323,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     renderDrawBox();
     if (data && data.raffle && data.raffle.paused) {
       $('ticketTotal').textContent = '--';
-      $('ticketPlayers').textContent = 'No raffle running right now';
+      $('ticketPlayers').textContent = (data.week && data.week.ended) ? 'The raffle has ended' : 'No raffle running right now';
     } else if (data && data.raffle) {
       $('ticketTotal').textContent = data.raffle.totalTickets.toLocaleString('en-US');
       $('ticketPlayers').textContent = data.raffle.players + ' players in · $100 weighted = 1 ticket';

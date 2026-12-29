@@ -12,7 +12,7 @@ export async function onRequestGet({ env }) {
   const out = {
     updatedAt: now.toISOString(),
     month: { start: month.start.toISOString(), end: month.end.toISOString() },
-    week: { start: week.start.toISOString(), end: week.end.toISOString(), number: week.number, paused: week.paused },
+    week: { start: week.start.toISOString(), end: week.end.toISOString(), number: week.number, paused: week.paused, ended: !!week.ended },
     prizes: { roobet: CONFIG.roobetPrizes, supporters: CONFIG.supporterPrizes, clippers: CONFIG.clipperPrizes, raffle: CONFIG.rafflePrize },
     clipFormUrl: env.CLIP_FORM_URL || '',
     roobet: null, raffle: null, supporters: null, clippers: null, winners: null, live: { kick: false, twitch: false },
