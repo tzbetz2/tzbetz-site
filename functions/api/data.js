@@ -33,6 +33,15 @@ export async function onRequestGet({ env }) {
       players: monthly.value.length,
       top: monthly.value.slice(0, CONFIG.roobetPrizes.length).map((p) => ({ name: mask(p.username), weighted: p.weighted, wagered: p.wagered, rankImage: p.rankImage })),
     };
+    const first = CONFIG.milestones[0].at;
+    const ms = monthly.value.filter((p) => p.weighted > 0);
+    out.milestones = {
+      tiers: CONFIG.milestones,
+      players: ms.length,
+      reached: CONFIG.milestones.map((t) => ms.filter((p) => p.weighted >= t.at).length),
+      list: ms.slice(0, 150).map((p) => ({ name: mask(p.username), v: Math.round(p.weighted), rankImage: p.rankImage })),
+      min: first,
+    };
   } else out.problems.push(monthly.reason.message);
 
   if (week.paused) out.raffle = { paused: true, totalTickets: 0, players: 0 };
