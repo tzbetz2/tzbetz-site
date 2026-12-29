@@ -549,6 +549,21 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 /* ---- wager milestones ---- */
 .msclock{flex:0 1 400px;min-width:280px}
 .msclock .timer{margin-top:8px;gap:8px}.msclock .timer div{padding:10px 0 8px}.msclock .timer b{font-size:28px}
+.prevwrap{margin-top:16px}
+.prevbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:1px solid var(--line3);border-radius:14px;background:var(--s2);color:var(--lav);font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:1.5px;cursor:pointer}
+.prevbtn:hover{border-color:var(--gold);color:var(--text)}
+.prevbtn svg{width:14px;height:14px;transition:transform .2s}
+.prevbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.prevbox{margin-top:10px;padding:6px 0}
+.prevhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.prevhead b{color:var(--text);font-size:14px;letter-spacing:1px}
+.prow{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.prow .rk{font-family:var(--mono);font-weight:700;color:var(--lav)}
+.prow.g1 .rk{color:#FFC93C}.prow.g2 .rk{color:#D9D6E3}.prow.g3 .rk{color:#D99A5B}
+.prow .pl{min-width:0}.prow .nm{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .sub{display:block;margin-top:2px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.prow .pz{font-family:var(--mono);font-weight:700;color:var(--gold)}
+.prevmsg{padding:16px;color:var(--muted);font-size:14px;text-align:center}
 .msrules{margin-top:18px;padding:20px 22px}.msrules .rules b{color:var(--gold);font-weight:700}
 @media (max-width:820px){.msclock{flex:1 1 100%;min-width:0}.msclock .timer b{font-size:22px}}
 .mshead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -691,6 +706,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <div class="table lb">
         <div class="thead"><span>RANK</span><span>PLAYER</span><span class="r">TO PASS NEXT</span><span class="r">WEIGHTED</span><span class="r">PRIZE</span></div>
         <div id="lbRows"></div>
+      </div>
+      <div class="prevwrap">
+        <button type="button" class="prevbtn" id="prevBtn" aria-expanded="false" aria-controls="prevBox"><span>PREVIOUS LEADER BOARD</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="prevbox card" id="prevBox" hidden>
+          <div class="prevhead"><b id="prevTitle">Last month</b><span>Final top 15</span></div>
+          <div id="prevRows"><div class="prevmsg">Loading...</div></div>
+        </div>
       </div>
     </div>
 
@@ -1219,6 +1241,29 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     fxRows($('lbRows'), 'lb');
     if (typeof applySlots === 'function') applySlots();
   }
+  // ---- previous month's final top 15 (opens under the leaderboard) ----
+  let prevLoaded = false, prevBusy = false;
+  async function loadPrev() {
+    if (prevLoaded || prevBusy) return;
+    prevBusy = true;
+    try {
+      const r = await fetch('/api/previous');
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error('x');
+      $('prevTitle').textContent = j.label;
+      $('prevRows').innerHTML = j.list.length ? j.list.map((p, i) => `<div class="prow${i < 3 ? ' g' + (i + 1) : ''}"><span class="rk">#${p2(i + 1)}</span><div class="pl"><span class="nm">${esc(p.name)}</span><span class="sub">${usd(p.weighted)} weighted</span></div><span class="pz">${usd(ROOBET_PRIZES[i])}</span></div>`).join('') : '<div class="prevmsg">No results for last month.</div>';
+      prevLoaded = true;
+    } catch (e) {
+      $('prevRows').innerHTML = '<div class="prevmsg">Could not load it. Close this and try again in a minute.</div>';
+    }
+    prevBusy = false;
+  }
+  $('prevBtn').addEventListener('click', () => {
+    const open = $('prevBox').hidden;
+    $('prevBox').hidden = !open;
+    $('prevBtn').setAttribute('aria-expanded', String(open));
+    if (open) loadPrev();
+  });
   function renderPoints(el, list, prizes, prefix, unit) {
     let rows = '';
     for (let i = 0; i < prizes.length; i++) {
