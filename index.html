@@ -606,7 +606,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     <div class="navlinks">
       <a href="#boards" data-tab="lb">Leaderboard</a>
       <a href="#boards" data-tab="sup">Points</a>
-      <a href="#boards" data-tab="ms">Milestones</a>
+      <a href="#boards" data-tab="ms" hidden>Milestones</a>
       <a href="#boards" data-tab="raf">Raffle</a>
       <a href="#boards" data-tab="clip">Clipping</a>
       <a href="#boards" data-tab="games">Games</a>
@@ -627,7 +627,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   <div class="mmenu" id="mmenu">
     <a class="m" href="#boards" data-tab="lb">Main leaderboard</a>
     <a class="m" href="#boards" data-tab="sup">TZBETZ points</a>
-    <a class="m" href="#boards" data-tab="ms">Milestones</a>
+    <a class="m" href="#boards" data-tab="ms" hidden>Milestones</a>
     <a class="m" href="#boards" data-tab="raf">Raffle</a>
     <a class="m" href="#boards" data-tab="clip">Clipping</a>
     <a class="m" href="#boards" data-tab="games">TZBETZ games</a>
@@ -671,7 +671,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     <div class="tabs" role="tablist" aria-label="Boards">
       <button role="tab" id="tab-lb" aria-controls="p-lb" aria-selected="true">MAIN LEADERBOARD</button>
       <button role="tab" id="tab-sup" aria-controls="p-sup" aria-selected="false">TZBETZ POINTS</button>
-      <button role="tab" id="tab-ms" aria-controls="p-ms" aria-selected="false">MILESTONES</button>
+      <button role="tab" id="tab-ms" aria-controls="p-ms" aria-selected="false" hidden>MILESTONES</button>
       <button role="tab" id="tab-raf" aria-controls="p-raf" aria-selected="false">RAFFLE</button>
       <button role="tab" id="tab-clip" aria-controls="p-clip" aria-selected="false">CLIPPING</button>
       <button role="tab" id="tab-games" aria-controls="p-games" aria-selected="false">TZBETZ GAMES</button>
@@ -734,6 +734,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     </div>
 
     <div class="panel" id="p-ms" role="tabpanel" aria-labelledby="tab-ms" hidden>
+      <div class="card-hi result" id="msPreview" hidden><strong>Preview: only you can see this tab</strong><span>It opens for everyone on Jan 1. This is live data from this month.</span></div>
       <div class="mshead">
         <div><h3>Wager milestones</h3><p id="msSub">Keep wagering under code TZBETZ and unlock a bonus at every level. You get the bonus for the highest level you reach. Counts your weighted wager this month, same as the leaderboard.</p><div class="updated" id="msUpdated" style="margin-top:8px"></div></div>
         <div class="msclock">
@@ -1258,8 +1259,21 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const prev = k ? tiers[k - 1].at : 0;
     return Math.min(100, ((k + (v - prev) / (tiers[k].at - prev)) / n) * 100);
   }
+  let msData = null, msTried = false;
+  function applyMs() {
+    const u = me || {};
+    const admin = Boolean(u.loggedIn && u.user && u.user.admin);
+    const show = u.milestonesOpen === true || admin;
+    document.querySelectorAll('#tab-ms,[data-tab="ms"]').forEach((el) => { el.hidden = !show; });
+    if (!show) { if (!$('p-ms').hidden) showTab('lb'); return; }
+    if (!msTried) { msTried = true; loadMs(); }
+  }
+  async function loadMs() {
+    try { const r = await fetch('/api/milestones', { cache: 'no-store' }); const j = await r.json(); if (j && j.tiers) { msData = j; $('msPreview').hidden = !j.preview; } } catch (e) {}
+    renderMilestones();
+  }
   function renderMilestones() {
-    const m = data && data.milestones;
+    const m = msData;
     if (!m) { $('msTiers').innerHTML = ''; $('msRows').innerHTML = '<div class="row"><div class="pl"><span class="nm open">Milestones will show here as soon as the data loads.</span></div></div>'; return; }
     const tiers = m.tiers, n = tiers.length;
     $('msTiers').innerHTML = tiers.map((t, i) => {
@@ -1586,6 +1600,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   async function loadMe() {
     try { const r = await fetch('/api/me', { cache: 'no-store' }); me = await r.json(); } catch (e) { me = me || null; }
     renderAcct();
+    try { applyMs(); } catch (e) {}
   }
   // claim form
   let claimBlob = null;
@@ -1639,7 +1654,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   // coming back from a login
   (function () {
     const q = new URLSearchParams(location.search);
-    if (['sup', 'ms', 'clip', 'games'].includes(q.get('tab'))) showTab(q.get('tab'));
+    if (['sup', 'clip', 'games'].includes(q.get('tab'))) showTab(q.get('tab'));
     const lg = q.get('login');
     const msgs = { ok: ['You\'re logged in. Start earning below!'], linked: ['Account linked. Your points now add up across both.'], cancelled: ['Login cancelled.', true], expired: ['That login took too long, try again.', true], error: ['Login didn\'t work, try again in a minute.', true] };
     if (lg && msgs[lg] && q.get('tab') !== 'games') (q.get('tab') === 'clip' ? clipMsg : acctMsg)(lg === 'ok' && q.get('tab') === 'clip' ? 'You\'re logged in. Paste your clip link below.' : msgs[lg][0], msgs[lg][1]);

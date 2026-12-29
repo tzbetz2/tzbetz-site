@@ -1,13 +1,13 @@
 // GET /api/me -> who is logged in, their points this month, their screenshot claims, and the tasks they can do.
 import { POINTS, json, db, currentUser, monthStats, monthBoard, myClaims, opensLabel } from '../../lib/accounts.js';
-import { pointsOpen, pointsStartAt, clipsOpen, clipStartAt } from '../../lib/core.js';
+import { pointsOpen, pointsStartAt, clipsOpen, clipStartAt, milestonesOpen } from '../../lib/core.js';
 import { watchingNow, trackerOn } from '../../lib/tracker.js';
 import { myClips } from '../../lib/clips.js';
 import { GAMES } from '../../lib/games.js';
 
 export async function onRequestGet({ request, env }) {
   const tasks = POINTS.tasks.map(({ id, platform, label, points }) => ({ id, platform, label, points }));
-  const base = { tasks, watch: POINTS.watch, discordWeekly: POINTS.discordWeekly, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID), discord: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) }, open: pointsOpen(), opensAt: pointsStartAt().toISOString(), opensLabel: opensLabel(), clipsOpen: clipsOpen(), clipsOpensAt: clipStartAt().toISOString(), games: { maxWin: GAMES.maxWin, minBet: GAMES.minBet }, board: POINTS.board };
+  const base = { tasks, watch: POINTS.watch, discordWeekly: POINTS.discordWeekly, logins: { kick: Boolean(env.KICK_CLIENT_ID), twitch: Boolean(env.TWITCH_CLIENT_ID), discord: Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) }, open: pointsOpen(), milestonesOpen: milestonesOpen(), opensAt: pointsStartAt().toISOString(), opensLabel: opensLabel(), clipsOpen: clipsOpen(), clipsOpensAt: clipStartAt().toISOString(), games: { maxWin: GAMES.maxWin, minBet: GAMES.minBet }, board: POINTS.board };
   if (!env.DB) return json({ ...base, loggedIn: false, ready: false });
   try {
     const me = await currentUser(request, env);
