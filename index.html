@@ -1109,6 +1109,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function periodText(now) { const [y, m] = raceYM(new Date(monthStart(now).getTime() + 86400000)); return MONTHS[m] + ' 1 – ' + MONTHS[(m + 1) % 12] + ' 1'; }
   // Raffle weeks: 1st-7th, 8th-14th, 15th-21st, 22nd-28th of the month (Vancouver time). 29th to month end: no raffle.
+  // Special run: no pause from Dec 29 2026 to Feb 1 2027, plain 7-day weeks (matches lib/core.js rollingRaffle).
   function raceYMD(now) {
     const parts = new Intl.DateTimeFormat('en-US', { timeZone: RACE_TZ, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
     const get = (type) => Number(parts.find((x) => x.type === type).value);
@@ -1116,12 +1117,14 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   }
   function raffleWeek(now) {
     if (data && data.week && now < new Date(data.week.end) && now >= new Date(data.week.start)) return { start: new Date(data.week.start), end: new Date(data.week.end), number: data.week.number, paused: data.week.paused };
+    const rs = zonedMidnight(2026, 11, 29);
+    if (now >= rs && now < zonedMidnight(2027, 1, 1)) { const k = Math.floor((now - rs) / 604800000); return { start: zonedMidnight(2026, 11, 29 + 7 * k), end: zonedMidnight(2026, 11, 36 + 7 * k), number: 5 + k, paused: false }; }
     const [y, m, d] = raceYMD(now);
     if (d > 28) return { start: zonedMidnight(y, m, 29), end: zonedMidnight(y, m + 1, 1), number: 0, paused: true };
     const k = Math.floor((d - 1) / 7);
     return { start: zonedMidnight(y, m, 1 + 7 * k), end: zonedMidnight(y, m, 8 + 7 * k), number: k + 1, paused: false };
   }
-  function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); const yt = yourTime(new Date(wk.end.getTime() - 60000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (d + 6) + (yt ? ' · ends ' + yt : ''); }
+  function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); const [, m2, d2] = raceYMD(new Date(wk.end.getTime() - 3600000)); const yt = yourTime(new Date(wk.end.getTime() - 60000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (m2 === m ? '' : MONTHS[m2] + ' ') + d2 + (yt ? ' · ends ' + yt : ''); }
   function tick() {
     const now = new Date();
     const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
