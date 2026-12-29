@@ -417,7 +417,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0;border:0;background:none;gap:8px}
   .tabs button{border:1px solid var(--line2);border-radius:999px;background:var(--s1);padding:0 10px;min-height:46px}
   .tabs button[aria-selected=true]{border-color:var(--purple)}
-  #tab-games{grid-column:1/-1}
   .gframe{height:1400px}
   .panel{margin-top:18px}
   .searchrow{margin-bottom:14px}
@@ -1260,11 +1259,14 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     return Math.min(100, ((k + (v - prev) / (tiers[k].at - prev)) / n) * 100);
   }
   let msData = null, msTried = false;
+  setTimeout(() => { try { fixTabs(); } catch (e) {} }, 0);
+  function fixTabs() { const b = [...document.querySelectorAll('.tabs > button')].filter((x) => !x.hidden); b.forEach((x) => { x.style.gridColumn = ''; }); if (b.length % 2) b[b.length - 1].style.gridColumn = '1 / -1'; }
   function applyMs() {
     const u = me || {};
     const admin = Boolean(u.loggedIn && u.user && u.user.admin);
     const show = u.milestonesOpen === true || admin;
     document.querySelectorAll('#tab-ms,[data-tab="ms"]').forEach((el) => { el.hidden = !show; });
+    fixTabs();
     if (!show) { if (!$('p-ms').hidden) showTab('lb'); return; }
     if (!msTried) { msTried = true; loadMs(); }
   }
