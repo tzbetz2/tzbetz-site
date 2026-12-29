@@ -1118,7 +1118,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   function raffleWeek(now) {
     if (data && data.week && now < new Date(data.week.end) && now >= new Date(data.week.start)) return { start: new Date(data.week.start), end: new Date(data.week.end), number: data.week.number, paused: data.week.paused };
     const rs = zonedMidnight(2026, 11, 29);
-    if (now >= rs && now < zonedMidnight(2027, 1, 1)) { const k = Math.floor((now - rs) / 604800000); return { start: zonedMidnight(2026, 11, 29 + 7 * k), end: zonedMidnight(2026, 11, 36 + 7 * k), number: 5 + k, paused: false }; }
+    if (now >= rs && now < zonedMidnight(2027, 1, 1)) { const k = Math.floor((now - rs) / 604800000); return { start: zonedMidnight(2026, 11, 29 + 7 * k), end: new Date(Math.min(zonedMidnight(2026, 11, 36 + 7 * k).getTime(), zonedMidnight(2027, 1, 1).getTime())), number: 5 + k, paused: false }; }
     const [y, m, d] = raceYMD(now);
     if (d > 28) return { start: zonedMidnight(y, m, 29), end: zonedMidnight(y, m + 1, 1), number: 0, paused: true };
     const k = Math.floor((d - 1) / 7);
