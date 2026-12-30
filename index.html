@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0B0A10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Sora:wght@800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0B0A10;--s1:#100D17;--s2:#14111E;--s3:#17122A;--line:#221D30;--line2:#2E2740;--line3:#3A2F66;--text:#F2F0F7;--muted:#B5B0C4;--dim:#9A94AE;--purple:#7C5CFF;--lav:#B9A8FF;--gold:#FFC93C;--ink:#16120A;
 --disp:Unbounded,sans-serif;--mono:'JetBrains Mono',monospace}
@@ -112,10 +112,16 @@ h1 span{color:var(--gold)}
 .stats{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .stats{border-color:var(--line2);border-radius:20px;position:relative;isolation:isolate}
 .stats>div{position:relative;z-index:1}
-/* giant glowing TZBETZ wordmark behind the prize + timer */
-.stats::before{content:'TZBETZ';position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;user-select:none;font-family:var(--disp);font-weight:900;font-size:min(13vw,170px);letter-spacing:-.04em;line-height:1;background:linear-gradient(100deg,#8B5CF6 0%,#C4A8FF 38%,#FFC93C 70%,#FFE08A 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;opacity:.11;filter:drop-shadow(0 0 28px rgba(139,92,246,.7)) drop-shadow(0 0 60px rgba(255,201,60,.35));animation:wmglow 5s ease-in-out infinite}
-@keyframes wmglow{0%,100%{opacity:.08}50%{opacity:.16}}
-@media (prefers-reduced-motion:reduce){.stats::before{animation:none;opacity:.11}}
+.stats>.wmfield{position:absolute;z-index:0;padding:0;border:0;grid-column:1/-1}
+/* diagonal moving TZBETZ pattern behind the prize + timer */
+.wmfield{position:absolute;z-index:0;left:-12%;right:-12%;top:50%;height:560px;margin-top:-280px;display:flex;flex-direction:column;justify-content:center;gap:4px;transform:rotate(-14deg);pointer-events:none;user-select:none;opacity:.17;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%)}
+.wmrow{display:flex;width:max-content;white-space:nowrap;font-family:Sora,var(--disp),sans-serif;font-weight:800;font-size:46px;line-height:1.02;letter-spacing:.01em;animation:wmslide 46s linear infinite}
+.wmrow:nth-child(even){animation-direction:reverse;animation-duration:58s}
+.wmrow span{padding-right:30px;color:transparent;-webkit-text-stroke:1.2px #A78BFA}
+.wmrow:nth-child(3n) span{-webkit-text-stroke-color:#FFC93C}
+.wmrow:nth-child(4n+1) span{color:rgba(139,92,246,.35);-webkit-text-stroke-color:transparent}
+@keyframes wmslide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.wmrow{animation:none}}
 .stats>div{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
 .statstop .label{font-family:var(--disp);font-style:italic;font-weight:800;font-size:14px;letter-spacing:.3px;color:var(--text);white-space:nowrap}
 .stats>div:first-child{border-right:1px solid var(--line)}
@@ -457,7 +463,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .cta .btn-signup{align-self:flex-start}
   .statswrap{padding-top:24px}
   .stats{grid-template-columns:1fr;border-color:var(--line2);border-radius:20px}
-  .stats::before{font-size:15vw;top:50%}
+  .wmrow{font-size:32px}
+  .wmfield{height:480px;margin-top:-240px}
   .stats>div:first-child{border-right:0;padding-bottom:0}
   .stats>div{padding:22px 20px}
   .stats>div:last-child{padding-top:0}
@@ -765,6 +772,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
           <div><b id="tS">--</b><span>SEC</span></div>
         </div>
       </div>
+      <div class="wmfield" id="wmField" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -1170,6 +1178,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
   });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
+  // diagonal TZBETZ pattern behind the monthly card
+  (function () {
+    const f = $('wmField'); if (!f) return;
+    const one = '<span>TZBETZ</span>'.repeat(14);
+    let h = ''; for (let i = 0; i < 11; i++) h += '<div class="wmrow">' + one + one + '</div>';
+    f.innerHTML = h;
+  })();
   // phone tab row: soft fade on the side that has more tabs to swipe to
   (function () {
     const row = document.querySelector('.tabs');
