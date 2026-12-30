@@ -107,7 +107,18 @@ html.land .showrow button{min-height:40px;font-size:14px}
 .btn.gold{background:var(--gold);color:#16120A}.btn.purple{background:var(--purple);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.line{background:transparent;border:1px solid var(--line2);color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default}
 .hnote{margin-top:8px;font-size:12px;color:var(--dim)}
+.reqs{margin:0 0 12px;padding:10px 12px;border:1px solid var(--gold);border-radius:12px;background:rgba(255,200,61,.07)}
+.reqs.soft{border-color:var(--line2);background:transparent}
+.reqs h4{margin:0 0 8px;font-size:13px;color:var(--gold)}.reqs.soft h4{color:var(--muted)}
+.rq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line2)}
+.rq:first-of-type{border-top:0}
+.rq .who{flex:1 1 150px;min-width:0;font-size:14px;font-weight:700}.rq .who small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.rq .btn{min-height:38px;padding:0 12px;font-size:13px}
+.reqnote{margin:0 auto 10px;max-width:880px;padding:10px 14px;border:1px solid var(--line3,#3A2F66);border-radius:12px;background:rgba(124,92,255,.12);font-size:14px;font-weight:600;text-align:center}
+.reqnote.good{border-color:var(--gold);background:rgba(255,200,61,.12);color:var(--gold)}
+.kchip{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:800;line-height:22px;text-align:center;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 </style>
+<div class="reqnote" id="reqNote" hidden></div>
 <section class="host" id="hostPanel" hidden aria-label="Host controls">
   <div id="hostClosed">
     <h3>Open the table</h3>
@@ -117,21 +128,25 @@ html.land .showrow button{min-height:40px;font-size:14px}
       <label class="hf">Min buy-in<input id="hMin" type="number" inputmode="numeric" min="100" value="100"></label>
       <label class="hf">Max buy-in<input id="hMax" type="number" inputmode="numeric" min="100" value="1000"></label>
       <label class="hf">Timer (sec)<input id="hSec" type="number" inputmode="numeric" min="10" max="90" value="20"></label>
+      <label class="hf">Seat approval<select id="hApprC"><option value="busted">After a bust</option><option value="all">Everyone</option><option value="off">Off</option></select></label>
       <button class="btn gold" id="hOpen" type="button">Open table</button>
     </div>
     <div class="hnote">Small blind is half the big blind. Minimum buy-in is 100. After you open, players can sit. Nothing deals until you press Start game.</div>
   </div>
   <div id="hostOpen" hidden>
     <h3>Table is open</h3>
+    <div class="reqs" id="hReqs" hidden><h4>Seat requests</h4><div id="hReqList"></div></div>
     <div class="hrow">
       <button class="btn gold" id="hPause" type="button">Start game</button>
       <label class="hf">New big blind<input id="hNewBB" type="number" inputmode="numeric" min="2" value="20"></label>
       <button class="btn purple" id="hBlinds" type="button">Change blinds</button>
+      <label class="hf">Seat approval<select id="hAppr"><option value="busted">After a bust</option><option value="all">Everyone</option><option value="off">Off</option></select></label>
       <button class="btn line" id="hBot" type="button">Add test bot</button>
       <button class="btn line" id="hClose" type="button">Close after this hand</button>
       <button class="btn red" id="hEnd" type="button">End now</button>
     </div>
-    <div class="hnote">Tap a player's seat to kick them (bots too). Test bots only work on free chips tables. <b>End now</b> cancels the hand in progress (everyone gets their bets back), stands everyone up and closes the table right away.</div>
+    <div class="reqs soft" id="hBlocked" hidden style="margin-top:12px"><h4>Blocked players</h4><div id="hBlockedList"></div></div>
+    <div class="hnote"><b>Seat approval:</b> "After a bust" means a player who ran out of chips needs your OK to rebuy or sit back down. "Everyone" means you approve everyone who sits. Requests show up here. Tap a player's seat (the red ✕) to kick them, bots too. Test bots only work on free chips tables. <b>End now</b> cancels the hand in progress (everyone gets their bets back), stands everyone up and closes the table right away.</div>
   </div>
 </section>
 
@@ -370,7 +385,8 @@ html.land .log{display:none}
   <div class="mbox">
     <h3 id="kickTitle">Kick player?</h3>
     <p id="kickInfo"></p>
-    <div class="mrow"><button class="btn line" id="kickCancel" type="button">Cancel</button><button class="btn red" id="kickGo" type="button">Kick</button></div>
+    <div class="mrow"><button class="btn line" id="kickCancel" type="button">Cancel</button><button class="btn red" id="kickGo" type="button">Kick</button><button class="btn red" id="kickBlock" type="button">Kick and block</button></div>
+    <p class="hnote" style="margin-top:10px">Kick: they stand up and can sit again. Kick and block: they can't sit or add chips until you let them back in.</p>
   </div>
 </div>
 
@@ -448,7 +464,7 @@ function connect() {
     else if (m.t === 'chat') chatIn(m.m);
     else if (m.t === 'react') reactIn(m);
     else if (m.t === 'muted') { iMuted = Boolean(m.on); paintChat(); toast(m.on ? 'The host muted you in chat' : 'You can chat again', !m.on); }
-    else if (m.t === 'ok') { if (m.what === 'sat') { toast('You\'re seated. Good luck!', true); refreshMeSoon(); } if (m.what === 'added') { toast('Chips added', true); refreshMeSoon(); } if (m.what === 'muted') toast('Muted until the table closes', true); if (m.what === 'unmuted') toast('Unmuted', true); }
+    else if (m.t === 'ok') { if (m.what === 'sat') { toast('You\'re seated. Good luck!', true); refreshMeSoon(); } if (m.what === 'added') { toast('Chips added', true); refreshMeSoon(); } if (m.what === 'requested') toast('Request sent. Waiting for the host to approve you.', true); if (m.what === 'muted') toast('Muted until the table closes', true); if (m.what === 'unmuted') toast('Unmuted', true); }
   };
   ws.onclose = () => {
     clearInterval(pingT); $('tStatus').classList.remove('on');
@@ -540,6 +556,7 @@ function render(prev) {
   if (admin && !s.cfg.open && !hostTouched) { $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); }
   if (admin && s.cfg.open && !hostTouched && document.documentElement.classList.contains('land')) { $('hostPanel').hidden = true; $('hostBtn').setAttribute('aria-expanded', 'false'); }
 
+  renderApproval(s, prev, admin);
   SEATS = s.seats.length;
   fitLand();
   measure();
@@ -567,7 +584,7 @@ function render(prev) {
     const handName = winners[i] && winners[i].hand ? `<span class="hand-label">${esc(winners[i].hand)}</span>` : '';
     html += `<div class="${cls}" data-seat="${i}" style="left:${p.x}%;top:${p.y}%" ${admin && i !== me ? `data-kick="${i}" role="button" tabindex="0" aria-label="Kick ${esc(x.name)}"` : ''}>
       <div class="cards">${cards}</div>
-      <div class="plate">${tag}<div class="av">${av}</div><div class="pinfo"><span class="pname">${x.bot ? '🤖 ' : ''}${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
+      <div class="plate">${tag}${admin && i !== me ? '<span class="kchip" aria-hidden="true">✕</span>' : ''}<div class="av">${av}</div><div class="pinfo"><span class="pname">${x.bot ? '🤖 ' : ''}${esc(x.name)}</span><span class="pstack">${fmt(x.stack)}</span></div>${turn ? '<span class="timer" data-timer></span>' : ''}${handName}</div>
     </div>`;
     if (x.bet > 0) { const b = isLand ? landSpots(p).bet : tallSide(p) ? pct(p.px - p.nx * 20, p.py + 34) : inward(p, m * 0.2 + 22); html += `<div class="bet" data-bseat="${i}" style="left:${b.x}%;top:${b.y}%">${fmt(x.bet)}</div>`; }
   }
@@ -755,7 +772,10 @@ function renderActions() {
   }
   if (!L) {
     let t = '';
-    if (x.stack === 0 && !x.inHand) t = x.bustAt ? `Out of chips. Add chips or you'll stand up in ${Math.max(0, Math.ceil((x.bustAt - now()) / 1000))}s.` : 'Out of chips. Add chips to keep playing.';
+    if (x.stack === 0 && !x.inHand && s.mine && s.mine.pending) t = 'Waiting for the host to approve your rebuy…';
+    else if (x.stack === 0 && !x.inHand && s.mine && s.mine.approved) t = 'The host approved you! Tap Add chips to rebuy.';
+    else if (x.stack === 0 && !x.inHand && s.mine && s.mine.need) t = `Out of chips. Tap Add chips to ask the host for a rebuy${x.bustAt ? ' (you stand up in ' + Math.max(0, Math.ceil((x.bustAt - now()) / 1000)) + 's)' : ''}.`;
+    else if (x.stack === 0 && !x.inHand) t = x.bustAt ? `Out of chips. Add chips or you'll stand up in ${Math.max(0, Math.ceil((x.bustAt - now()) / 1000))}s.` : 'Out of chips. Add chips to keep playing.';
     else if (x.sitOut) t = 'You\'re sitting out. Tap I\'m back to play.';
     else if (x.leaving) t = 'You\'ll stand up after this hand.';
     else if (h && x.inHand && !x.folded && h.toAct >= 0) t = `Waiting for <b>${esc(s.seats[h.toAct] ? s.seats[h.toAct].name : '…')}</b>`;
@@ -893,6 +913,7 @@ $('seats').addEventListener('click', (e) => {
 let kickSeat = -1;
 $('kickCancel').addEventListener('click', () => { $('kickModal').hidden = true; });
 $('kickGo').addEventListener('click', () => { $('kickModal').hidden = true; send({ t: 'kick', seat: kickSeat }); });
+$('kickBlock').addEventListener('click', () => { $('kickModal').hidden = true; send({ t: 'kick', seat: kickSeat, block: true }); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('buyModal').hidden = true; $('kickModal').hidden = true; } });
 
 // ---------- host ----------
@@ -900,8 +921,42 @@ let hostTouched = false;
 $('hostBtn').addEventListener('click', () => { hostTouched = true; const open = $('hostPanel').hidden; $('hostPanel').hidden = !open; $('hostBtn').setAttribute('aria-expanded', String(open)); tellHeight(); });
 $('hOpen').addEventListener('click', () => {
   const bb = Math.floor(Number($('hBB').value)), cfg = { mode: $('hMode').value, bb, sb: Math.max(1, Math.floor(bb / 2)), minBuy: Math.floor(Number($('hMin').value)), maxBuy: Math.floor(Number($('hMax').value)), actionSec: Math.floor(Number($('hSec').value)) };
+  cfg.approval = $('hApprC').value;
   send({ t: 'open', cfg });
 });
+$('hAppr').addEventListener('change', () => send({ t: 'approval', mode: $('hAppr').value }));
+$('hostPanel').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rq]'); if (!b) return;
+  send({ t: b.dataset.rq, uid: b.dataset.uid });
+});
+// seat requests, blocked list, and the note players see about their own request
+let lastReqN = 0, lastMine = null;
+function renderApproval(s, prev, admin) {
+  if (admin) {
+    const reqs = s.reqs || [];
+    $('hReqs').hidden = !reqs.length;
+    $('hReqList').innerHTML = reqs.map((r) => `<div class="rq"><div class="who">${esc(r.name)}<small>${r.kind === 'add' ? 'wants to rebuy' : 'wants to sit'}${r.bust ? ' · busted earlier' : ''} · ${fmt(r.amount)}</small></div><button class="btn gold" type="button" data-rq="approve" data-uid="${esc(r.uid)}">Approve</button><button class="btn line" type="button" data-rq="deny" data-uid="${esc(r.uid)}">Deny</button><button class="btn red" type="button" data-rq="block" data-uid="${esc(r.uid)}">Block</button></div>`).join('');
+    const bl = s.banned || [];
+    $('hBlocked').hidden = !bl.length;
+    $('hBlockedList').innerHTML = bl.map((b) => `<div class="rq"><div class="who">${esc(b.name)}</div><button class="btn line" type="button" data-rq="unblock" data-uid="${esc(b.uid)}">Let back in</button></div>`).join('');
+    if (document.activeElement !== $('hAppr')) $('hAppr').value = (s.cfg && s.cfg.approval) || 'busted';
+    $('hostBtn').textContent = 'Host controls' + (reqs.length ? ` (${reqs.length})` : '');
+    if (reqs.length > lastReqN) { const r = reqs[reqs.length - 1]; toast(`${r.name} ${r.kind === 'add' ? 'wants to rebuy' : 'wants a seat'}`, true); $('hostPanel').hidden = false; $('hostBtn').setAttribute('aria-expanded', 'true'); tellHeight(); }
+    lastReqN = reqs.length;
+  }
+  const mine = s.mine, note = $('reqNote');
+  let txt = '', good = false;
+  if (mine && s.cfg.open && !admin) {
+    if (mine.blocked) txt = 'The host removed you from this table.';
+    else if (s.me === -1 && mine.pending) txt = 'Waiting for the host to approve your seat…';
+    else if (s.me === -1 && mine.approved) { txt = 'The host approved you! Tap Sit on a free seat.'; good = true; }
+    else if (s.me === -1 && mine.need) txt = s.cfg.approval === 'all' ? 'The host approves every player at this table. Tap Sit to ask.' : 'You ran out of chips earlier. Tap Sit to ask the host to let you back in.';
+    if (lastMine && lastMine.pending && !mine.pending && !mine.approved && !mine.blocked) toast('The host said no this time');
+    if (lastMine && !lastMine.approved && mine.approved) toast('The host approved you!', true);
+  }
+  lastMine = mine ? { ...mine } : null;
+  note.hidden = !txt; note.textContent = txt; note.classList.toggle('good', good);
+}
 $('hBot').addEventListener('click', () => send({ t: 'bot' }));
 $('hPause').addEventListener('click', () => send({ t: 'pause', paused: S.cfg.started ? !S.cfg.paused : false }));
 $('hBlinds').addEventListener('click', () => { const bb = Math.floor(Number($('hNewBB').value)); send({ t: 'blinds', bb, sb: Math.max(1, Math.floor(bb / 2)) }); });

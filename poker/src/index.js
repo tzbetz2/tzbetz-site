@@ -29,7 +29,7 @@ export class PokerTable extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.st = null; this.chat = []; this.muted = []; this.gap = new Map();
-    ctx.blockConcurrencyWhile(async () => { this.st = (await ctx.storage.get('st')) || E.freshState();
+    ctx.blockConcurrencyWhile(async () => { this.st = (await ctx.storage.get('st')) || E.freshState(); E.ensure(this.st);
       const cs = await ctx.storage.get('chat'); if (cs && Array.isArray(cs.msgs)) { this.chat = cs.msgs.slice(-40); this.muted = Array.isArray(cs.muted) ? cs.muted : []; }
       if (E.fixSeats(this.st, Date.now())) {
         for (const c of this.st.cashouts) if (!c.ref) c.ref = 'poker-out:' + rid();
@@ -60,6 +60,7 @@ export class PokerTable extends DurableObject {
       const v = E.view(this.st, u && u.uid, Date.now());
       v.you = u ? { uid: u.uid, name: u.name, admin: u.admin } : null;
       v.watchers = this.ctx.getWebSockets().length;
+      if (u && u.admin) { v.reqs = this.st.reqs || []; v.banned = Object.entries(this.st.banned || {}).map(([uid, name]) => ({ uid, name })); }
       v.pointsOpen = pointsOpen(Date.now());
       ws.send(JSON.stringify(v));
       if (extra) ws.send(JSON.stringify(extra));
@@ -85,6 +86,9 @@ export class PokerTable extends DurableObject {
         if (!st.cfg.open) { err = 'The table is closed. Wait for the host to open it.'; break; }
         if (!(amount >= st.cfg.minBuy && amount <= st.cfg.maxBuy)) { err = `Buy in between ${st.cfg.minBuy.toLocaleString('en-US')} and ${st.cfg.maxBuy.toLocaleString('en-US')}`; break; }
         if (st.seats[seat] || E.seatOf(st, u.uid) !== -1) { err = st.seats[seat] ? 'That seat is taken' : 'You already have a seat'; break; }
+        const g = E.gate(st, u.uid, u.admin);
+        if (g === 'banned') { err = 'The host removed you from this table'; break; }
+        if (g === 'approve') { E.request(st, u, 'sit', seat, amount, now); ok = { t: 'ok', what: 'requested' }; break; }
         let month = 0;
         if (st.cfg.mode === 'points') {
           if (!pointsOpen(now) && !u.admin) { err = 'TZBETZ points games open Jan 1. The host can open a free chips table until then.'; break; }
@@ -96,7 +100,7 @@ export class PokerTable extends DurableObject {
         }
         err = E.sit(st, seat, { uid: u.uid, name: u.name, avatar: u.avatar, month }, amount, Date.now());
         if (err && st.cfg.mode === 'points') await this.pay({ uid: u.uid, amount, month, note: 'Poker buy-in returned' }, Date.now());
-        if (!err) ok = { t: 'ok', what: 'sat' };
+        if (!err) { E.consume(st, u.uid); ok = { t: 'ok', what: 'sat' }; }
         break;
       }
       case 'add': {
@@ -104,6 +108,9 @@ export class PokerTable extends DurableObject {
         const amount = int(m.amount), s = E.seatOf(st, u.uid);
         if (s === -1) { err = 'You are not seated'; break; }
         if (!(amount >= 1)) { err = 'Type how many chips to add'; break; }
+        const g2 = E.gate(st, u.uid, u.admin);
+        if (g2 === 'banned') { err = 'The host removed you from this table'; break; }
+        if (g2 === 'approve') { E.request(st, u, 'add', s, amount, now); ok = { t: 'ok', what: 'requested' }; break; }
         if (st.hand && st.hand.p[s] && st.hand.stage !== 'done') { err = 'Add chips after this hand'; break; }
         if (st.seats[s].stack + amount > st.cfg.maxBuy) { err = `Max ${st.cfg.maxBuy.toLocaleString('en-US')} at the table`; break; }
         if (st.cfg.mode === 'points') {
@@ -112,7 +119,7 @@ export class PokerTable extends DurableObject {
           const e2 = E.addChips(st, u.uid, amount, Date.now());
           if (e2) { await this.pay({ uid: u.uid, amount, month: r.month, note: 'Poker add-on returned' }, Date.now()); err = e2; }
         } else err = E.addChips(st, u.uid, amount, now);
-        if (!err) ok = { t: 'ok', what: 'added' };
+        if (!err) { E.consume(st, u.uid); ok = { t: 'ok', what: 'added' }; }
         break;
       }
       case 'stand': if (needUser()) err = E.stand(st, u.uid, now); break;
@@ -125,7 +132,7 @@ export class PokerTable extends DurableObject {
         if (!(bb >= 2 && bb <= 100000 && sb >= 1 && sb <= bb)) { err = 'Check the blinds'; break; }
         if (!(minBuy >= MIN_BUY && maxBuy >= minBuy && maxBuy <= 1000000)) { err = `Buy-in must be at least ${MIN_BUY} and max can't be below min`; break; }
         if (!(actionSec >= 10 && actionSec <= 90)) { err = 'Timer must be 10 to 90 seconds'; break; }
-        err = E.openTable(st, { mode: c.mode, sb, bb, minBuy, maxBuy, actionSec }, now);
+        err = E.openTable(st, { mode: c.mode, sb, bb, minBuy, maxBuy, actionSec, approval: c.approval }, now);
         if (!err) { st.cfg.month = monthWindow(now).start; this.chat = []; this.muted = []; await this.saveChat(); this.sendAll({ t: 'chatlog', msgs: [] }); }
         break;
       }
@@ -140,7 +147,12 @@ export class PokerTable extends DurableObject {
         break;
       }
       case 'show': if (needUser()) err = E.showCards(st, u.uid, m.which === 'both' ? 'both' : int(m.which)); break;
-      case 'kick': if (host()) err = E.kick(st, int(m.seat), now); break;
+      case 'kick': if (host()) err = E.kick(st, int(m.seat), now, Boolean(m.block)); break;
+      case 'approve': if (host()) err = E.approve(st, String(m.uid || ''), now); break;
+      case 'deny': if (host()) err = E.deny(st, String(m.uid || '')); break;
+      case 'block': { if (!host()) break; const uid = String(m.uid || ''), r = (st.reqs || []).find((x) => x.uid === uid), seat = E.seatOf(st, uid); err = E.block(st, uid, r ? r.name : (seat !== -1 ? st.seats[seat].name : String(m.name || 'Player')), now); break; }
+      case 'unblock': if (host()) err = E.unblock(st, String(m.uid || '')); break;
+      case 'approval': if (host()) err = E.setApproval(st, String(m.mode || '')); break;
       case 'bot': {
         if (!host()) break;
         if (!st.cfg.open) { err = 'Open the table first'; break; }

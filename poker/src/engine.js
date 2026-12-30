@@ -75,7 +75,8 @@ export function bestHand(cards) {
 // ---------- table ----------
 export function freshState() {
   return {
-    cfg: { open: false, mode: 'free', sb: 5, bb: 10, minBuy: 100, maxBuy: 1000, actionSec: 20, paused: false, closing: false, freeChips: 1000 },
+    cfg: { open: false, mode: 'free', sb: 5, bb: 10, minBuy: 100, maxBuy: 1000, actionSec: 20, paused: false, closing: false, freeChips: 1000, approval: 'busted' },
+    reqs: [], ok: {}, out: {}, banned: {}, // seat requests, approved players, players who busted, blocked players
     pendingBlinds: null,
     seats: Array(SEATS).fill(null),
     button: -1,
@@ -86,6 +87,65 @@ export function freshState() {
     log: [],
     cashouts: [],      // {uid, name, amount} for the server to pay back (points mode)
   };
+}
+
+// ---------- host approval of seats ----------
+const REQ_MS = 10 * 60000;   // a request nobody answers disappears after 10 minutes
+const OK_MS = 15 * 60000;    // an approval for a busted player must be used within 15 minutes
+export function ensure(st) {
+  if (!st.cfg.approval) st.cfg.approval = 'busted';
+  if (!st.reqs) st.reqs = [];
+  if (!st.ok) st.ok = {};
+  if (!st.out) st.out = {};
+  if (!st.banned) st.banned = {};
+}
+// null = free to sit or add chips, 'approve' = needs the host to say yes first, 'banned' = the host blocked this player
+export function gate(st, uid, isHost) {
+  ensure(st);
+  if (isHost) return null;
+  if (st.banned[uid]) return 'banned';
+  if (st.cfg.approval === 'off') return null;
+  if (st.ok[uid]) return null;
+  if (st.cfg.approval === 'all' || st.out[uid]) return 'approve';
+  return null;
+}
+export function request(st, user, kind, seat, amount, now) {
+  ensure(st);
+  st.reqs = st.reqs.filter((r) => r.uid !== user.uid);
+  st.reqs.push({ uid: user.uid, name: user.name, avatar: user.avatar || null, kind, seat, amount, bust: Boolean(st.out[user.uid]), at: now });
+  if (st.reqs.length > 20) st.reqs.shift();
+}
+export function approve(st, uid, now) {
+  ensure(st);
+  const r = st.reqs.find((x) => x.uid === uid);
+  if (!r) return 'That request is gone';
+  st.reqs = st.reqs.filter((x) => x.uid !== uid);
+  st.ok[uid] = { at: now, bust: Boolean(st.out[uid]) };
+  return null;
+}
+export function deny(st, uid) { ensure(st); st.reqs = st.reqs.filter((x) => x.uid !== uid); return null; }
+export function block(st, uid, name, now) {
+  ensure(st);
+  st.banned[uid] = String(name || 'Player').slice(0, 24);
+  st.reqs = st.reqs.filter((x) => x.uid !== uid);
+  delete st.ok[uid];
+  if (seatOf(st, uid) !== -1) stand(st, uid, now);
+  return null;
+}
+export function unblock(st, uid) { ensure(st); delete st.banned[uid]; return null; }
+export function setApproval(st, mode) {
+  ensure(st);
+  if (!['busted', 'all', 'off'].includes(mode)) return 'Pick busted, everyone or off';
+  st.cfg.approval = mode;
+  if (mode === 'off') st.reqs = [];
+  return null;
+}
+// a player sat down or added chips after getting the OK: use it up
+export function consume(st, uid) {
+  ensure(st);
+  const o = st.ok[uid];
+  delete st.out[uid];
+  if (o && o.bust) { if (st.cfg.approval === 'all') st.ok[uid] = { at: o.at, bust: false }; else delete st.ok[uid]; }
 }
 
 const say = (st, text) => { st.log.push(text); if (st.log.length > 40) st.log.splice(0, st.log.length - 40); };
@@ -179,7 +239,8 @@ export function openTable(st, cfg, now) {
   const c = st.cfg;
   c.mode = cfg.mode === 'points' ? 'points' : 'free';
   c.bb = cfg.bb; c.sb = cfg.sb; c.minBuy = cfg.minBuy; c.maxBuy = cfg.maxBuy; c.actionSec = cfg.actionSec;
-  c.open = true; c.paused = true; c.started = false; c.closing = false; st.pendingBlinds = null; // nothing deals until the host presses Start
+  c.open = true; c.paused = true; c.started = false; c.closing = false; st.pendingBlinds = null;
+  c.approval = ['busted', 'all', 'off'].includes(cfg.approval) ? cfg.approval : 'busted'; st.reqs = []; st.ok = {}; st.out = {}; st.banned = {}; // nothing deals until the host presses Start
   st.log = []; st.last = null;
   say(st, `Table open: ${c.mode === 'points' ? 'TZBETZ points' : 'free chips'}, blinds ${c.sb}/${c.bb}. Waiting for the host to start.`);
   schedule(st, now);
@@ -240,9 +301,10 @@ function applyBlinds(st) {
   say(st, `Blinds are now ${st.cfg.sb}/${st.cfg.bb}`);
 }
 
-export function kick(st, seat, now) {
+export function kick(st, seat, now, blockToo) {
   const x = st.seats[seat];
   if (!x) return 'Nobody in that seat';
+  if (blockToo && !x.bot) return block(st, x.uid, x.name, now);
   return stand(st, x.uid, now);
 }
 
@@ -471,7 +533,7 @@ function cleanup(st, now) {
     if (x.timeouts >= 2 && !x.sitOut) { x.sitOut = true; x.sitOutSince = now; say(st, `${x.name} is sitting out`); }
     if (x.sitOut && x.sitOutSince && now - x.sitOutSince > 10 * 60000) { say(st, `${x.name} was away too long`); cashOut(st, s); continue; }
     if (x.bot && x.stack === 0) { x.stack = st.cfg.maxBuy; say(st, `${x.name} rebuys`); }
-    if (x.stack === 0 && !x.bustedAt) x.bustedAt = now;
+    if (x.stack === 0 && !x.bustedAt) { x.bustedAt = now; if (!x.bot) { ensure(st); st.out[x.uid] = now; delete st.ok[x.uid]; } }
     if (x.stack > 0) x.bustedAt = 0;
   }
   applyBlinds(st);
@@ -507,6 +569,9 @@ function botMove(st, s, now, rand) {
 // Run anything that is due. Returns true if the state changed.
 export function tick(st, now, rand) {
   let changed = false;
+  ensure(st);
+  if (st.reqs.some((r) => now - r.at >= REQ_MS)) { st.reqs = st.reqs.filter((r) => now - r.at < REQ_MS); changed = true; }
+  for (const uid of Object.keys(st.ok)) if (st.ok[uid].bust && now - st.ok[uid].at >= OK_MS) { delete st.ok[uid]; changed = true; }
   for (let guard = 0; guard < 50; guard++) {
     const h = st.hand;
     if (!h) {
@@ -544,6 +609,7 @@ export function nextWake(st) {
 
 // What one viewer sees (only their own hole cards, until showdown).
 export function view(st, uid, now) {
+  ensure(st);
   const h = st.hand;
   const me = uid ? seatOf(st, uid) : -1;
   const seats = st.seats.map((x, s) => {
@@ -566,6 +632,7 @@ export function view(st, uid, now) {
     legal: L, best,
     canShow: Boolean(me !== -1 && h && h.stage === 'done' && h.p[me] && !(h.shown && h.shown[me])),
     revealed: me !== -1 && h && h.reveal && h.reveal[me] ? h.reveal[me] : [false, false],
+    mine: uid ? { pending: Boolean(st.reqs && st.reqs.find((r) => r.uid === uid)), approved: Boolean(st.ok && st.ok[uid]), blocked: Boolean(st.banned && st.banned[uid]), need: gate(st, uid, false) === 'approve' } : null,
     nextHandAt: st.nextHandAt,
     last: st.last && (!h || h.stage === 'done') ? st.last : null,
     log: st.log.slice(-14),
