@@ -110,7 +110,12 @@ h1 span{color:var(--gold)}
 /* stats */
 .statswrap{padding-top:32px}
 .stats{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
-.stats{border-color:var(--line2);border-radius:20px}
+.stats{border-color:var(--line2);border-radius:20px;position:relative;isolation:isolate}
+.stats>div{position:relative;z-index:1}
+/* giant glowing TZBETZ wordmark behind the prize + timer */
+.stats::before{content:'TZBETZ';position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;user-select:none;font-family:var(--disp);font-weight:900;font-size:min(13vw,170px);letter-spacing:-.04em;line-height:1;background:linear-gradient(100deg,#8B5CF6 0%,#C4A8FF 38%,#FFC93C 70%,#FFE08A 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;opacity:.11;filter:drop-shadow(0 0 28px rgba(139,92,246,.7)) drop-shadow(0 0 60px rgba(255,201,60,.35));animation:wmglow 5s ease-in-out infinite}
+@keyframes wmglow{0%,100%{opacity:.08}50%{opacity:.16}}
+@media (prefers-reduced-motion:reduce){.stats::before{animation:none;opacity:.11}}
 .stats>div{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
 .statstop .label{font-family:var(--disp);font-style:italic;font-weight:800;font-size:14px;letter-spacing:.3px;color:var(--text);white-space:nowrap}
 .stats>div:first-child{border-right:1px solid var(--line)}
@@ -452,6 +457,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .cta .btn-signup{align-self:flex-start}
   .statswrap{padding-top:24px}
   .stats{grid-template-columns:1fr;border-color:var(--line2);border-radius:20px}
+  .stats::before{font-size:15vw;top:50%}
   .stats>div:first-child{border-right:0;padding-bottom:0}
   .stats>div{padding:22px 20px}
   .stats>div:last-child{padding-top:0}
