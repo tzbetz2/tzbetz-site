@@ -313,11 +313,30 @@ ul.fair li{margin:4px 0}ul.fair b{color:var(--gold)}
 .sec{padding-top:88px}
 .sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
 .sechead span{font-size:14px;color:var(--dim)}
-.winners{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.win{padding:18px}
-.win .b{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--lav);text-transform:uppercase}
-.win .n{margin-top:8px;font-weight:600;font-size:16px}
-.win .p{margin-top:6px;font-family:var(--disp);font-weight:800;font-size:22px;color:var(--gold)}
+#winnersSec{position:relative}
+#winnersSec::before{content:"";position:absolute;left:50%;top:70px;width:min(900px,100%);height:340px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,201,60,.13),rgba(124,92,255,.08) 45%,transparent 70%);pointer-events:none}
+#winnersTitle::before{content:"🏆";display:inline-block;margin-right:10px;filter:drop-shadow(0 0 14px rgba(255,201,60,.6))}
+.wmqs{position:relative;margin-top:28px;display:flex;flex-direction:column;gap:14px}
+.wmq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.wtrack{display:flex;width:max-content;animation:wscroll var(--dur,40s) linear infinite;will-change:transform}
+.wmq.rev .wtrack{animation-direction:reverse}
+.wmq:hover .wtrack,.wmq:focus-within .wtrack{animation-play-state:paused}
+@keyframes wscroll{to{transform:translateX(-50%)}}
+.wcard{position:relative;flex:0 0 auto;width:232px;margin-right:14px;padding:18px 18px 16px;border:1px solid var(--line3);border-radius:18px;background:linear-gradient(160deg,#1C1633 0%,#110E1B 62%);overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.wcard::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.wcard::after{content:"";position:absolute;right:-50px;top:-50px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,201,60,.16),transparent 70%)}
+.wcard:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 14px 34px rgba(255,201,60,.18)}
+.wcard.top{border-color:rgba(255,201,60,.55);background:linear-gradient(160deg,#2A2110 0%,#14100B 62%)}
+.wcard .wb{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line3);border-radius:999px;background:var(--s3);font-family:var(--mono);font-size:11px;letter-spacing:1.2px;color:var(--lav);text-transform:uppercase;white-space:nowrap}
+.wcard .wb i{font-style:normal;font-size:14px;letter-spacing:0}
+.wcard .wn{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700;font-size:17px}
+.wcard .wn b{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:linear-gradient(145deg,var(--purple),#4A2FD0);color:#fff;font-size:14px;font-weight:800;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.wcard .wn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcard .wp{position:relative;z-index:1;margin-top:12px;font-family:var(--disp);font-weight:800;font-size:30px;letter-spacing:-1px;line-height:1.1;background:linear-gradient(100deg,#FFC93C 0%,#FFF1C2 40%,#FFC93C 55%,#E8961C 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wshine 5s ease-in-out infinite}
+@keyframes wshine{0%,60%{background-position:100% 0}100%{background-position:-60% 0}}
+.wcard .wlab{position:relative;z-index:1;margin-top:2px;font-size:12px;color:var(--dim)}
+@media (max-width:560px){.wcard{width:200px;padding:16px 15px 14px}.wcard .wp{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.wtrack{animation:none;width:auto;flex-wrap:wrap;gap:12px;padding:0 4px}.wcard{margin-right:0}.wcard .wp{animation:none}.wmq{-webkit-mask-image:none;mask-image:none}.wmq .dup{display:none}}
 
 .steps{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .steps>div{padding:28px}
@@ -981,7 +1000,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 
   <section class="wrap sec" id="winnersSec" hidden>
     <div class="sechead"><h2 class="h2" id="winnersTitle">Last month's winners</h2><span>Top finishers across every board</span></div>
-    <div class="winners" id="winners"></div>
+    <div class="wmqs" id="winners"></div>
   </section>
 
 </main>
@@ -1278,6 +1297,26 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('prevBtn').setAttribute('aria-expanded', String(open));
     if (open) loadPrev();
   });
+  // ---- winners: moving rows of winner cards (rows scroll in opposite directions, pause on hover) ----
+  function winCard(r, dup) {
+    const board = String(r.board || ''), place = (board.match(/#\s*(\d+)/) || [])[1];
+    const icon = place === '1' ? '🥇' : place === '2' ? '🥈' : place === '3' ? '🥉' : /raffle|ticket/i.test(board) ? '🎟️' : /clip/i.test(board) ? '🎬' : /support|point/i.test(board) ? '⭐' : '🏆';
+    const nm = String(r.name || '?'), ini = esc(nm.slice(0, 2));
+    return `<div class="wcard${place === '1' ? ' top' : ''}${dup ? ' dup' : ''}"${dup ? ' aria-hidden="true"' : ''}><div class="wb"><i>${icon}</i>${esc(board)}</div><div class="wn"><b>${ini}</b><span>${esc(nm)}</span></div><div class="wp">${esc(r.prize)}</div><div class="wlab">winner</div></div>`;
+  }
+  function renderWinners(rows) {
+    const rowsN = rows.length >= 8 ? 2 : 1, lines = rowsN === 2 ? [rows.filter((_, i) => i % 2 === 0), rows.filter((_, i) => i % 2 === 1)] : [rows];
+    $('winners').innerHTML = lines.map((list, li) => {
+      const reps = Math.max(1, Math.ceil(1700 / (246 * list.length)));
+      let first = list.map((r) => winCard(r, false)).join('');
+      let more = '';
+      for (let k = 1; k < reps; k++) more += list.map((r) => winCard(r, true)).join('');
+      const one = first + more;
+      const dur = Math.max(24, Math.round((list.length * reps * 246) / 48));
+      const dupSet = list.map((r) => winCard(r, true)).join('') + more;
+      return `<div class="wmq${li % 2 ? ' rev' : ''}"><div class="wtrack" style="--dur:${dur}s">${one}${dupSet}</div></div>`;
+    }).join('');
+  }
   function renderPoints(el, list, prizes, prefix, unit) {
     let rows = '';
     for (let i = 0; i < prizes.length; i++) {
@@ -1411,7 +1450,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (w && w.rows && w.rows.length) {
       $('winnersSec').hidden = false;
       $('winnersTitle').textContent = w.label ? w.label + ' winners' : "Last month's winners";
-      $('winners').innerHTML = w.rows.map((r) => `<div class="card win"><div class="b">${esc(r.board)}</div><div class="n">${esc(r.name)}</div><div class="p">${esc(r.prize)}</div></div>`).join('');
+      renderWinners(w.rows);
     }
     const live = data && data.live;
     const any = live && (live.kick || live.twitch);
