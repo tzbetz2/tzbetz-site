@@ -130,6 +130,7 @@ h1 span{color:var(--gold)}
 .tabs{display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
 .tabs button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:#C9C4D8;font-weight:600;font-size:14px}
 .tabs button[aria-selected=true]{background:var(--purple);color:#fff}
+.tabarr{display:none}
 .panel{margin-top:28px}
 .panel[hidden]{display:none}
 .note{margin-top:14px;padding:14px 18px;border:1px dashed var(--line3);border-radius:12px;color:var(--muted);font-size:14px}
@@ -473,6 +474,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent)}
   .tabs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:center;border:1px solid var(--line2);border-radius:999px;background:var(--s1);padding:0 16px;min-height:40px;font-size:13px}
   .tabs button[aria-selected=true]{border-color:var(--purple)}
+  .tabsbox{position:relative}
+  .tabarr{position:absolute;top:50%;z-index:3;width:34px;height:34px;margin-top:-19px;padding:0 0 3px;border:1px solid var(--gold,#F5C542);border-radius:50%;background:rgba(14,11,24,.92);color:var(--gold,#F5C542);font-size:24px;line-height:1;font-weight:700;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(245,197,66,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tabarr:not([hidden]){display:flex}
+  .tabarr.tl{left:2px}
+  .tabarr.tr{right:2px;animation:arrnudge 1.6s ease-in-out infinite}
+  @keyframes arrnudge{0%,100%{transform:translateX(0);box-shadow:0 0 12px rgba(245,197,66,.35)}50%{transform:translateX(3px);box-shadow:0 0 20px rgba(245,197,66,.8)}}
+  @media (prefers-reduced-motion:reduce){.tabarr.tr{animation:none}}
   .gframe{height:1400px}
   .panel{margin-top:18px}
   .searchrow{margin-bottom:10px;gap:8px}
@@ -755,6 +763,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   </section>
 
   <section class="wrap" id="boards">
+    <div class="tabsbox">
+    <button type="button" class="tabarr tl" id="tabL" aria-label="Show earlier tabs" hidden>‹</button>
     <div class="tabs" role="tablist" aria-label="Boards">
       <button role="tab" id="tab-lb" aria-controls="p-lb" aria-selected="true">MAIN LEADERBOARD</button>
       <button role="tab" id="tab-ms" aria-controls="p-ms" aria-selected="false" hidden>WAGER MILESTONE</button>
@@ -762,6 +772,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <button role="tab" id="tab-sup" aria-controls="p-sup" aria-selected="false">TZBETZ POINTS</button>
       <button role="tab" id="tab-clip" aria-controls="p-clip" aria-selected="false">CLIPPING</button>
       <button role="tab" id="tab-games" aria-controls="p-games" aria-selected="false">TZBETZ GAMES</button>
+    </div>
+    <button type="button" class="tabarr tr" id="tabR" aria-label="Show more tabs" hidden>›</button>
     </div>
 
     <div class="panel" id="p-lb" role="tabpanel" aria-labelledby="tab-lb">
@@ -1156,7 +1168,12 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   (function () {
     const row = document.querySelector('.tabs');
     if (!row) return;
-    const paint = () => { const more = row.scrollWidth > row.clientWidth + 4; row.classList.toggle('fade-r', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 6); row.classList.toggle('fade-l', more && row.scrollLeft > 6); };
+    const L = $('tabL'), R = $('tabR');
+    const paint = () => { const more = row.scrollWidth > row.clientWidth + 4; row.classList.toggle('fade-r', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 6); row.classList.toggle('fade-l', more && row.scrollLeft > 6); L.hidden = !(more && row.scrollLeft > 6); R.hidden = !(more && row.scrollLeft + row.clientWidth < row.scrollWidth - 6); };
+    const step = (d) => row.scrollBy({ left: d * Math.max(140, row.clientWidth * 0.6), behavior: 'smooth' });
+    L.addEventListener('click', () => step(-1)); R.addEventListener('click', () => step(1));
+    // one gentle nudge per visit so people see the row slides
+    setTimeout(() => { try { if (sessionStorage.getItem('tz-tabnudge') || row.scrollWidth <= row.clientWidth + 4 || row.scrollLeft > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return; sessionStorage.setItem('tz-tabnudge', '1'); row.scrollTo({ left: 70, behavior: 'smooth' }); setTimeout(() => row.scrollTo({ left: 0, behavior: 'smooth' }), 700); } catch (e) {} }, 1800);
     row.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint); setTimeout(paint, 300); setTimeout(paint, 1500);
     new MutationObserver(paint).observe(row, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
   })();
