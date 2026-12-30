@@ -314,6 +314,7 @@ ul.fair li{margin:4px 0}ul.fair b{color:var(--gold)}
 .sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
 .sechead span{font-size:14px;color:var(--dim)}
 #winnersSec{position:relative}
+html.on-games #winnersSec{display:none}
 #winnersSec::before{content:"";position:absolute;left:50%;top:70px;width:min(900px,100%);height:340px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(255,201,60,.13),rgba(124,92,255,.08) 45%,transparent 70%);pointer-events:none}
 #winnersTitle::before{content:"🏆";display:inline-block;margin-right:10px;filter:drop-shadow(0 0 14px rgba(255,201,60,.6))}
 .wmqs{position:relative;margin-top:28px;display:flex;flex-direction:column;gap:14px}
@@ -1072,6 +1073,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('tab-' + t).setAttribute('aria-selected', on);
       $('p-' + t).hidden = !on;
     });
+    document.documentElement.classList.toggle('on-games', id === 'games'); // no winners section under the games
     $('bonus').hidden = id !== 'lb'; // the new player bonus only shows on the main leaderboard tab
     if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); }
     else document.documentElement.classList.remove('game-land');
