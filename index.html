@@ -464,13 +464,19 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .timer{gap:8px;margin-top:10px}
   .timer b{font-size:26px}
   .timer span{font-size:9px}
-  #boards{padding-top:48px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0;border:0;background:none;gap:8px}
-  .tabs button{border:1px solid var(--line2);border-radius:999px;background:var(--s1);padding:0 10px;min-height:46px}
+  #boards{padding-top:30px}
+  /* tabs: one row you swipe sideways, so the leaderboard starts right under the timer */
+  .tabs{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;width:auto;margin:0 -16px;padding:2px 16px 4px;border:0;border-radius:0;background:none;gap:8px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+  .tabs.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+  .tabs.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent)}
+  .tabs button{flex:0 0 auto;white-space:nowrap;scroll-snap-align:center;border:1px solid var(--line2);border-radius:999px;background:var(--s1);padding:0 16px;min-height:40px;font-size:13px}
   .tabs button[aria-selected=true]{border-color:var(--purple)}
   .gframe{height:1400px}
   .panel{margin-top:18px}
-  .searchrow{margin-bottom:14px}
+  .searchrow{margin-bottom:10px;gap:8px}
+  .updated{font-size:11px}
   .search{flex:1 1 100%}
   .search input{min-height:48px;font-size:15px}
   .search button{min-height:48px;padding:0 18px;font-size:15px}
@@ -1108,6 +1114,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('tab-' + t).setAttribute('aria-selected', on);
       $('p-' + t).hidden = !on;
     });
+    try { const t = $('tab-' + id), c = t.parentElement; if (c.scrollWidth > c.clientWidth + 2) c.scrollTo({ left: t.offsetLeft - (c.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' }); } catch (e) {}
     document.documentElement.classList.toggle('on-games', id === 'games'); // no winners section under the games
     $('bonus').hidden = id !== 'lb'; // the new player bonus only shows on the main leaderboard tab
     if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); }
@@ -1145,6 +1152,14 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
   });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
+  // phone tab row: soft fade on the side that has more tabs to swipe to
+  (function () {
+    const row = document.querySelector('.tabs');
+    if (!row) return;
+    const paint = () => { const more = row.scrollWidth > row.clientWidth + 4; row.classList.toggle('fade-r', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 6); row.classList.toggle('fade-l', more && row.scrollLeft > 6); };
+    row.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint); setTimeout(paint, 300); setTimeout(paint, 1500);
+    new MutationObserver(paint).observe(row, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+  })();
   // top banner: three messages that slide up one after another (pauses while you hold or hover it)
   (function () {
     const slides = [...document.querySelectorAll('.offer .os')], dots = [...document.querySelectorAll('.offer .odots i')], bar = document.querySelector('.offer');
