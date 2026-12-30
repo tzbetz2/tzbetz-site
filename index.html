@@ -966,6 +966,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     </div>
   </section>
 
+  <section class="wrap sec" id="winnersSec" hidden>
+    <div class="sechead"><h2 class="h2" id="winnersTitle">Last month's winners</h2><span>Top finishers across every board</span></div>
+    <div class="wmqs" id="winners"></div>
+  </section>
+
   <section class="wrap sec" id="bonus">
     <div class="bonus">
       <div class="b-main">
@@ -996,11 +1001,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         </ol>
       </div>
     </div>
-  </section>
-
-  <section class="wrap sec" id="winnersSec" hidden>
-    <div class="sechead"><h2 class="h2" id="winnersTitle">Last month's winners</h2><span>Top finishers across every board</span></div>
-    <div class="wmqs" id="winners"></div>
   </section>
 
 </main>
@@ -1072,6 +1072,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       $('tab-' + t).setAttribute('aria-selected', on);
       $('p-' + t).hidden = !on;
     });
+    $('bonus').hidden = id !== 'lb'; // the new player bonus only shows on the main leaderboard tab
     if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); }
     else document.documentElement.classList.remove('game-land');
     try { renderHeaderAcct(); } catch (e) {}
@@ -1107,6 +1108,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
   });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
+  // the top banner jumps to the new player bonus, which lives on the main tab
+  document.querySelectorAll('a.offer[href="#bonus"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showTab('lb'); setTimeout(() => $('bonus').scrollIntoView({ behavior: 'smooth' }), 60); }));
   document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', () => { showTab(a.dataset.tab); closeMenu(); }));
 
   // ---- phone menu ----
