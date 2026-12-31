@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0B0A10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Syne:wght@800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0B0A10;--s1:#100D17;--s2:#14111E;--s3:#17122A;--line:#221D30;--line2:#2E2740;--line3:#3A2F66;--text:#F2F0F7;--muted:#B5B0C4;--dim:#9A94AE;--purple:#7C5CFF;--lav:#B9A8FF;--gold:#FFC93C;--ink:#16120A;
 --disp:Unbounded,sans-serif;--mono:'JetBrains Mono',monospace}
@@ -114,11 +114,11 @@ h1 span{color:var(--gold)}
 .stats>div{position:relative;z-index:1}
 .stats>.wmfield{position:absolute;z-index:0;padding:0;border:0;grid-column:1/-1}
 /* diagonal moving TZBETZ pattern behind the prize + timer */
-.wmfield{position:absolute;z-index:0;left:-12%;right:-12%;top:50%;height:560px;margin-top:-280px;display:flex;flex-direction:column;justify-content:center;gap:4px;transform:rotate(-14deg);pointer-events:none;user-select:none;opacity:.26;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%)}
-.wmrow{display:flex;width:max-content;white-space:nowrap;font-family:Syne,var(--disp),sans-serif;font-weight:800;font-size:50px;line-height:1;letter-spacing:0;animation:wmslide 46s linear infinite}
+.wmfield{font-family:Outfit,var(--disp),sans-serif;position:absolute;z-index:0;left:-12%;right:-12%;top:50%;height:560px;margin-top:-280px;display:flex;flex-direction:column;justify-content:center;gap:2px;transform:rotate(-14deg);pointer-events:none;user-select:none;opacity:.22;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%)}
+.wmrow{display:flex;width:max-content;white-space:nowrap;font-family:inherit;font-weight:800;font-size:30px;line-height:1;letter-spacing:.02em;animation:wmslide 46s linear infinite}
 .wmrow:nth-child(even){animation-direction:reverse;animation-duration:58s}
-.wmrow span{padding-right:34px;color:rgba(139,92,246,.22);-webkit-text-stroke:1px rgba(167,139,250,.9);text-shadow:4px 5px 0 rgba(0,0,0,.75),0 0 16px rgba(139,92,246,.9),0 0 38px rgba(139,92,246,.5)}
-.wmrow:nth-child(3n) span{color:rgba(255,201,60,.14);-webkit-text-stroke-color:rgba(255,201,60,.9);text-shadow:4px 5px 0 rgba(0,0,0,.75),0 0 16px rgba(255,201,60,.8),0 0 38px rgba(255,201,60,.4)}
+.wmrow span{padding-right:26px;color:rgba(139,92,246,.2);-webkit-text-stroke:.8px rgba(167,139,250,.85);text-shadow:2px 3px 0 rgba(0,0,0,.7),0 0 10px rgba(139,92,246,.7)}
+.wmrow:nth-child(3n) span{color:rgba(255,201,60,.14);-webkit-text-stroke-color:rgba(255,201,60,.9);text-shadow:2px 3px 0 rgba(0,0,0,.7),0 0 10px rgba(255,201,60,.6)}
 .wmrow:nth-child(4n+1) span{color:rgba(10,8,18,.85);-webkit-text-stroke-color:rgba(167,139,250,.55)}
 @keyframes wmslide{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.wmrow{animation:none}}
@@ -463,7 +463,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .cta .btn-signup{align-self:flex-start}
   .statswrap{padding-top:24px}
   .stats{grid-template-columns:1fr;border-color:var(--line2);border-radius:20px}
-  .wmrow{font-size:34px}
+  .wmrow{font-size:23px}
   .wmfield{height:480px;margin-top:-240px}
   .stats>div:first-child{border-right:0;padding-bottom:0}
   .stats>div{padding:22px 20px}
@@ -1181,9 +1181,18 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   // diagonal TZBETZ pattern behind the monthly card
   (function () {
     const f = $('wmField'); if (!f) return;
-    const one = '<span>TZBETZ</span>'.repeat(14);
-    let h = ''; for (let i = 0; i < 11; i++) h += '<div class="wmrow">' + one + one + '</div>';
+    const one = '<span>TZBETZ</span>'.repeat(22);
+    let h = ''; for (let i = 0; i < 19; i++) h += '<div class="wmrow">' + one + one + '</div>';
     f.innerHTML = h;
+    // try other fonts for the pattern: add ?font=sora (or syne, space, bricolage, unbounded, poppins, montserrat) to the address
+    try {
+      const FONTS = { sora: 'Sora:wght@800', syne: 'Syne:wght@800', space: 'Space+Grotesk:wght@700', bricolage: 'Bricolage+Grotesque:wght@800', poppins: 'Poppins:wght@800', montserrat: 'Montserrat:wght@800', unbounded: null };
+      const want = (new URLSearchParams(location.search).get('font') || '').toLowerCase();
+      if (want in FONTS) {
+        if (FONTS[want]) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + FONTS[want] + '&display=swap'; document.head.appendChild(l); }
+        f.style.fontFamily = ({ sora: 'Sora', syne: 'Syne', space: "'Space Grotesk'", bricolage: "'Bricolage Grotesque'", poppins: 'Poppins', montserrat: 'Montserrat', unbounded: 'Unbounded' })[want] + ',sans-serif';
+      }
+    } catch (e) {}
   })();
   // phone tab row: soft fade on the side that has more tabs to swipe to
   (function () {
