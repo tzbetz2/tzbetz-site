@@ -112,17 +112,11 @@ h1 span{color:var(--gold)}
 .stats{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .stats{border-color:var(--line2);border-radius:20px;position:relative;isolation:isolate}
 .stats>div{position:relative;z-index:1}
-.stats>.sparks{position:absolute;z-index:0;padding:0;border:0;grid-column:1/-1}
 /* glowing border that travels around the card */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .stats::after{content:'';position:absolute;inset:0;z-index:3;border-radius:20px;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(139,92,246,.9) 76%,#FFC93C 90%,#FFF1C2 94%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 6px rgba(255,201,60,.6));animation:angspin 7s linear infinite}
 @keyframes angspin{to{--ang:360deg}}
-/* gold dust floating up behind the prize */
-.sparks{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:20px}
-.sparks i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#FFE08A;box-shadow:0 0 8px 2px rgba(255,201,60,.8);opacity:0;animation:spark 7s linear infinite}
-.sparks i:nth-child(3n){background:#C4A8FF;box-shadow:0 0 8px 2px rgba(139,92,246,.9)}
-@keyframes spark{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-300px) scale(1.15);opacity:0}}
-@media (prefers-reduced-motion:reduce){.stats::after,.sparks i{animation:none}.sparks{display:none}}
+@media (prefers-reduced-motion:reduce){.stats::after{animation:none}}
 .stats>div{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
 .statstop .label{font-family:var(--disp);font-style:italic;font-weight:800;font-size:14px;letter-spacing:.3px;color:var(--text);white-space:nowrap}
 .stats>div:first-child{border-right:1px solid var(--line)}
@@ -771,7 +765,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
           <div><b id="tS">--</b><span>SEC</span></div>
         </div>
       </div>
-      <div class="sparks" id="sparkField" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -1177,11 +1170,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
   });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
-  // floating sparks behind the monthly card
-  (function () {
-    const sp = $('sparkField');
-    if (sp) { let q = ''; for (let i = 0; i < 18; i++) q += '<i style="left:' + (3 + ((i * 37) % 94)) + '%;animation-delay:-' + ((i * 0.9) % 7).toFixed(1) + 's;animation-duration:' + (5.5 + (i % 5)) + 's"></i>'; sp.innerHTML = q; }
-  })();
   // phone tab row: soft fade on the side that has more tabs to swipe to
   (function () {
     const row = document.querySelector('.tabs');
