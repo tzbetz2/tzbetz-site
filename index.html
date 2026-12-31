@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#0B0A10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Montserrat:wght@800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0B0A10;--s1:#100D17;--s2:#14111E;--s3:#17122A;--line:#221D30;--line2:#2E2740;--line3:#3A2F66;--text:#F2F0F7;--muted:#B5B0C4;--dim:#9A94AE;--purple:#7C5CFF;--lav:#B9A8FF;--gold:#FFC93C;--ink:#16120A;
 --disp:Unbounded,sans-serif;--mono:'JetBrains Mono',monospace}
@@ -112,15 +112,7 @@ h1 span{color:var(--gold)}
 .stats{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .stats{border-color:var(--line2);border-radius:20px;position:relative;isolation:isolate}
 .stats>div{position:relative;z-index:1}
-.stats>.wmfield,.stats>.sparks{position:absolute;z-index:0;padding:0;border:0;grid-column:1/-1}
-/* diagonal moving TZBETZ pattern behind the prize + timer */
-.wmfield{font-family:Montserrat,var(--disp),sans-serif;position:absolute;z-index:0;left:-12%;right:-12%;top:50%;height:560px;margin-top:-280px;display:flex;flex-direction:column;justify-content:center;gap:22px;transform:rotate(-14deg);pointer-events:none;user-select:none;opacity:.27;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 100%)}
-.wmrow{display:flex;width:max-content;white-space:nowrap;font-family:inherit;font-weight:800;font-size:40px;line-height:1;letter-spacing:.03em;animation:wmslide 46s linear infinite}
-.wmrow:nth-child(even){animation-direction:reverse;animation-duration:58s}
-.wmrow span{padding-right:70px;color:rgba(139,92,246,.2);-webkit-text-stroke:.8px rgba(167,139,250,.85);text-shadow:2px 3px 0 rgba(0,0,0,.7),0 0 10px rgba(139,92,246,.7)}
-.wmrow:nth-child(3n) span{color:rgba(255,201,60,.14);-webkit-text-stroke-color:rgba(255,201,60,.9);text-shadow:2px 3px 0 rgba(0,0,0,.7),0 0 10px rgba(255,201,60,.6)}
-.wmrow:nth-child(4n+1) span{color:rgba(10,8,18,.85);-webkit-text-stroke-color:rgba(167,139,250,.55)}
-@keyframes wmslide{to{transform:translateX(-50%)}}
+.stats>.sparks{position:absolute;z-index:0;padding:0;border:0;grid-column:1/-1}
 /* glowing border that travels around the card */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .stats::after{content:'';position:absolute;inset:0;z-index:3;border-radius:20px;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(139,92,246,.9) 76%,#FFC93C 90%,#FFF1C2 94%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 6px rgba(255,201,60,.6));animation:angspin 7s linear infinite}
@@ -130,7 +122,7 @@ h1 span{color:var(--gold)}
 .sparks i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#FFE08A;box-shadow:0 0 8px 2px rgba(255,201,60,.8);opacity:0;animation:spark 7s linear infinite}
 .sparks i:nth-child(3n){background:#C4A8FF;box-shadow:0 0 8px 2px rgba(139,92,246,.9)}
 @keyframes spark{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-300px) scale(1.15);opacity:0}}
-@media (prefers-reduced-motion:reduce){.wmrow,.stats::after,.sparks i{animation:none}.sparks{display:none}}
+@media (prefers-reduced-motion:reduce){.stats::after,.sparks i{animation:none}.sparks{display:none}}
 .stats>div{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
 .statstop .label{font-family:var(--disp);font-style:italic;font-weight:800;font-size:14px;letter-spacing:.3px;color:var(--text);white-space:nowrap}
 .stats>div:first-child{border-right:1px solid var(--line)}
@@ -472,9 +464,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   .cta .btn-signup{align-self:flex-start}
   .statswrap{padding-top:24px}
   .stats{grid-template-columns:1fr;border-color:var(--line2);border-radius:20px}
-  .wmrow{font-size:28px}
-  .wmfield{gap:16px}
-  .wmfield{height:480px;margin-top:-240px}
   .stats>div:first-child{border-right:0;padding-bottom:0}
   .stats>div{padding:22px 20px}
   .stats>div:last-child{padding-top:0}
@@ -782,7 +771,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
           <div><b id="tS">--</b><span>SEC</span></div>
         </div>
       </div>
-      <div class="wmfield" id="wmField" aria-hidden="true"></div>
       <div class="sparks" id="sparkField" aria-hidden="true"></div>
     </div>
   </section>
@@ -1189,23 +1177,10 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }
   });
   ids.forEach((t) => $('tab-' + t).addEventListener('click', () => showTab(t)));
-  // diagonal TZBETZ pattern behind the monthly card
+  // floating sparks behind the monthly card
   (function () {
-    const f = $('wmField'); if (!f) return;
-    const one = '<span>TZBETZ</span>'.repeat(18);
-    let h = ''; for (let i = 0; i < 11; i++) h += '<div class="wmrow">' + one + one + '</div>';
-    f.innerHTML = h;
     const sp = $('sparkField');
     if (sp) { let q = ''; for (let i = 0; i < 18; i++) q += '<i style="left:' + (3 + ((i * 37) % 94)) + '%;animation-delay:-' + ((i * 0.9) % 7).toFixed(1) + 's;animation-duration:' + (5.5 + (i % 5)) + 's"></i>'; sp.innerHTML = q; }
-    // try other fonts for the pattern: add ?font=sora (or syne, space, bricolage, unbounded, poppins, montserrat) to the address
-    try {
-      const FONTS = { sora: 'Sora:wght@800', syne: 'Syne:wght@800', space: 'Space+Grotesk:wght@700', bricolage: 'Bricolage+Grotesque:wght@800', poppins: 'Poppins:wght@800', montserrat: 'Montserrat:wght@800', unbounded: null };
-      const want = (new URLSearchParams(location.search).get('font') || '').toLowerCase();
-      if (want in FONTS) {
-        if (FONTS[want]) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + FONTS[want] + '&display=swap'; document.head.appendChild(l); }
-        f.style.fontFamily = ({ sora: 'Sora', syne: 'Syne', space: "'Space Grotesk'", bricolage: "'Bricolage Grotesque'", poppins: 'Poppins', montserrat: 'Montserrat', unbounded: 'Unbounded' })[want] + ',sans-serif';
-      }
-    } catch (e) {}
   })();
   // phone tab row: soft fade on the side that has more tabs to swipe to
   (function () {
