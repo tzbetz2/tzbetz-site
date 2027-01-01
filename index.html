@@ -1764,7 +1764,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     let wn = 'Counts by itself while you watch. Coming soon.';
     if (on.twitch || on.kick) {
       const parts = [];
-      if (on.twitch) parts.push('on Twitch while you\'re in chat (lurking counts, keep chat open)');
+      if (on.twitch) parts.push(on.twitchChat ? 'on Twitch when you chat at least every 15 min' : 'on Twitch while you\'re in chat');
       if (on.kick) parts.push('on Kick when you chat at least every 15 min');
       wn = 'Counts by itself ' + parts.join(', and ') + '.';
       if (!on.kick) wn += ' Kick coming soon.';
