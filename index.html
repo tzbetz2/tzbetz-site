@@ -117,6 +117,21 @@ h1 span{color:var(--gold)}
 .stats::after{content:'';position:absolute;inset:0;z-index:3;border-radius:20px;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(139,92,246,.9) 76%,#FFC93C 90%,#FFF1C2 94%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 6px rgba(255,201,60,.6));animation:angspin 7s linear infinite}
 @keyframes angspin{to{--ang:360deg}}
 @media (prefers-reduced-motion:reduce){.stats::after{animation:none}}
+.lfeed{margin-top:18px;overflow:hidden;padding:0}
+.lfeed .lfh{display:flex;align-items:center;gap:8px;padding:12px 16px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.lfeed .dot{width:8px;height:8px;border-radius:50%;background:#3DDC84;animation:lfp 1.6s ease-in-out infinite}
+@keyframes lfp{50%{opacity:.35}}
+.lfwin{white-space:nowrap;overflow:hidden;padding:12px 0 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.lftrack{display:inline-flex;gap:10px;padding-left:10px;animation:lfmv var(--lfdur,40s) linear infinite;will-change:transform}
+.lfwin:hover .lftrack{animation-play-state:paused}
+@keyframes lfmv{to{transform:translateX(-50%)}}
+.lfchip{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--s2)}
+.lfchip .g{color:var(--dim)}.lfchip .x{color:var(--dim);font-family:var(--mono);font-size:12px}
+.lfchip b{font-family:var(--mono);font-weight:700}
+.lfchip.w b{color:#3DDC84}.lfchip.l b{color:#FF6B6B}
+.lfchip.hot{border-color:var(--gold);box-shadow:0 0 14px rgba(255,201,60,.28)}.lfchip.hot b{color:var(--gold)}
+.lfempty{padding:12px 16px 16px;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.lftrack,.lfeed .dot{animation:none}.lfwin{overflow-x:auto}}
 .stats>div{padding:32px 36px;display:flex;flex-direction:column;justify-content:center}
 .statstop .label{font-family:var(--disp);font-style:italic;font-weight:800;font-size:14px;letter-spacing:.3px;color:var(--text);white-space:nowrap}
 .stats>div:first-child{border-right:1px solid var(--line)}
@@ -1023,6 +1038,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
           </ul>
         </div>
       </div>
+      <div class="lfeed card" id="lfeed" hidden>
+        <div class="lfh"><span class="dot"></span>Live game feed</div>
+        <div class="lfwin" id="lfwin" aria-label="Recent Keno results with TZBETZ points"><div class="lftrack" id="lftrack"></div></div>
+        <div class="lfempty" id="lfempty" hidden>No TZBETZ points games yet. Be the first on the feed.</div>
+      </div>
     </div>
   </section>
 
@@ -1135,9 +1155,38 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     try { const t = $('tab-' + id), c = t.parentElement; if (c.scrollWidth > c.clientWidth + 2) c.scrollTo({ left: t.offsetLeft - (c.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' }); } catch (e) {}
     document.documentElement.classList.toggle('on-games', id === 'games'); // no winners section under the games
     $('bonus').hidden = id !== 'lb'; // the new player bonus only shows on the main leaderboard tab
-    if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); }
+    if (id === 'games') { const f = $('gameFrame'); if (!f.getAttribute('src')) pickGame(savedGame(), true); loadFeed(); }
     else document.documentElement.classList.remove('game-land');
     try { renderHeaderAcct(); } catch (e) {}
+  }
+  // Games tab: rolling live feed of recent Keno results (masked names, refreshes about once a minute while you look at it)
+  let feedTop = null, feedTimer = null;
+  function chipHtml(x) {
+    const n = Number(x.net), win = n >= 0, big = x.mult != null && x.mult >= 5;
+    const e = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return '<span class="lfchip ' + (win ? 'w' : 'l') + (big ? ' hot' : '') + '"><span>' + e(x.name) + '</span><span class="g">' + e(x.game) + '</span>' + (x.mult != null ? '<span class="x">' + x.mult + 'x</span>' : '') + '<b>' + (win ? '+' : '−') + Math.abs(n).toLocaleString() + '</b></span>';
+  }
+  async function loadFeed() {
+    clearTimeout(feedTimer);
+    if ($('p-games').hidden) return;
+    try {
+      const r = await fetch('/api/games/feed', { cache: 'no-cache' });
+      const j = r.ok ? await r.json() : { items: [] };
+      const items = (j.items || []).slice(0, 30);
+      const box = $('lfeed'); box.hidden = false;
+      const top = items.length ? items[0].id : 0;
+      if (top !== feedTop) {
+        feedTop = top;
+        $('lfempty').hidden = items.length > 0; $('lfwin').hidden = !items.length;
+        if (items.length) {
+          let h = items.map(chipHtml).join('');
+          while (h.length < 1500) h += h; // short lists repeat so the strip never shows a gap
+          $('lftrack').innerHTML = h + h;
+          $('lftrack').style.setProperty('--lfdur', Math.max(30, items.length * 3) + 's');
+        }
+      }
+    } catch (e) {}
+    feedTimer = setTimeout(loadFeed, 60000);
   }
   // Games tab: pick Keno or Hold'em
   const GAMES = { keno: { src: '/games/keno.html', title: 'TZBETZ Keno', note: 'Free demo for everyone. Logged in? Switch to TZBETZ points (opens Jan 1).' }, poker: { src: '/games/poker.html', title: "TZBETZ Hold'em", note: 'Live table run by tzbetz. Log in, tap Sit, and play with free chips or TZBETZ points (opens Jan 1).' } };
