@@ -1,6 +1,6 @@
 // GET /api/rank?u=username  -> one player's place, gap to the next spot and raffle tickets. (Cloudflare Pages Function)
 // Only ever returns details about the name searched, never the full list.
-import { CONFIG, monthWindow, weekWindow, getRoobetPlayers } from '../../lib/core.js';
+import { CONFIG, raceWindow, weekWindow, getRoobetPlayers } from '../../lib/core.js';
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env }) {
   if (!q || q.length > 40) return json({ error: 'Type your Roobet username' }, 400);
   try {
     const now = new Date();
-    const m = monthWindow(now), w = weekWindow(now);
+    const m = raceWindow(now), w = weekWindow(now);
     const [monthly, weekly] = await Promise.all([getRoobetPlayers(env, m.start, m.end), w.paused ? Promise.resolve([]) : getRoobetPlayers(env, w.start, w.end)]);
     const prizes = CONFIG.roobetPrizes;
     const i = monthly.findIndex((p) => p.username.toLowerCase() === q);

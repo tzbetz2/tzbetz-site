@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TZBETZ · Roobet leaderboard, raffle and rewards</title>
-<meta name="description" content="Play on Roobet under code TZBETZ. $3,000 monthly leaderboard, CA$500 supporters board, $100 weekly raffle and $50 weekly clippers board.">
+<meta name="description" content="Play on Roobet under code TZBETZ. $2,000 bi-weekly leaderboard, CA$500 supporters board, $100 weekly raffle and $50 weekly clippers board.">
 <meta property="og:title" content="TZBETZ · Bet big. Get paid.">
-<meta property="og:description" content="$3,000 monthly Roobet leaderboard under code TZBETZ.">
+<meta property="og:description" content="$2,000 bi-weekly Roobet leaderboard under code TZBETZ.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tzbetz.net/">
 <meta property="og:site_name" content="TZBETZ">
-<meta property="og:image" content="https://tzbetz.net/og.png">
+<meta property="og:image" content="https://tzbetz.net/og2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TZBETZ: Bet big. Get paid. Code TZBETZ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@tzbetz">
 <meta name="twitter:title" content="TZBETZ · Bet big. Get paid.">
-<meta name="twitter:description" content="$3,000 monthly Roobet leaderboard under code TZBETZ.">
-<meta name="twitter:image" content="https://tzbetz.net/og.png">
+<meta name="twitter:description" content="$2,000 bi-weekly Roobet leaderboard under code TZBETZ.">
+<meta name="twitter:image" content="https://tzbetz.net/og2.png">
 <meta name="theme-color" content="#0B0A10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -753,12 +753,12 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   <section class="wrap statswrap">
     <div class="card stats">
       <div>
-        <div class="statstop"><div class="label">Monthly leaderboard</div><span class="periodchip" id="periodChip"></span></div>
-        <div class="bigprize"><span class="cur">$</span><span id="prizeNum">3,000</span></div>
+        <div class="statstop"><div class="label">Bi-weekly leaderboard</div><span class="periodchip" id="periodChip"></span></div>
+        <div class="bigprize"><span class="cur">$</span><span id="prizeNum">2,000</span></div>
       </div>
       <div>
         <div class="timerhead label"><span style="color:var(--lav)">Race ends in</span><span id="periodLabel"></span></div>
-        <div class="timer" role="timer" aria-label="Time left in this month's race">
+        <div class="timer" role="timer" aria-label="Time left in this leaderboard round">
           <div><b id="tD">--</b><span>DAYS</span></div>
           <div><b id="tH">--</b><span>HOURS</span></div>
           <div><b id="tM">--</b><span>MIN</span></div>
@@ -801,7 +801,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <div class="prevwrap">
         <button type="button" class="prevbtn" id="prevBtn" aria-expanded="false" aria-controls="prevBox"><span>PREVIOUS LEADER BOARD</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="prevbox card" id="prevBox" hidden>
-          <div class="prevhead"><b id="prevTitle">Last month</b><span>Final top 15</span></div>
+          <div class="prevhead"><b id="prevTitle">Last round</b><span>Final top 15</span></div>
           <div id="prevRows"><div class="prevmsg">Loading...</div></div>
         </div>
       </div>
@@ -1101,7 +1101,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
 
 <footer>
   <div class="wrap ftop">
-    <div><a class="logo" href="#top">TZ<span>BETZ</span></a><p>Daily streams on Kick and Twitch. Monthly races, weekly raffles and clipping prizes for the tzbetz community.</p></div>
+    <div><a class="logo" href="#top">TZ<span>BETZ</span></a><p>Daily streams on Kick and Twitch. Bi-weekly races, weekly raffles and clipping prizes for the tzbetz community.</p></div>
     <div class="socials">
       <a href="https://kick.com/tzbetz">Kick</a><a href="https://www.twitch.tv/tzbetz">Twitch</a><a href="https://x.com/tzbetz">X</a>
       <a href="https://instagram.com/tzbetz">Instagram</a><a href="https://youtube.com/@tzbetz">YouTube</a><a href="https://discord.gg/bp8BgsvxrR">Discord</a>
@@ -1118,7 +1118,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   let NAMES = null; // host only: masked name -> full Roobet username
   const fn = (n) => (NAMES && NAMES[n]) || n;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const ROOBET_PRIZES = [900, 600, 400, 250, 180, 160, 120, 90, 70, 50, 40, 40, 40, 40, 20];
+  const ROOBET_PRIZES = [650, 400, 250, 130, 110, 95, 80, 65, 55, 45, 35, 30, 25, 20, 10];
   const SUP_PRIZES = [150, 100, 75, 50, 40, 30, 20, 15, 10, 10];
   const CLIP_PRIZES = [20, 10, 7, 5, 5, 3];
   let data = null;
@@ -1249,6 +1249,20 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   }
   // The server's race window is the official one (its time zone data is always current); this is the fallback until it loads.
   const serverMonth = (now) => (data && data.month && now < new Date(data.month.end) && now >= new Date(data.month.start)) ? data.month : null;
+  // Main leaderboard: from Jan 1 2027 it runs in 2-week rounds (1st to the 16th 12:00 AM, then the 16th to the 1st). Milestones stay monthly.
+  const serverRace = (now) => (data && data.race && now < new Date(data.race.end) && now >= new Date(data.race.start)) ? data.race : null;
+  function raceWin(now) {
+    const sr = serverRace(now); if (sr) return { start: new Date(sr.start), end: new Date(sr.end), label: sr.label, cycle: sr.cycle };
+    if (now < zonedMidnight(2027, 0, 1)) return { start: monthStart(now), end: monthEnd(now), cycle: 0 };
+    const [y, m, d] = raceYMD(now);
+    return d <= 15 ? { start: zonedMidnight(y, m, 1), end: zonedMidnight(y, m, 16), cycle: 1 } : { start: zonedMidnight(y, m, 16), end: zonedMidnight(y, m + 1, 1), cycle: 2 };
+  }
+  function raceText(now) {
+    const w = raceWin(now); if (w.label) return w.label;
+    if (w.cycle === 0) return periodText(now);
+    const a = raceYMD(w.start), b = raceYMD(new Date(w.end - 1000));
+    return MONTHS[a[1]] + ' ' + a[2] + ' – ' + (a[1] === b[1] ? '' : MONTHS[b[1]] + ' ') + b[2];
+  }
   function monthEnd(now) { const sm = serverMonth(now); if (sm) return new Date(sm.end); const [y, m] = raceYM(now); return zonedMidnight(y, m + 1, 1); }
   function monthStart(now) { const sm = serverMonth(now); if (sm) return new Date(sm.start); const [y, m] = raceYM(now); return zonedMidnight(y, m, 1); }
   // A moment shown in the visitor's own time zone, e.g. "Sunday 11:59 PM" or "Thu, Jan 1, 12:00 AM".
@@ -1277,16 +1291,17 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   function weekText(wk) { const [, m, d] = raceYMD(new Date(wk.start.getTime() + 3600000)); const [, m2, d2] = raceYMD(new Date(wk.end.getTime() - 3600000)); const yt = yourTime(new Date(wk.end.getTime() - 60000)); return 'Week ' + wk.number + ' · ' + MONTHS[m] + ' ' + d + '–' + (m2 === m ? '' : MONTHS[m2] + ' ') + d2 + (yt ? ' · ends ' + yt : ''); }
   function tick() {
     const now = new Date();
-    const t = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
+    const t = Math.max(0, Math.floor((raceWin(now).end - now) / 1000));
+    const tm = Math.max(0, Math.floor((monthEnd(now) - now) / 1000));
     flipSet($('tD'), p2(Math.floor(t / 86400))); flipSet($('tH'), p2(Math.floor(t / 3600) % 24));
     flipSet($('tM'), p2(Math.floor(t / 60) % 60)); flipSet($('tS'), p2(t % 60));
     const tbox = $('tD').closest('.timer'); tbox.classList.toggle('urgent', t > 0 && t < 86400); tbox.classList.toggle('final', t > 0 && t < 3600);
-    flipSet($('mD'), p2(Math.floor(t / 86400))); flipSet($('mH'), p2(Math.floor(t / 3600) % 24));
-    flipSet($('mM'), p2(Math.floor(t / 60) % 60)); flipSet($('mS'), p2(t % 60));
-    const mbox = $('mD').closest('.timer'); mbox.classList.toggle('urgent', t > 0 && t < 86400); mbox.classList.toggle('final', t > 0 && t < 3600);
+    flipSet($('mD'), p2(Math.floor(tm / 86400))); flipSet($('mH'), p2(Math.floor(tm / 3600) % 24));
+    flipSet($('mM'), p2(Math.floor(tm / 60) % 60)); flipSet($('mS'), p2(tm % 60));
+    const mbox = $('mD').closest('.timer'); mbox.classList.toggle('urgent', tm > 0 && tm < 86400); mbox.classList.toggle('final', tm > 0 && tm < 3600);
     $('msPeriod').textContent = periodText(now);
-    $('periodLabel').textContent = periodText(now);
-    $('periodChip').textContent = periodText(now);
+    $('periodLabel').textContent = raceText(now);
+    $('periodChip').textContent = raceText(now);
     const wk = raffleWeek(now);
     if (wk.paused) {
       $('weekLeft').textContent = wk.ended ? 'Ended' : 'Back soon';
@@ -1323,9 +1338,9 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   tick(); setInterval(tick, 1000);
   tickClip(); setInterval(tickClip, 1000);
 
-  // ---- $3,000 count-up (skipped when the visitor turns off animations) ----
+  // ---- $2,000 count-up (skipped when the visitor turns off animations) ----
   (function countUp() {
-    const el = $('prizeNum'), target = 3000;
+    const el = $('prizeNum'), target = 2000;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t0 = performance.now(), dur = 1300;
     const step = (t) => {

@@ -1,17 +1,19 @@
 // GET /api/data  -> everything the page needs, with player names partly hidden. (Cloudflare Pages Function)
-import { CONFIG, monthWindow, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive, pointsOpen, clipsOpen, clipWeek } from '../../lib/core.js';
+import { CONFIG, monthWindow, raceWindow, raceLabel, weekWindow, lastEndedWeek, weekInfo, mask, getRoobetPlayers, getSheetTab, rankSupporters, rankClippers, latestWinners, getLive, pointsOpen, clipsOpen, clipWeek } from '../../lib/core.js';
 import { clipBoard } from '../../lib/clips.js';
 import { monthBoard } from '../../lib/accounts.js';
 
 export async function onRequestGet({ env }) {
   const now = new Date();
   const month = monthWindow(now);
+  const race = raceWindow(now);
   const week = weekWindow(now);
   const siteBoard = pointsOpen(now) && Boolean(env.DB); // from Jan 1 the points board reads approved points from the site's own database
   const siteClips = clipsOpen(now) && Boolean(env.DB); // the clip board reads the site's own clips from its start date
   const out = {
     updatedAt: now.toISOString(),
     month: { start: month.start.toISOString(), end: month.end.toISOString() },
+    race: { start: race.start.toISOString(), end: race.end.toISOString(), cycle: race.cycle, label: raceLabel(race) },
     week: { start: week.start.toISOString(), end: week.end.toISOString(), number: week.number, paused: week.paused, ended: !!week.ended },
     prizes: { roobet: CONFIG.roobetPrizes, supporters: CONFIG.supporterPrizes, clippers: CONFIG.clipperPrizes, raffle: CONFIG.rafflePrize },
     clipFormUrl: env.CLIP_FORM_URL || '',
@@ -20,7 +22,7 @@ export async function onRequestGet({ env }) {
   };
 
   const [monthly, weekly, sup, clips, wins, live] = await Promise.allSettled([
-    getRoobetPlayers(env, month.start, month.end),
+    getRoobetPlayers(env, race.start, race.end),
     week.paused ? Promise.resolve(null) : getRoobetPlayers(env, week.start, week.end),
     siteBoard ? monthBoard(env, CONFIG.supporterPrizes.length + 5, now) : getSheetTab(env, 'Supporters'),
     siteClips ? Promise.all([clipBoard(env, clipWeek(now).id), clipBoard(env, clipWeek(new Date(clipWeek(now).start.getTime() - 3600000)).id)]) : getSheetTab(env, 'Clips'),
