@@ -132,9 +132,15 @@ h1 span{color:var(--gold)}
 .lfchip.hot{border-color:var(--gold);box-shadow:0 0 14px rgba(255,201,60,.28)}.lfchip.hot b{color:var(--gold)}
 .lfempty{padding:12px 16px 16px;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.lftrack,.lfeed .dot{animation:none}.lfwin{overflow-x:auto}}
-.sgcard{padding:18px 20px;margin-bottom:14px}
-.sghead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
-.sghead h3{margin:0;font-size:18px;font-weight:800}
+.sgframe{max-width:760px;margin:0 auto;padding:22px;border-radius:24px;border:1px solid rgba(255,201,60,.38);background:linear-gradient(160deg,rgba(255,201,60,.07),rgba(124,92,255,.06) 55%,rgba(255,255,255,.015));box-shadow:0 0 0 1px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.45),0 0 40px rgba(255,201,60,.08)}
+.sghead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sghead h3{margin:0;font-size:20px;font-weight:800;letter-spacing:.02em}
+.sghead .sub{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.sgdet{margin:0 0 16px;border:1px solid var(--line2);border-radius:14px;background:rgba(0,0,0,.18)}
+.sgdet summary{cursor:pointer;list-style:none;padding:12px 16px;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.sgdet summary::-webkit-details-marker{display:none}
+.sgdet summary::after{content:"+";font-size:18px;color:var(--dim)}.sgdet[open] summary::after{content:"–"}
+.sgdet .in{padding:0 16px 16px}
 .sghint{font-size:14px;color:var(--muted);margin:0 0 16px}.sghint code{font-family:var(--mono);color:var(--gold)}
 .sgsw{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .sgsw .tg{width:46px;height:26px;border-radius:999px;background:#3a3447;position:relative;transition:background .2s}
@@ -145,17 +151,22 @@ h1 span{color:var(--gold)}
 .sgf .ln{display:flex;gap:8px}
 .sgf input{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--s2);color:var(--text);font:inherit;font-family:var(--mono)}
 .sgf small{display:block;margin-top:6px;font-size:12px;color:var(--dim)}
-.sgcard .btn-line,.sgcard .btn-gold,.sgtools .btn-line,.sgtools .btn-gold{min-height:44px;padding:0 16px;font-size:14px}
+.sgframe .btn-line,.sgframe .btn-gold{min-height:44px;padding:0 16px;font-size:14px}
 .sgtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 .sgtools .sp{flex:1}
 .sgtools .btn-line.dng:hover{border-color:#FF6B6B;color:#FF6B6B}
 .sgcount{font-size:13px;color:var(--muted)}
-.sgpick{margin:0 0 14px;padding:16px 18px;border-radius:14px;border:1px solid var(--gold);background:rgba(255,201,60,.08);font-size:15px}
-.sgpick b{color:var(--gold);font-size:20px}
-.sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sgpick{margin:0 0 16px;padding:22px 20px;border-radius:18px;text-align:center;border:1px solid var(--gold);background:radial-gradient(120% 140% at 50% 0%,rgba(255,201,60,.2),rgba(255,201,60,.04) 60%);box-shadow:0 0 30px rgba(255,201,60,.16);animation:sgin .4s ease-out}
+.sgpick .k{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.sgpick .sl{font-size:clamp(26px,5vw,38px);font-weight:800;line-height:1.15;margin:8px 0 14px;word-break:break-word}
+.sgpick .pp{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line2);font-weight:700;font-size:15px}
+.sgpick .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#53FC18;color:#0a0a0a}.sgpick .av.t{background:#9146FF;color:#fff}
+.sgpick .pf{font-size:12px;font-weight:600;color:var(--dim)}
+.sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .sgtile{position:relative;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--s2)}.sgtile.nw{animation:sgin .35s ease-out}
 @keyframes sgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .sgtile .nm{font-size:16px;font-weight:800;line-height:1.25;padding-right:28px;word-break:break-word}
+.sgtile.hc .nm{padding-right:72px}
 .sgtile .by{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .sgtile .pl{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}
 .sgtile .pl i{width:7px;height:7px;border-radius:50%;background:#53FC18}.sgtile .pl.t i{background:#9146FF}
@@ -1079,20 +1090,21 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       </div>
     </div>
     <div class="panel" id="p-sg" role="tabpanel" aria-labelledby="tab-sg" hidden>
-      <div class="card sgcard">
-        <div class="sghead">
-          <h3>Slot calls</h3>
-          <button type="button" class="sgsw" id="sgToggle" role="switch" aria-checked="false"><span id="sgSwLabel">Entries closed</span><span class="tg" aria-hidden="true"></span></button>
-        </div>
+     <div class="sgframe">
+      <div class="sghead">
+        <div><span class="sub">TZBETZ stream games</span><h3>Slot calls</h3></div>
+        <button type="button" class="sgsw" id="sgToggle" role="switch" aria-checked="false"><span id="sgSwLabel">Entries closed</span><span class="tg" aria-hidden="true"></span></button>
+      </div>
+      <details class="sgdet"><summary>Settings</summary><div class="in">
         <p class="sghint" id="sgHint">Host only. Viewers type <code id="sgEx">!slot Gates of Olympus</code> in Kick or Twitch chat. One entry per viewer, and a new message replaces their old one.</p>
         <div class="sgset">
           <div class="sgf"><label for="sgCmd">Chat command</label><div class="ln"><input id="sgCmd" maxlength="21" value="!slot" autocomplete="off" spellcheck="false"><button type="button" class="btn-line" id="sgSave">Save</button></div></div>
           <div class="sgf"><label for="sgCd">Wait between entries (seconds)</label><div class="ln"><input id="sgCd" type="number" min="0" max="3600" step="1" value="30"><button type="button" class="btn-line" id="sgCdSave">Save</button></div><small>Per viewer. 0 means no wait.</small></div>
         </div>
-      </div>
+      </div></details>
       <div class="sgtools">
         <button type="button" class="btn-gold" id="sgPick">Pick a random viewer</button>
-        <button type="button" class="btn-line" id="sgCopy">Copy slot list</button>
+        <button type="button" class="btn-line" id="sgCopy">Copy list</button>
         <button type="button" class="btn-line" id="sgReset">Reset picks</button>
         <span class="sp"></span>
         <span class="sgcount" id="sgCount"></span>
@@ -1101,6 +1113,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       <div class="sgpick" id="sgPicked" hidden></div>
       <div class="sggrid" id="sgList"></div>
       <div class="gnote" id="sgMsg" role="status" style="margin-top:12px"></div>
+     </div>
     </div>
   </section>
 
@@ -1252,7 +1265,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const seen = new Set();
     gs.forEach((o) => {
       seen.add(o.entry.toLowerCase() + '|' + o.n);
-      const t = document.createElement('div'); t.className = 'sgtile' + (o.picked ? ' pk' : '') + (sgSeen && !sgSeen.has(o.entry.toLowerCase() + '|' + o.n) ? ' nw' : '');
+      const t = document.createElement('div'); t.className = 'sgtile' + (o.picked ? ' pk' : '') + (o.n > 1 ? ' hc' : '') + (sgSeen && !sgSeen.has(o.entry.toLowerCase() + '|' + o.n) ? ' nw' : '');
       const n = document.createElement('div'); n.className = 'nm'; n.textContent = o.entry;
       const by = document.createElement('div'); by.className = 'by';
       o.who.slice(0, 8).forEach((x) => { const p = document.createElement('span'); p.className = 'pl' + (x.platform === 'twitch' ? ' t' : ''); const i = document.createElement('i'); p.append(i, x.name); by.appendChild(p); });
@@ -1284,11 +1297,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   $('sgPick').addEventListener('click', async () => {
     const j = await sgCall({ action: 'pick' }); if (!j) return;
     sgData = j; sgPaint();
-    const box = $('sgPicked');
-    if (!j.picked) { box.hidden = false; box.textContent = 'Nobody left to pick. Press "Reset picks" to start over.'; return; }
-    box.hidden = false; box.textContent = '';
-    const b = document.createElement('b'); b.textContent = j.picked.entry;
-    box.append('Picked: ', b, ' · ' + (j.picked.platform === 'kick' ? 'Kick' : 'Twitch') + ' · ' + j.picked.name);
+    const box = $('sgPicked'); box.hidden = false; box.textContent = '';
+    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    if (!j.picked) { box.append(mk('div', 'k', 'Nobody left'), mk('div', 'sl', 'Reset picks to start over')); return; }
+    const tw = j.picked.platform === 'twitch';
+    const pp = mk('div', 'pp'); pp.append(mk('span', 'av' + (tw ? ' t' : ''), String(j.picked.name || '?').charAt(0).toUpperCase()), mk('span', null, j.picked.name), mk('span', 'pf', tw ? 'Twitch' : 'Kick'));
+    box.append(mk('div', 'k', 'Picked slot'), mk('div', 'sl', j.picked.entry), pp);
   });
   function applySg() {
     const u = me || {};
