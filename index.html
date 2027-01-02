@@ -173,17 +173,18 @@ h1 span{color:var(--gold)}
 @media (max-width:560px){.sgpick{flex-direction:column}.sgpick .r{width:auto;border-left:0;border-top:2px dashed rgba(255,201,60,.55);flex-direction:row;justify-content:center;flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.sgpick,.sgpick .dots i{animation:none}}
 .sggrid{display:flex;flex-direction:column;gap:10px}
-.sgbar{margin-top:0;padding:14px 20px;flex-wrap:nowrap}
+.sggrid .sgbar.lastwin{margin-top:0;padding:7px 10px 7px 16px;gap:14px;flex-wrap:nowrap;border-radius:12px;justify-content:flex-start}
 .sgbar.nw{animation:sgin .35s ease-out}
-.sgbar .lw-name{font-size:clamp(20px,3.4vw,26px);margin-top:4px}
-.sgbar .label{font-size:11px}
-.sgbar .lw-meta{margin-top:2px;font-size:14px}
-.sgbar>div:first-child{min-width:0;flex:1}
-.sgbar .act{display:flex;align-items:center;gap:10px;flex:none}
-.sgbar .ct{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);background:var(--gold);border-radius:999px;padding:3px 10px}
-.sgbar .pkd{font-size:12px;font-weight:700;color:var(--dim)}
-.sgbar .rm{width:36px;height:36px;border:1px solid var(--line3);border-radius:10px;background:transparent;color:var(--dim);font-size:18px;cursor:pointer}.sgbar .rm:hover{color:#FF6B6B;border-color:#FF6B6B}
+.sgbar .who{display:flex;align-items:center;gap:8px;flex:none;width:min(210px,42%);min-width:0;font-size:14px;font-weight:700;color:var(--text)}
+.sgbar .who span.u{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgbar .pfm{flex:none;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;color:#0a0a0a;background:#53FC18}.sgbar .pfm.t{background:#9146FF;color:#fff}
+.sgbar .lw-name{flex:1;min-width:0;margin:0;font-size:clamp(16px,2.6vw,20px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal}
+.sgbar .act{display:flex;align-items:center;gap:8px;flex:none}
+.sgbar .ct{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink);background:var(--gold);border-radius:999px;padding:2px 8px}
+.sgbar .pkd{font-size:11px;font-weight:700;color:var(--dim)}
+.sgbar .rm{width:32px;height:32px;border:1px solid var(--line3);border-radius:9px;background:transparent;color:var(--dim);font-size:17px;cursor:pointer}.sgbar .rm:hover{color:#FF6B6B;border-color:#FF6B6B}
 .sgbar.pk{opacity:.5}.sgbar.pk .lw-name{text-decoration:line-through}
+.sggrid{max-height:min(520px,60vh);overflow-y:auto;padding-right:4px}
 .sgtile{position:relative;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--s2)}.sgtile.nw{animation:sgin .35s ease-out}
 @keyframes sgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .sgtile .nm{font-size:16px;font-weight:800;line-height:1.25;padding-right:28px;word-break:break-word}
@@ -1295,19 +1296,18 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     gs.forEach((o) => {
       seen.add(o.entry.toLowerCase() + '|' + o.n);
       const t = document.createElement('div'); t.className = 'lastwin sgbar' + (o.picked ? ' pk' : '') + (sgSeen && !sgSeen.has(o.entry.toLowerCase() + '|' + o.n) ? ' nw' : '');
-      const first = o.who[o.who.length - 1], fp = first.platform === 'twitch' ? 'Twitch' : 'Kick';
-      const left = document.createElement('div');
-      const lab = document.createElement('div'); lab.className = 'label'; lab.textContent = 'Called by ' + first.name + ' · ' + fp + (o.n > 1 ? ' + ' + (o.n - 1) + ' more' : '');
-      const nm = document.createElement('div'); nm.className = 'lw-name'; nm.textContent = o.entry;
-      left.append(lab, nm);
-      if (o.n > 1) { const mt = document.createElement('div'); mt.className = 'lw-meta'; mt.textContent = 'Also: ' + o.who.slice(0, o.who.length - 1).reverse().slice(0, 6).map((x) => x.name).join(', ') + (o.n > 7 ? ' …' : ''); left.appendChild(mt); }
+      const first = o.who[o.who.length - 1], isT = first.platform === 'twitch';
+      const who = document.createElement('div'); who.className = 'who';
+      const un = document.createElement('span'); un.className = 'u'; un.textContent = first.name; un.title = first.name;
+      const pf = document.createElement('span'); pf.className = 'pfm' + (isT ? ' t' : ''); pf.textContent = isT ? 'Twitch' : 'Kick';
+      who.append(un, pf);
+      const nm = document.createElement('div'); nm.className = 'lw-name'; nm.textContent = o.entry; nm.title = o.entry;
       const act = document.createElement('div'); act.className = 'act';
-      if (o.n > 1) { const c = document.createElement('span'); c.className = 'ct'; c.textContent = '×' + o.n; act.appendChild(c); }
       if (o.picked) { const pk = document.createElement('span'); pk.className = 'pkd'; pk.textContent = 'Picked'; act.appendChild(pk); }
       const b = document.createElement('button'); b.type = 'button'; b.className = 'rm'; b.textContent = '×'; b.title = 'Remove this slot'; b.setAttribute('aria-label', 'Remove ' + o.entry);
       b.addEventListener('click', async () => { const j = await sgCall({ action: 'removeSlot', entry: o.entry }); if (j) { sgData = j; sgPaint(); } });
       act.appendChild(b);
-      t.append(left, act);
+      t.append(who, nm, act);
       box.appendChild(t);
     });
     sgSeen = seen;
