@@ -1069,6 +1069,12 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <button type="button" class="btn-line" id="sgSave">Change command</button>
       </div>
       <div class="sgbar">
+        <label for="sgCd" class="gnote" style="margin:0">Wait between entries (seconds)</label>
+        <input id="sgCd" type="number" min="0" max="3600" step="1" value="30" style="width:90px">
+        <button type="button" class="btn-line" id="sgCdSave">Save wait</button>
+        <span class="gnote">0 = no wait. Per viewer: they can't change their entry until this time passes.</span>
+      </div>
+      <div class="sgbar">
         <button type="button" class="btn-gold" id="sgPick">Pick a random viewer</button>
         <button type="button" class="btn-line" id="sgCopy">Copy slot list</button>
         <button type="button" class="btn-line" id="sgReset">Reset picks</button>
@@ -1221,6 +1227,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     $('sgStatus').classList.toggle('on', cfg.open); $('sgStatus').lastChild.textContent = cfg.open ? 'Entries open' : 'Entries closed';
     $('sgToggle').textContent = cfg.open ? 'Close entries' : 'Open entries';
     if (document.activeElement !== $('sgCmd')) $('sgCmd').value = cfg.command;
+    if (document.activeElement !== $('sgCd')) $('sgCd').value = cfg.cooldown;
     $('sgEx').textContent = cfg.command + ' Gates of Olympus';
     const gs = sgGroups(), total = sgData.entries.length;
     $('sgCount').textContent = total + ' viewer' + (total === 1 ? '' : 's') + ' · ' + gs.length + ' slot' + (gs.length === 1 ? '' : 's');
@@ -1245,6 +1252,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   async function sgDo(body, done) { const j = await sgCall(body); if (j) { sgData = j; sgPaint(); sgMsg(done || ''); } return j; }
   $('sgToggle').addEventListener('click', () => sgDo({ action: 'open', open: !(sgData && sgData.cfg.open) }));
   $('sgSave').addEventListener('click', () => sgDo({ action: 'command', command: $('sgCmd').value }, 'Command saved.'));
+  $('sgCdSave').addEventListener('click', () => sgDo({ action: 'cooldown', seconds: Number($('sgCd').value) }, 'Wait time saved.'));
   $('sgReset').addEventListener('click', () => sgDo({ action: 'resetPicks' }, 'Picks reset.'));
   $('sgClear').addEventListener('click', () => { if (confirm('Clear every entry? This cannot be undone.')) sgDo({ action: 'clear' }, 'List cleared.'); });
   $('sgCopy').addEventListener('click', async () => {

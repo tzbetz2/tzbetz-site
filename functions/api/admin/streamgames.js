@@ -27,6 +27,11 @@ export async function onRequestPost({ request, env }) {
         if (!/^![a-z0-9_]{1,20}$/i.test(c)) return json({ error: 'Use a command like !slot (letters, numbers, underscore, up to 20)' }, 400);
         await sgSetConfig(d, { ...cfg, command: c }); break;
       }
+      case 'cooldown': {
+        const n = Number(b.seconds);
+        if (!Number.isInteger(n) || n < 0 || n > 3600) return json({ error: 'Type a whole number of seconds from 0 to 3600' }, 400);
+        await sgSetConfig(d, { ...cfg, cooldown: n }); break;
+      }
       case 'open': await sgSetConfig(d, { ...cfg, open: b.open === true }); break;
       case 'remove': await d.prepare('DELETE FROM sg_entries WHERE rowid = ?').bind(Number(b.id) || 0).run(); break;
       case 'removeSlot': await d.prepare('DELETE FROM sg_entries WHERE LOWER(entry) = ?').bind(String(b.entry || '').toLowerCase()).run(); break;
