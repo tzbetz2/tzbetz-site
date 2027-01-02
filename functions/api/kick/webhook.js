@@ -2,6 +2,7 @@
 // Every message is checked against Kick's signature before it counts.
 import { CONFIG } from '../../../lib/core.js';
 import { verifyKick, kickChatSeen } from '../../../lib/tracker.js';
+import { sgChat } from '../../../lib/streamgames.js';
 
 export async function onRequestPost({ request, env }) {
   const body = await request.text();
@@ -11,7 +12,10 @@ export async function onRequestPost({ request, env }) {
       const e = JSON.parse(body);
       const s = e.sender || {};
       const forUs = !e.broadcaster || String(e.broadcaster.channel_slug || e.broadcaster.username || '').toLowerCase() === CONFIG.kickChannel.toLowerCase();
-      if (forUs && s.user_id != null && !s.is_anonymous) await kickChatSeen(env, s, Date.now());
+      if (forUs && s.user_id != null && !s.is_anonymous) {
+        await kickChatSeen(env, s, Date.now());
+        try { await sgChat(env, 'kick', { id: s.user_id, name: s.username }, e.content); } catch (x) {}
+      }
     }
     return new Response('ok');
   } catch (e) {
