@@ -212,6 +212,15 @@ h1 span{color:var(--gold)}
 .gtbtot .l{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .gtbtot .v{font-family:var(--mono);font-weight:700;font-size:20px;margin-top:4px}
 .gtbtot>.hi{border-color:rgba(255,201,60,.55);background:rgba(255,201,60,.08)}.gtbtot>.hi .v{color:var(--gold)}
+.gtbsub{display:flex;gap:6px;padding:5px;margin:0 0 16px;border-radius:14px;border:1px solid #3A2F66;background:rgba(0,0,0,.25)}
+.gtbsub button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.gtbsub button[aria-selected=true]{background:var(--purple);color:#fff}
+.gtbsub .cnt{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.14);font-family:var(--mono);font-size:12px}
+.gtbend{display:block;width:100%;min-height:54px;margin-top:20px;font-size:16px}
+.gtbendnote{text-align:center;margin:8px 0 0}
+.gtbsec{margin:4px 0 10px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--lav)}
+.gtbsec small{display:block;margin-top:3px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+#gtbGuesses .lw-name{font-family:var(--mono);color:var(--text)}
 .gtbhead,.gtbrow{display:grid;grid-template-columns:24px minmax(140px,1fr) 100px 92px 70px 92px 56px 32px;gap:8px;align-items:center}
 .gtbhead{padding:0 10px 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .gtbrow{padding:8px 10px;border-radius:12px;border:1px solid rgba(255,201,60,.4);background:linear-gradient(90deg,rgba(255,201,60,.08),rgba(255,201,60,.02))}
@@ -1170,9 +1179,8 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <button type="button" class="sgsw" id="sgToggle" role="switch" aria-checked="false"><span id="sgSwLabel">Entries closed</span><span class="tg" aria-hidden="true"></span></button>
       </div>
       <details class="sgdet"><summary>Settings</summary><div class="in">
-        <p class="sghint" id="sgHint">Host only. Viewers type <code id="sgEx">!slot Gates of Olympus</code> in Kick or Twitch chat. One entry per viewer, and a new message replaces their old one.</p>
+        <p class="sghint" id="sgHint">Host only. Viewers type <code>!slot Gates of Olympus</code> in Kick or Twitch chat. One entry per viewer, and a new message replaces their old one.</p>
         <div class="sgset">
-          <div class="sgf"><label for="sgCmd">Chat command</label><div class="ln"><input id="sgCmd" maxlength="21" value="!slot" autocomplete="off" spellcheck="false"><button type="button" class="btn-line" id="sgSave">Save</button></div></div>
           <div class="sgf"><label for="sgCd">Wait between entries (seconds)</label><div class="ln"><input id="sgCd" type="number" min="0" max="3600" step="1" value="30"><button type="button" class="btn-line" id="sgCdSave">Save</button></div><small>Per viewer. 0 means no wait.</small></div>
         </div>
       </div></details>
@@ -1188,21 +1196,45 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
      <div class="sgframe" id="sgv-gtb" hidden>
       <div class="sghead">
         <div><span class="sub">TZBETZ stream games</span><h3>Guess the balance</h3></div>
+        <button type="button" class="sgsw" id="gtbToggle" role="switch" aria-checked="false"><span id="gtbSwLabel">Guesses closed</span><span class="tg" aria-hidden="true"></span></button>
       </div>
-      <p class="sghint">Host only. Type in the bet and payout as you open each bonus. The final balance is the total of all payouts.</p>
+      <details class="sgdet"><summary>Settings</summary><div class="in">
+        <p class="sghint">Host only. Viewers type <code>!guess 12500</code> in Kick or Twitch chat. One guess per viewer, and a new message replaces their old one. You can also write 12,500 or 12k.</p>
+        <div class="sgset">
+          <div class="sgf"><label for="gtbCd">Wait between guesses (seconds)</label><div class="ln"><input id="gtbCd" type="number" min="0" max="3600" step="1" value="30"><button type="button" class="btn-line" id="gtbCdSave">Save</button></div><small>Per viewer. 0 means no wait.</small></div>
+        </div>
+      </div></details>
       <div class="gtbtot">
         <div class="hi"><div class="l">Final balance</div><div class="v" id="gtbFinal">0</div></div>
         <div><div class="l">Total bet</div><div class="v" id="gtbBet">0</div></div>
         <div><div class="l">Average multiplier</div><div class="v" id="gtbAvg">-</div></div>
         <div><div class="l">Opened</div><div class="v" id="gtbOpen">0 / 0</div></div>
       </div>
-      <div class="sgtools">
-        <button type="button" class="btn-gold" id="gtbAdd">Add a bonus</button>
-        <span class="sp"></span>
-        <button type="button" class="btn-line dng" id="gtbClear">Clear all</button>
+      <div class="gtbsub" role="tablist" aria-label="Guess the balance sections">
+        <button type="button" role="tab" id="gtbT-b" aria-selected="true">Bonuses</button>
+        <button type="button" role="tab" id="gtbT-g" aria-selected="false">Guess entries <span class="cnt" id="gtbTabCount">0</span></button>
       </div>
-      <div class="gtbhead"><span>#</span><span>Slot</span><span>Called by</span><span>Platform</span><span style="text-align:right">Bet</span><span style="text-align:right">Payout</span><span style="text-align:right">Multi</span><span></span></div>
-      <div id="gtbList"></div>
+      <div id="gtbPaneB">
+        <p class="sghint" style="margin-bottom:12px">Type the bet and payout as you open each bonus. The final balance is the total of all payouts.</p>
+        <div class="sgtools">
+          <button type="button" class="btn-line" id="gtbAdd">Add a bonus</button>
+          <span class="sp"></span>
+          <button type="button" class="btn-line dng" id="gtbClear">Clear bonuses</button>
+        </div>
+        <div class="gtbhead"><span>#</span><span>Slot</span><span>Called by</span><span>Platform</span><span style="text-align:right">Bet</span><span style="text-align:right">Payout</span><span style="text-align:right">Multi</span><span></span></div>
+        <div id="gtbList"></div>
+        <button type="button" class="btn-gold gtbend" id="gtbReveal">End Bonus Opening</button>
+        <p class="sghint gtbendnote">Closes the guesses and shows the winner: the closest guess to the final balance.</p>
+      </div>
+      <div id="gtbPaneG" hidden>
+        <p class="sghint" style="margin-bottom:12px">Everyone who joined through chat. Closest to the final balance wins.</p>
+        <div class="sgtools">
+          <span class="sgcount" id="gtbCount"></span>
+          <span class="sp"></span>
+          <button type="button" class="btn-line dng" id="gtbGClear">Clear guesses</button>
+        </div>
+        <div class="sggrid" id="gtbGuesses"></div>
+      </div>
       <div class="gnote" id="gtbMsg" role="status" style="margin-top:12px"></div>
      </div>
      <div class="sgframe" id="sgv-tour" hidden>
@@ -1345,7 +1377,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     ['slots', 'gtb', 'tour'].forEach((k) => { $('sgv-' + k).hidden = k !== g; });
     document.querySelectorAll('#sgMenu button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.g === g)));
     $('sgMenu').hidden = true; $('sgGameBtn').setAttribute('aria-expanded', 'false');
-    if (g === 'slots') sgLoad(); else if (g === 'gtb') gtbLoad();
+    if (g === 'slots') sgLoad(); else if (g === 'gtb') gtbLoad().then(() => { sgTimer = setTimeout(sgLoad, 4000); });
   }
   $('sgGameBtn').addEventListener('click', () => { const m = $('sgMenu'); m.hidden = !m.hidden; $('sgGameBtn').setAttribute('aria-expanded', String(!m.hidden)); });
   document.querySelectorAll('#sgMenu button').forEach((b) => b.addEventListener('click', () => sgSetGame(b.dataset.g)));
@@ -1373,9 +1405,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     if (!sgData) return;
     const cfg = sgData.cfg;
     $('sgToggle').setAttribute('aria-checked', String(cfg.open)); $('sgSwLabel').textContent = cfg.open ? 'Entries open' : 'Entries closed';
-    if (document.activeElement !== $('sgCmd')) $('sgCmd').value = cfg.command;
     if (document.activeElement !== $('sgCd')) $('sgCd').value = cfg.cooldown;
-    $('sgEx').textContent = cfg.command + ' Gates of Olympus';
     const gs = sgGroups(), total = sgData.entries.length;
     $('sgCount').textContent = total + ' viewer' + (total === 1 ? '' : 's') + ' · ' + gs.length + ' slot' + (gs.length === 1 ? '' : 's');
     const box = $('sgList'); box.textContent = '';
@@ -1403,14 +1433,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   async function sgLoad() {
     clearTimeout(sgTimer);
     if ($('p-sg').hidden) return;
-    if (sgGame === 'gtb') { await gtbLoad(); return; }
+    if (sgGame === 'gtb') { const j = await gtbCall(null, '?g=1'); if (j) { gtbCfg = j.cfg; gtbGuessList = j.guesses; gtbGuessPaint(); } sgTimer = setTimeout(sgLoad, 4000); return; }
     if (sgGame !== 'slots') return;
     const j = await sgCall(); if (j) { sgData = j; sgPaint(); }
     sgTimer = setTimeout(sgLoad, 4000);
   }
   async function sgDo(body, done) { const j = await sgCall(body); if (j) { sgData = j; sgPaint(); sgMsg(done || ''); } return j; }
   $('sgToggle').addEventListener('click', () => sgDo({ action: 'open', open: !(sgData && sgData.cfg.open) }));
-  $('sgSave').addEventListener('click', () => sgDo({ action: 'command', command: $('sgCmd').value }, 'Command saved.'));
   $('sgCdSave').addEventListener('click', () => sgDo({ action: 'cooldown', seconds: Number($('sgCd').value) }, 'Wait time saved.'));
   $('sgClear').addEventListener('click', () => { if (confirm('Clear every entry? This cannot be undone.')) { sgCloseReveal(); sgDo({ action: 'clear' }, 'List cleared.'); } });
   let sgPickedNow = null;
@@ -1430,6 +1459,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const ov = $('sgReveal'), strip = $('sgRvStrip'), win = $('sgRvWin'), close = $('sgRvClose');
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const bonus = $('sgRvBonus'); bonus.hidden = true; bonus.disabled = false; bonus.textContent = 'Mark as bonus'; sgPickedNow = null;
+    ov.querySelector('.label').textContent = 'Slot call';
     win.textContent = ''; close.hidden = true; ov.hidden = false;
     if (!j.picked) { sgData = j; sgPaint(); ov.querySelector('.rv-title').textContent = 'Nobody left'; strip.textContent = ''; win.appendChild(mk('div', 'meta', 'Everyone has been picked. Add more slots or clear the list.')); close.hidden = false; close.focus(); return; }
     ov.querySelector('.rv-title').innerHTML = 'Spinning <span>the reels</span>';
@@ -1456,11 +1486,11 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     }));
   });
   // Guess the balance (host only): bonus list with typed-in bet and payout
-  let gtbData = [];
+  let gtbData = [], gtbGuessList = [], gtbCfg = { command: '!guess', open: false, cooldown: 30 };
   function gtbMsg(t, err) { const m = $('gtbMsg'); m.textContent = t || ''; m.style.color = err ? '#FF6B6B' : ''; }
-  async function gtbCall(body) {
+  async function gtbCall(body, q) {
     try {
-      const r = await fetch('/api/admin/gtb', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+      const r = await fetch('/api/admin/gtb' + (q || ''), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
       const j = await r.json();
       if (!r.ok) { gtbMsg(j.error || 'Something went wrong', true); return null; }
       return j;
@@ -1504,7 +1534,76 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     });
     gtbTotals();
   }
-  async function gtbLoad() { const j = await gtbCall(); if (j) { gtbData = j.bonuses; gtbPaint(); } }
+  function gtbSync(j) { if (!j) return false; if (j.bonuses) gtbData = j.bonuses; gtbCfg = j.cfg; gtbGuessList = j.guesses; gtbGuessPaint(); return true; }
+  function gtbGuessPaint() {
+    const cfg = gtbCfg;
+    $('gtbToggle').setAttribute('aria-checked', String(cfg.open)); $('gtbSwLabel').textContent = cfg.open ? 'Guesses open' : 'Guesses closed';
+    if (document.activeElement !== $('gtbCd')) $('gtbCd').value = cfg.cooldown;
+    const n = gtbGuessList.length; $('gtbTabCount').textContent = n; $('gtbCount').textContent = n + ' guess' + (n === 1 ? '' : 'es');
+    const box = $('gtbGuesses'); box.textContent = '';
+    if (!n) { const d = document.createElement('div'); d.className = 'sgempty'; d.textContent = cfg.open ? 'Waiting for chat. Ask viewers to type ' + cfg.command + ' and their guess.' : 'Guesses are closed. Switch them on at the top when you are ready.'; box.appendChild(d); return; }
+    gtbGuessList.forEach((o) => {
+      const t = document.createElement('div'); t.className = 'lastwin sgbar';
+      const isT = o.platform === 'twitch';
+      const who = document.createElement('div'); who.className = 'who';
+      const un = document.createElement('span'); un.className = 'u'; un.textContent = o.name; un.title = o.name;
+      const pf = document.createElement('span'); pf.className = 'pfm' + (isT ? ' t' : ''); pf.textContent = isT ? 'Twitch' : 'Kick';
+      who.append(un, pf);
+      const nm = document.createElement('div'); nm.className = 'lw-name'; nm.textContent = money(o.amount);
+      const act = document.createElement('div'); act.className = 'act';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rm'; b.textContent = '×'; b.title = 'Remove this guess'; b.setAttribute('aria-label', 'Remove guess from ' + o.name);
+      b.addEventListener('click', async () => { const j = await gtbCall({ action: 'gremove', id: o.id }); gtbSync(j); });
+      act.appendChild(b); t.append(who, nm, act); box.appendChild(t);
+    });
+  }
+  function gtbPane(g) {
+    $('gtbPaneB').hidden = g; $('gtbPaneG').hidden = !g;
+    $('gtbT-b').setAttribute('aria-selected', String(!g)); $('gtbT-g').setAttribute('aria-selected', String(g));
+  }
+  $('gtbT-b').addEventListener('click', () => gtbPane(false)); $('gtbT-g').addEventListener('click', () => gtbPane(true));
+  async function gtbLoad() { const j = await gtbCall(); if (j) { gtbSync(j); gtbPaint(); } }
+  const gtbDo = async (body, done) => { const j = await gtbCall(body); if (j) { gtbSync(j); gtbMsg(done || ''); } return j; };
+  $('gtbToggle').addEventListener('click', () => gtbDo({ action: 'gopen', open: !gtbCfg.open }));
+  $('gtbCdSave').addEventListener('click', () => gtbDo({ action: 'gcooldown', seconds: Number($('gtbCd').value) }, 'Wait time saved.'));
+  $('gtbGClear').addEventListener('click', () => { if (confirm('Clear every guess? This cannot be undone.')) gtbDo({ action: 'gclear' }, 'Guesses cleared.'); });
+  $('gtbReveal').addEventListener('click', async () => {
+    if (!gtbGuessList.length) { gtbMsg('No guesses yet.', true); return; }
+    const pending = gtbData.filter((b) => b.payout == null).length;
+    if (pending && !confirm(pending + ' bonus' + (pending === 1 ? ' has' : 'es have') + ' no payout typed in yet. Reveal the winner anyway?')) return;
+    const final = gtbData.reduce((a, b) => a + (Number(b.payout) || 0), 0);
+    const pool = gtbGuessList.map((g) => g.name);
+    const j = await gtbCall({ action: 'reveal', final }); if (!j || !j.reveal) return;
+    gtbSync(j);
+    const rv = j.reveal;
+    if (!rv.top.length) { gtbMsg('No guesses yet.', true); return; }
+    const w = rv.top[0];
+    const ov = $('sgReveal'), strip = $('sgRvStrip'), win = $('sgRvWin'), close = $('sgRvClose'), bonus = $('sgRvBonus');
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    bonus.hidden = true; sgPickedNow = null; win.textContent = ''; close.hidden = true; ov.hidden = false;
+    ov.querySelector('.label').textContent = 'Guess the balance';
+    ov.querySelector('.rv-title').innerHTML = 'Finding <span>the closest guess</span>';
+    const names = []; for (let i = 0; i < 44; i++) names.push(pool[Math.floor(Math.random() * pool.length)]);
+    names.push(w.name, pool[Math.floor(Math.random() * pool.length)], pool[Math.floor(Math.random() * pool.length)]);
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)'; strip.textContent = '';
+    names.forEach((n) => strip.appendChild(mk('div', null, n)));
+    const target = 44 * 72 - 72;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      strip.style.transition = reduce ? 'none' : 'transform 6.5s cubic-bezier(.12,.62,.08,1)';
+      strip.style.transform = 'translateY(' + (-target) + 'px)';
+      setTimeout(() => {
+        const box = mk('div', 'lastwin sgres'), inner = mk('div');
+        const pfn = (x) => (x.platform === 'twitch' ? 'Twitch' : 'Kick');
+        inner.append(mk('div', 'label', 'Closest guess · wins'), mk('div', 'lw-name', w.name),
+          mk('div', 'lw-meta', 'Guessed ' + money(w.amount) + ' · ' + (w.diff === 0 ? 'Exact!' : 'Off by ' + money(w.diff)) + ' · ' + pfn(w)),
+          mk('div', 'lw-meta', 'Final balance ' + money(rv.final)));
+        if (rv.top.length > 1) inner.appendChild(mk('div', 'lw-meta', rv.top.slice(1).map((x, i) => (i + 2) + (i ? 'rd' : 'nd') + ': ' + x.name + ' (' + money(x.amount) + ')').join('  ·  ')));
+        box.appendChild(inner); win.appendChild(box);
+        ov.querySelector('.rv-title').innerHTML = 'Winner <span>found</span>';
+        close.hidden = false; close.focus();
+      }, reduce ? 50 : 6700);
+    }));
+  });
   $('gtbAdd').addEventListener('click', async () => { const j = await gtbCall({ action: 'add', slot: 'New slot', name: '', platform: '', bet: null, payout: null }); if (j) { gtbData = j.bonuses; gtbPaint(); const r = $('gtbList').lastElementChild; if (r) { const i = r.querySelector('input'); if (i) { i.focus(); i.select(); } } } });
   $('gtbClear').addEventListener('click', async () => { if (!confirm('Clear the whole bonus list? This cannot be undone.')) return; const j = await gtbCall({ action: 'clear' }); if (j) { gtbData = j.bonuses; gtbPaint(); gtbMsg('Bonus list cleared.'); } });
   function applySg() {
