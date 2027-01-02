@@ -156,12 +156,21 @@ h1 span{color:var(--gold)}
 .sgtools .sp{flex:1}
 .sgtools .btn-line.dng:hover{border-color:#FF6B6B;color:#FF6B6B}
 .sgcount{font-size:13px;color:var(--muted)}
-.sgpick{margin:0 0 16px;padding:22px 20px;border-radius:18px;text-align:center;border:1px solid var(--gold);background:radial-gradient(120% 140% at 50% 0%,rgba(255,201,60,.2),rgba(255,201,60,.04) 60%);box-shadow:0 0 30px rgba(255,201,60,.16);animation:sgin .4s ease-out}
-.sgpick .k{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
-.sgpick .sl{font-size:clamp(26px,5vw,38px);font-weight:800;line-height:1.15;margin:8px 0 14px;word-break:break-word}
-.sgpick .pp{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line2);font-weight:700;font-size:15px}
-.sgpick .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background:#53FC18;color:#0a0a0a}.sgpick .av.t{background:#9146FF;color:#fff}
+.sgpick{display:flex;margin:0 0 16px;border-radius:18px;overflow:hidden;border:1px solid var(--gold);background:rgba(255,201,60,.05);box-shadow:0 0 30px rgba(255,201,60,.16);animation:sgin .4s ease-out}
+.sgpick .l{flex:1;min-width:0;padding:18px 20px;text-align:center}
+.sgpick .dots{display:flex;gap:7px;justify-content:center;margin-bottom:10px}.sgpick .dots i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:sgblink 1.4s ease-in-out infinite}
+.sgpick .dots i:nth-child(2n){animation-delay:.35s}.sgpick .dots i:nth-child(3n){animation-delay:.7s}
+@keyframes sgblink{50%{opacity:.25}}
+.sgpick .k{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.sgpick .fr{display:block;border:2px solid var(--gold);border-radius:12px;background:#000;padding:14px 16px;box-shadow:inset 0 0 18px rgba(255,201,60,.18)}
+.sgpick .sl{font-size:clamp(22px,4.2vw,34px);font-weight:800;line-height:1.15;color:var(--gold);text-transform:uppercase;letter-spacing:.02em;word-break:break-word}
+.sgpick .r{width:150px;flex:none;padding:16px 12px;border-left:2px dashed rgba(255,201,60,.55);background:rgba(255,201,60,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.sgpick .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:800;background:#53FC18;color:#0a0a0a}.sgpick .av.t{background:#9146FF;color:#fff}
+.sgpick .by{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.sgpick .pn{font-size:15px;font-weight:800;word-break:break-word}
 .sgpick .pf{font-size:12px;font-weight:600;color:var(--dim)}
+@media (max-width:560px){.sgpick{flex-direction:column}.sgpick .r{width:auto;border-left:0;border-top:2px dashed rgba(255,201,60,.55);flex-direction:row;justify-content:center;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.sgpick,.sgpick .dots i{animation:none}}
 .sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .sgtile{position:relative;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--s2)}.sgtile.nw{animation:sgin .35s ease-out}
 @keyframes sgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1300,10 +1309,15 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const box = $('sgPicked'); box.hidden = false; box.textContent = '';
     box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-    if (!j.picked) { box.append(mk('div', 'k', 'Nobody left'), mk('div', 'sl', 'Reset picks to start over')); return; }
+    if (!j.picked) { const l = mk('div', 'l'); l.append(mk('div', 'k', 'Nobody left'), mk('div', 'sl', 'Reset picks to start over')); box.appendChild(l); return; }
     const tw = j.picked.platform === 'twitch';
-    const pp = mk('div', 'pp'); pp.append(mk('span', 'av' + (tw ? ' t' : ''), String(j.picked.name || '?').charAt(0).toUpperCase()), mk('span', null, j.picked.name), mk('span', 'pf', tw ? 'Twitch' : 'Kick'));
-    box.append(mk('div', 'k', 'Picked slot'), mk('div', 'sl', j.picked.entry), pp);
+    const l = mk('div', 'l'), dots = mk('div', 'dots');
+    for (let i = 0; i < 7; i++) dots.appendChild(mk('i'));
+    const fr = mk('span', 'fr'); fr.appendChild(mk('div', 'sl', j.picked.entry));
+    l.append(dots, mk('div', 'k', 'Slot call'), fr);
+    const r = mk('div', 'r');
+    r.append(mk('span', 'av' + (tw ? ' t' : ''), String(j.picked.name || '?').charAt(0).toUpperCase()), mk('div', 'by', 'Called by'), mk('div', 'pn', j.picked.name), mk('div', 'pf', tw ? 'Twitch' : 'Kick'));
+    box.append(l, r);
   });
   function applySg() {
     const u = me || {};
