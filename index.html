@@ -156,7 +156,7 @@ h1 span{color:var(--gold)}
 .sgtools .sp{flex:1}
 .sgtools .btn-line.dng:hover{border-color:#FF6B6B;color:#FF6B6B}
 .sgcount{font-size:13px;color:var(--muted)}
-.rv-win .sgres{margin:0;text-align:left;animation:sgin .5s ease-out}.rv-win .sgres .lw-name{font-size:clamp(26px,5vw,40px);text-transform:uppercase;word-break:normal;overflow-wrap:anywhere}.rv-win .sgres .lw-meta{font-size:17px}
+.rv-win .sgpick{text-align:left;margin:0;animation:sgin .5s ease-out}
 .sgpick{display:flex;margin:0 0 16px;border-radius:18px;overflow:hidden;border:1px solid var(--gold);background:rgba(255,201,60,.05);box-shadow:0 0 30px rgba(255,201,60,.16);animation:sgin .4s ease-out}
 .sgpick .l{flex:1;min-width:0;padding:18px 20px;text-align:center}
 .sgpick .dots{display:flex;gap:7px;justify-content:center;margin-bottom:10px}.sgpick .dots i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:sgblink 1.4s ease-in-out infinite}
@@ -1336,9 +1336,13 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       setTimeout(() => {
         sgData = j; sgPaint();
         const tw = picked.platform === 'twitch';
-        const box = mk('div', 'lastwin sgres'), inner = mk('div');
-        inner.append(mk('div', 'label', 'Slot call · play this slot'), mk('div', 'lw-name', picked.entry), mk('div', 'lw-meta', 'Called by ' + picked.name + ' · ' + (tw ? 'Twitch' : 'Kick')));
-        box.appendChild(inner); win.appendChild(box);
+        const box = mk('div', 'sgpick'), l = mk('div', 'l'), dots = mk('div', 'dots');
+        for (let i = 0; i < 7; i++) dots.appendChild(mk('i'));
+        const fr = mk('span', 'fr'); fr.appendChild(mk('div', 'sl', picked.entry));
+        l.append(dots, mk('div', 'k', 'Play this slot'), fr);
+        const r = mk('div', 'r');
+        r.append(mk('span', 'av' + (tw ? ' t' : ''), String(picked.name || '?').charAt(0).toUpperCase()), mk('div', 'by', 'Called by'), mk('div', 'pn', picked.name), mk('div', 'pf', tw ? 'Twitch' : 'Kick'));
+        box.append(l, r); win.appendChild(box);
         ov.querySelector('.rv-title').innerHTML = 'Slot <span>picked</span>';
         close.hidden = false; close.focus();
       }, reduce ? 50 : 6700);
