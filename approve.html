@@ -329,7 +329,7 @@ html{scroll-behavior:smooth}
     else if (tw.error) html = `<span class="dot bad"></span><b>Twitch:</b> ${esc(tw.error)}`;
     else if (!j.status) html = `<span class="dot on"></span><b>Twitch:</b> connected as <b>${esc(j.login)}</b>. Waiting for the first check.`;
     else if (tw.live) html = `<span class="dot on"></span><b>Twitch:</b> <b>LIVE</b> · ` + (tw.chatRule ? `${tw.chatters} chatted in the last 15 min` : `${tw.chatters} in chat`) + `, ${tw.linked} with a tzbetz.net account` + (tw.chatRule ? '' : `<br><span class="dot bad"></span>Chat rule not active yet (${esc(tw.chatRuleNote || 'waiting')}). Click <b>Reconnect Twitch</b> once.`);
-    else html = `<span class="dot on"></span><b>Twitch:</b> connected as <b>${esc(j.login)}</b> · offline`;
+    else html = `<span class="dot on"></span><b>Twitch:</b> connected as <b>${esc(j.login)}</b> · offline` + (tw.chatRule ? ' · chat listening ✓' : `<br><span class="dot bad"></span>Chat not connected yet (${esc(tw.chatRuleNote || 'waiting')}).`);
     let k;
     if (!j.kickConnected) k = '<span class="dot"></span><b>Kick:</b> not connected. Turn on webhooks in your Kick app first, then click <b>Connect Kick chat</b>.';
     else if (kk.error) k = `<span class="dot bad"></span><b>Kick:</b> ${esc(kk.error)}`;
