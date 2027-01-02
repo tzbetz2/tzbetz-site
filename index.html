@@ -156,6 +156,7 @@ h1 span{color:var(--gold)}
 .sgtools .sp{flex:1}
 .sgtools .btn-line.dng:hover{border-color:#FF6B6B;color:#FF6B6B}
 .sgcount{font-size:13px;color:var(--muted)}
+.rv-win .sgpick{text-align:left;margin:0;animation:sgin .5s ease-out}
 .sgpick{display:flex;margin:0 0 16px;border-radius:18px;overflow:hidden;border:1px solid var(--gold);background:rgba(255,201,60,.05);box-shadow:0 0 30px rgba(255,201,60,.16);animation:sgin .4s ease-out}
 .sgpick .l{flex:1;min-width:0;padding:18px 20px;text-align:center}
 .sgpick .dots{display:flex;gap:7px;justify-content:center;margin-bottom:10px}.sgpick .dots i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:sgblink 1.4s ease-in-out infinite}
@@ -1119,7 +1120,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
         <span class="sgcount" id="sgCount"></span>
         <button type="button" class="btn-line dng" id="sgClear">Clear all</button>
       </div>
-      <div class="sgpick" id="sgPicked" hidden></div>
       <div class="sggrid" id="sgList"></div>
       <div class="gnote" id="sgMsg" role="status" style="margin-top:12px"></div>
      </div>
@@ -1189,6 +1189,15 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   </form>
 </div>
 
+<div class="reveal" id="sgReveal" hidden role="dialog" aria-modal="true" aria-label="Slot call">
+  <div class="rv-card">
+    <div class="label">Slot call</div>
+    <div class="rv-title">Spinning <span>the reels</span></div>
+    <div class="rv-reel"><div class="rv-window"></div><div class="rv-strip" id="sgRvStrip"></div></div>
+    <div class="rv-win" id="sgRvWin"></div>
+    <button type="button" class="rv-close" id="sgRvClose" hidden>Close</button>
+  </div>
+</div>
 <div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
   <div class="rv-card">
     <div class="label" id="rvWeek">Weekly raffle</div>
@@ -1298,26 +1307,46 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   $('sgSave').addEventListener('click', () => sgDo({ action: 'command', command: $('sgCmd').value }, 'Command saved.'));
   $('sgCdSave').addEventListener('click', () => sgDo({ action: 'cooldown', seconds: Number($('sgCd').value) }, 'Wait time saved.'));
   $('sgReset').addEventListener('click', () => sgDo({ action: 'resetPicks' }, 'Picks reset.'));
-  $('sgClear').addEventListener('click', () => { if (confirm('Clear every entry? This cannot be undone.')) sgDo({ action: 'clear' }, 'List cleared.'); });
+  $('sgClear').addEventListener('click', () => { if (confirm('Clear every entry? This cannot be undone.')) { sgCloseReveal(); sgDo({ action: 'clear' }, 'List cleared.'); } });
   $('sgCopy').addEventListener('click', async () => {
     const t = sgGroups().map((o) => o.entry + (o.n > 1 ? ' (x' + o.n + ')' : '')).join('\n');
     try { await navigator.clipboard.writeText(t); sgMsg('Slot list copied.'); } catch (e) { sgMsg('Could not copy. Your browser blocked it.', true); }
   });
+  function sgCloseReveal() { $('sgReveal').hidden = true; }
+  $('sgRvClose').addEventListener('click', sgCloseReveal);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sgReveal').hidden && !$('sgRvClose').hidden) sgCloseReveal(); });
   $('sgPick').addEventListener('click', async () => {
+    const pool = [...new Set(sgGroups().filter((g) => !g.picked).map((g) => g.entry))];
     const j = await sgCall({ action: 'pick' }); if (!j) return;
-    sgData = j; sgPaint();
-    const box = $('sgPicked'); box.hidden = false; box.textContent = '';
-    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    const ov = $('sgReveal'), strip = $('sgRvStrip'), win = $('sgRvWin'), close = $('sgRvClose');
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-    if (!j.picked) { const l = mk('div', 'l'); l.append(mk('div', 'k', 'Nobody left'), mk('div', 'sl', 'Reset picks to start over')); box.appendChild(l); return; }
-    const tw = j.picked.platform === 'twitch';
-    const l = mk('div', 'l'), dots = mk('div', 'dots');
-    for (let i = 0; i < 7; i++) dots.appendChild(mk('i'));
-    const fr = mk('span', 'fr'); fr.appendChild(mk('div', 'sl', j.picked.entry));
-    l.append(dots, mk('div', 'k', 'Slot call'), fr);
-    const r = mk('div', 'r');
-    r.append(mk('span', 'av' + (tw ? ' t' : ''), String(j.picked.name || '?').charAt(0).toUpperCase()), mk('div', 'by', 'Called by'), mk('div', 'pn', j.picked.name), mk('div', 'pf', tw ? 'Twitch' : 'Kick'));
-    box.append(l, r);
+    win.textContent = ''; close.hidden = true; ov.hidden = false;
+    if (!j.picked) { sgData = j; sgPaint(); ov.querySelector('.rv-title').textContent = 'Nobody left'; strip.textContent = ''; win.appendChild(mk('div', 'meta', 'Everyone has been picked. Press "Reset picks" to start over.')); close.hidden = false; close.focus(); return; }
+    ov.querySelector('.rv-title').innerHTML = 'Spinning <span>the reels</span>';
+    const picked = j.picked, filler = pool.length ? pool : [picked.entry];
+    const names = []; for (let i = 0; i < 44; i++) names.push(filler[Math.floor(Math.random() * filler.length)]);
+    names.push(picked.entry, filler[Math.floor(Math.random() * filler.length)], filler[Math.floor(Math.random() * filler.length)]);
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)'; strip.textContent = '';
+    names.forEach((n) => strip.appendChild(mk('div', null, n)));
+    const target = 44 * 72 - 72;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      strip.style.transition = reduce ? 'none' : 'transform 6.5s cubic-bezier(.12,.62,.08,1)';
+      strip.style.transform = 'translateY(' + (-target) + 'px)';
+      setTimeout(() => {
+        sgData = j; sgPaint();
+        const tw = picked.platform === 'twitch';
+        const box = mk('div', 'sgpick'), l = mk('div', 'l'), dots = mk('div', 'dots');
+        for (let i = 0; i < 7; i++) dots.appendChild(mk('i'));
+        const fr = mk('span', 'fr'); fr.appendChild(mk('div', 'sl', picked.entry));
+        l.append(dots, mk('div', 'k', 'Play this slot'), fr);
+        const r = mk('div', 'r');
+        r.append(mk('span', 'av' + (tw ? ' t' : ''), String(picked.name || '?').charAt(0).toUpperCase()), mk('div', 'by', 'Called by'), mk('div', 'pn', picked.name), mk('div', 'pf', tw ? 'Twitch' : 'Kick'));
+        box.append(l, r); win.appendChild(box);
+        ov.querySelector('.rv-title').innerHTML = 'Slot <span>picked</span>';
+        close.hidden = false; close.focus();
+      }, reduce ? 50 : 6700);
+    }));
   });
   function applySg() {
     const u = me || {};
