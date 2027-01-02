@@ -1126,8 +1126,6 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
       </div></details>
       <div class="sgtools">
         <button type="button" class="btn-gold" id="sgPick">Pick a random viewer</button>
-        <button type="button" class="btn-line" id="sgCopy">Copy list</button>
-        <button type="button" class="btn-line" id="sgReset">Reset picks</button>
         <span class="sp"></span>
         <span class="sgcount" id="sgCount"></span>
         <button type="button" class="btn-line dng" id="sgClear">Clear all</button>
@@ -1322,12 +1320,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
   $('sgToggle').addEventListener('click', () => sgDo({ action: 'open', open: !(sgData && sgData.cfg.open) }));
   $('sgSave').addEventListener('click', () => sgDo({ action: 'command', command: $('sgCmd').value }, 'Command saved.'));
   $('sgCdSave').addEventListener('click', () => sgDo({ action: 'cooldown', seconds: Number($('sgCd').value) }, 'Wait time saved.'));
-  $('sgReset').addEventListener('click', () => sgDo({ action: 'resetPicks' }, 'Picks reset.'));
   $('sgClear').addEventListener('click', () => { if (confirm('Clear every entry? This cannot be undone.')) { sgCloseReveal(); sgDo({ action: 'clear' }, 'List cleared.'); } });
-  $('sgCopy').addEventListener('click', async () => {
-    const t = sgGroups().map((o) => o.entry + (o.n > 1 ? ' (x' + o.n + ')' : '')).join('\n');
-    try { await navigator.clipboard.writeText(t); sgMsg('Slot list copied.'); } catch (e) { sgMsg('Could not copy. Your browser blocked it.', true); }
-  });
   function sgCloseReveal() { $('sgReveal').hidden = true; }
   $('sgRvClose').addEventListener('click', sgCloseReveal);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sgReveal').hidden && !$('sgRvClose').hidden) sgCloseReveal(); });
@@ -1337,7 +1330,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);background:#08070C}
     const ov = $('sgReveal'), strip = $('sgRvStrip'), win = $('sgRvWin'), close = $('sgRvClose');
     const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     win.textContent = ''; close.hidden = true; ov.hidden = false;
-    if (!j.picked) { sgData = j; sgPaint(); ov.querySelector('.rv-title').textContent = 'Nobody left'; strip.textContent = ''; win.appendChild(mk('div', 'meta', 'Everyone has been picked. Press "Reset picks" to start over.')); close.hidden = false; close.focus(); return; }
+    if (!j.picked) { sgData = j; sgPaint(); ov.querySelector('.rv-title').textContent = 'Nobody left'; strip.textContent = ''; win.appendChild(mk('div', 'meta', 'Everyone has been picked. Add more slots or clear the list.')); close.hidden = false; close.focus(); return; }
     ov.querySelector('.rv-title').innerHTML = 'Spinning <span>the reels</span>';
     const picked = j.picked, filler = pool.length ? pool : [picked.entry];
     const names = []; for (let i = 0; i < 44; i++) names.push(filler[Math.floor(Math.random() * filler.length)]);
